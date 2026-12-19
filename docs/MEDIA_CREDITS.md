@@ -8,6 +8,6 @@ The planned v1 catalog uses Blender Foundation open movies, licensed under [Crea
 | Sintel         | © Blender Foundation \| www.sintel.org       | CC BY 3.0 |
 | Tears of Steel | © Blender Foundation \| www.tearsofsteel.org | CC BY 3.0 |
 
-These titles are not packaged or published in this repository yet. When they appear on the watch page, the same attribution must be shown there.
+The watch page shows the Big Buck Bunny attribution: Big Buck Bunny, (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org. Any other title added to the watch page must carry its attribution from this table.
 
 No other titles are approved for the catalog.
