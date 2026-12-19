@@ -74,6 +74,39 @@ def synthetic_source(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 @pytest.fixture(scope="session")
+def synthetic_source_with_subtitles(
+    synthetic_source: Path, tmp_path_factory: pytest.TempPathFactory
+) -> Path:
+    tools = find_tools()
+    directory = tmp_path_factory.mktemp("subtitled")
+    subtitles = directory / "clip.srt"
+    subtitles.write_text("1\n00:00:01,000 --> 00:00:03,000\nHello\n", encoding="utf-8")
+    path = directory / "clip.mkv"
+    subprocess.run(
+        [
+            tools.ffmpeg,
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-i",
+            str(synthetic_source),
+            "-i",
+            str(subtitles),
+            "-map",
+            "0",
+            "-map",
+            "1",
+            "-c",
+            "copy",
+            str(path),
+        ],
+        check=True,
+    )
+    return path
+
+
+@pytest.fixture(scope="session")
 def packaged(synthetic_source: Path, tmp_path_factory: pytest.TempPathFactory) -> Path:
     out = tmp_path_factory.mktemp("packaged") / "clip"
     package(synthetic_source, out, find_title("big-buck-bunny"))
@@ -306,3 +339,28 @@ def test_existing_output_requires_force(
     shutil.copytree(packaged, out)
     with pytest.raises(PackagingError, match="not empty"):
         package(synthetic_source, out, find_title("sintel"))
+
+
+@needs_ffmpeg
+def test_progressive_fallback_drops_subtitle_tracks(
+    synthetic_source_with_subtitles: Path, tmp_path: Path
+) -> None:
+    tools = find_tools()
+    out = tmp_path / "subtitled"
+    package(synthetic_source_with_subtitles, out, find_title("sintel"))
+    result = subprocess.run(
+        [
+            tools.ffprobe,
+            "-v",
+            "error",
+            "-show_entries",
+            "stream=codec_type",
+            "-of",
+            "csv=p=0",
+            str(out / "progressive.mp4"),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert sorted(result.stdout.split()) == ["audio", "video"]

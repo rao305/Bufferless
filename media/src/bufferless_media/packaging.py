@@ -277,6 +277,8 @@ def progressive_command(tools: Tools, source: Path, out_dir: Path) -> list[str]:
         "0:v:0",
         "-map",
         "0:a:0",
+        "-sn",
+        "-dn",
         "-vf",
         scale_filter(r),
         *video_encode_args(r),
@@ -287,6 +289,9 @@ def progressive_command(tools: Tools, source: Path, out_dir: Path) -> list[str]:
         # the MP4 muxer would otherwise copy into the fallback file.
         "-write_tmcd",
         "0",
+        # Chapters are stored as a text track in MP4, so drop them as well.
+        "-map_chapters",
+        "-1",
         str(out_dir / PROGRESSIVE_NAME),
     ]
 

@@ -118,11 +118,11 @@ ffmpeg -hide_banner -nostdin -loglevel error -y -i big_buck_bunny_720p_h264.mov 
   -f dash -seg_duration 2 -use_template 1 -use_timeline 1 \
   -init_seg_name init-audio.m4s -media_seg_name 'chunk-audio-$Number%05d$.m4s' audio.mpd
 
-ffmpeg -hide_banner -nostdin -loglevel error -y -i big_buck_bunny_720p_h264.mov -map 0:v:0 -map 0:a:0 \
+ffmpeg -hide_banner -nostdin -loglevel error -y -i big_buck_bunny_720p_h264.mov -map 0:v:0 -map 0:a:0 -sn -dn \
   -vf scale=w=1280:h=720:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1 \
   -c:v libx264 -preset medium -profile:v high -pix_fmt yuv420p -b:v 2800k -maxrate 2996k -bufsize 4200k \
   -sc_threshold 0 -force_key_frames expr:gte(t,n_forced*2) \
-  -c:a aac -b:a 128k -ac 2 -ar 48000 -movflags +faststart -write_tmcd 0 progressive.mp4
+  -c:a aac -b:a 128k -ac 2 -ar 48000 -movflags +faststart -write_tmcd 0 -map_chapters -1 progressive.mp4
 ```
 
 The tiers are packaged separately because the FFmpeg DASH muxer rejects an
