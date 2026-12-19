@@ -2,7 +2,7 @@
  * Recorded replay traces for the Compare page.
  *
  * Traces are static JSON files under /replays exported from recorded
- * benchmark-v2 holdout runs by the lab replays command. This module parses
+ * benchmark-v3 holdout runs by the lab replays command. This module parses
  * and validates them and maps the shared replay clock to each recorded run's
  * state. It has no DOM dependencies so it can be unit tested directly.
  */

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "benchmarkId": "benchmark-v3",
+  "split": "dev",
+  "description": "Development split on unseen seed 103 across both clips and all 8 benchmark network scripts (2 steady + 6 unstable), used to verify harness stability and freeze benchmark gates before touching holdout.",
+  "createdAtIso": "2026-12-19T21:27:50.023Z",
+  "clips": ["big-buck-bunny", "sintel"],
+  "scripts": [
+    "steady-fast",
+    "steady-constrained",
+    "outage",
+    "recovery",
+    "sharp-cliff",
+    "volatile-cellular",
+    "deep-congestion",
+    "bursty-mobile"
+  ],
+  "unstableScripts": [
+    "outage",
+    "recovery",
+    "sharp-cliff",
+    "volatile-cellular",
+    "deep-congestion",
+    "bursty-mobile"
+  ],
+  "seeds": [103],
+  "excludedTrainingSeeds": [1, 2, 3, 4, 5, 6],
+  "arms": ["a", "b", "c", "lowest"],
+  "durationMs": 60000,
+  "startupTimeoutMs": 20000,
+  "runTimeoutMs": 95000,
+  "concurrency": 4,
+  "traceStartEvent": "startRun_before_goto",
+  "cachePolicy": "disabled"
+}
