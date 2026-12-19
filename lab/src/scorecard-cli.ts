@@ -91,7 +91,10 @@ async function main(): Promise<void> {
     gatesFile,
     generatedAtIso: deriveGeneratedAtIso(devRuns, holdoutRuns, gatesFile),
   });
-  const markdown = renderScorecardMarkdown(report);
+  // pnpm runs this script from the lab package directory, so name the report
+  // directory by its parent and basename (for example reports/benchmark-v2).
+  const reportDir = path.join(path.basename(path.dirname(dir)), path.basename(dir));
+  const markdown = renderScorecardMarkdown(report, reportDir.split(path.sep).join("/"));
 
   const jsonPath = path.join(dir, "scorecard.json");
   const mdPath = path.join(dir, "scorecard.md");

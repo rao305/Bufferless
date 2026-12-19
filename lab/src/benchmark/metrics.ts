@@ -1354,7 +1354,10 @@ function renderSplitSection(split: SplitReport): string[] {
   return lines;
 }
 
-export function renderScorecardMarkdown(report: ScorecardReport): string {
+export function renderScorecardMarkdown(
+  report: ScorecardReport,
+  reportDir = "reports/benchmark-v1",
+): string {
   const lines: string[] = [];
   lines.push("# Bufferless Controlled A/B/C Benchmark Scorecard");
   lines.push("");
@@ -1373,7 +1376,7 @@ export function renderScorecardMarkdown(report: ScorecardReport): string {
     );
     lines.push("");
     lines.push("```bash");
-    lines.push("pnpm --filter @bufferless/lab scorecard -- --dir reports/benchmark-v1");
+    lines.push("pnpm --filter @bufferless/lab scorecard -- --dir " + reportDir);
     lines.push("```");
     lines.push("");
     return lines.join("\n");
@@ -1401,7 +1404,7 @@ export function renderScorecardMarkdown(report: ScorecardReport): string {
   lines.push("Regenerate this scorecard from the saved inputs:");
   lines.push("");
   lines.push("```bash");
-  lines.push("pnpm --filter @bufferless/lab scorecard -- --dir reports/benchmark-v1");
+  lines.push("pnpm --filter @bufferless/lab scorecard -- --dir " + reportDir);
   lines.push("```");
   lines.push("");
   return lines.join("\n");
