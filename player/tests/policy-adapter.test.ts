@@ -137,8 +137,12 @@ describe("policy selection", () => {
     expect(selectPolicy("?policy=B").policy).toBe("b");
   });
 
+  it("accepts policy C", () => {
+    expect(selectPolicy("?policy=c")).toEqual({ policy: "c", ignoredValue: null });
+  });
+
   it("falls back to policy A for unknown values", () => {
-    expect(selectPolicy("?policy=c")).toEqual({ policy: "a", ignoredValue: "c" });
+    expect(selectPolicy("?policy=z")).toEqual({ policy: "a", ignoredValue: "z" });
   });
 });
 
