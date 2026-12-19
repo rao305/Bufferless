@@ -3,20 +3,22 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Bufferless web player package. Playback is not implemented yet.",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
-  },
+  "description": "Bufferless web player: stock dash.js watch page.",
   "scripts": {
+    "dev": "vite",
+    "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "build": "tsc -p tsconfig.build.json"
+    "test:e2e": "playwright test",
+    "build": "tsc --noEmit -p tsconfig.json && vite build"
+  },
+  "dependencies": {
+    "dashjs": "5.3.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "typescript": "5.9.3",
+    "vite": "7.3.8",
     "vitest": "5.1.2"
   }
 }

@@ -1,6 +1,6 @@
 # Architecture
 
-Bufferless is a static browser player plus offline media, lab, training, and reporting tools. This document describes the intended system. The current repository has the project layout, CI, and docs. Playback, packaging, pacing, training, and the public site are not implemented yet.
+Bufferless is a static browser player plus offline media, lab, training, and reporting tools. This document describes the intended system. The current repository has the project layout, CI, docs, and a stock dash.js watch page. Packaging, pacing, training, and the public deployment are not implemented yet.
 
 ## Separation of concerns
 
@@ -63,7 +63,10 @@ Implemented now:
 - Repository layout, pinned toolchains, CI, and contribution workflow.
 - A TypeScript package that typechecks, tests, and builds.
 - A Python package that lints, typechecks, and tests.
+- A watch page in `player/` with stock dash.js 5.3.0, an Auto quality and
+  Standard playback selector, a quality and buffer readout, and progressive MP4
+  fallback when adaptive playback is unsupported.
 
 Not implemented:
 
-- dash.js playback, instrumentation, media packaging, pacing proxy, model training, browser inference, benchmark runs, deployment, shadow mode, and the A/B pilot.
+- Playback instrumentation, media packaging, pacing proxy, model training, browser inference, benchmark runs, deployment, shadow mode, and the A/B pilot.

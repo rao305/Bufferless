@@ -4,14 +4,15 @@ Bufferless is a browser-native video player research project. The question is wh
 
 The site is meant to work as a normal player if the model is unavailable or does not help. Bufferless does not improve the Wi-Fi itself.
 
-This repository currently has the project layout, CI, docs, and the media packaging pipeline. There is no public player, trained model, or benchmark result yet.
+This repository currently has the project layout, CI, docs, the media packaging pipeline, and a stock dash.js watch page for one catalog clip. There is no deployed site, trained model, or benchmark result yet.
 
 ## Status
 
 | Area                                 | Status                                        |
 | ------------------------------------ | --------------------------------------------- |
-| Watch, Compare, Results pages        | Not implemented                               |
-| Stock dash.js playback               | Not implemented                               |
+| Watch page                           | Stock dash.js 5.3.0 player for one clip       |
+| Compare, Results pages               | Not implemented                               |
+| Stock dash.js playback               | Implemented locally, not deployed             |
 | Media packaging                      | Pipeline implemented; catalog not published   |
 | Network lab                          | Not implemented                               |
 | Model training and browser inference | Not implemented                               |
@@ -44,6 +45,9 @@ pnpm install
 pnpm test
 pnpm build
 
+# Browser tests for the watch page (desktop Chromium, needs packaged media)
+pnpm --filter @bufferless/player test:e2e
+
 python3 -m venv .venv
 . .venv/bin/activate
 pip install -e "./ml/[dev]" -e "./media/[dev]"
@@ -51,7 +55,29 @@ pytest ml
 pytest media
 ```
 
-Packaging a catalog title is documented in [media/README.md](media/README.md) and needs FFmpeg. Playback, the benchmark command, and rollback steps will be documented when those paths exist. Until then, `pnpm test`, `pytest ml`, and `pytest media` are the local checks.
+### Watch page
+
+Packaging a catalog title is documented in [media/README.md](media/README.md) and needs FFmpeg.
+The watch page plays packaged media from a local directory served under `/media`.
+Package a title first, or point `BUFFERLESS_MEDIA_DIR` at a directory that already contains
+`big-buck-bunny/manifest.mpd` and `big-buck-bunny/progressive.mp4`.
+
+```bash
+export BUFFERLESS_MEDIA_DIR=/path/to/packaged-media
+pnpm --filter @bufferless/player dev
+```
+
+Then open the URL printed by Vite. `VITE_MEDIA_BASE_URL` changes the media base URL
+(default `/media`), for example to a media host.
+
+To serve the production build locally:
+
+```bash
+pnpm build
+pnpm --filter @bufferless/player preview
+```
+
+The benchmark command and rollback steps will be documented when those paths exist.
 
 ## Supported browsers
 
@@ -59,7 +85,7 @@ Desktop Chromium is the first target. No browser is labeled ML-supported. Adapti
 
 ## Media rights
 
-The planned catalog is Big Buck Bunny, Sintel, and Tears of Steel, © Blender Foundation, licensed CC BY 3.0. See [docs/MEDIA_CREDITS.md](docs/MEDIA_CREDITS.md). The packaged files are not committed to this repository.
+The planned catalog is Big Buck Bunny, Sintel, and Tears of Steel, © Blender Foundation, licensed CC BY 3.0. See [docs/MEDIA_CREDITS.md](docs/MEDIA_CREDITS.md). The packaged files are not committed to this repository, and the watch page shows the Big Buck Bunny attribution.
 
 ## Documentation
 
