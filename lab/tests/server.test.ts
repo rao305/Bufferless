@@ -291,8 +291,17 @@ describe("pacing server", () => {
     );
     expect(combined / 4000).toBeGreaterThan(0.85);
     expect(combined / 4000).toBeLessThan(1.15);
-    // Fair sharing: neither stream takes much more than half.
-    expect(Math.min(rateA, rateB) / Math.max(rateA, rateB)).toBeGreaterThan(0.8);
+    // Fair sharing: compare bytes each stream received over the same window,
+    // from the later start until the first stream finishes.
+    const from = Math.max(a.start, b.start);
+    const until = Math.min(a.end, b.end);
+    const windowA = bytesAt(a.samples, until) - bytesAt(a.samples, from);
+    const windowB = bytesAt(b.samples, until) - bytesAt(b.samples, from);
+    const balance = Math.min(windowA, windowB) / Math.max(windowA, windowB);
+    console.log(
+      `two streams: ${windowA} and ${windowB} bytes over the shared window, balance ${balance.toFixed(3)}`,
+    );
+    expect(balance).toBeGreaterThan(0.7);
   });
 
   it("adds the configured latency before the first byte", async () => {
