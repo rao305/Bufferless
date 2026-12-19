@@ -7,6 +7,9 @@ import {
   type LogSink,
   type StorageLike,
 } from "./session-log.js";
+import type { ControllerDecision } from "../policy/controller.js";
+import type { PolicyConfigRecord } from "../policy/dash-adapter.js";
+import type { DownloadPredictionProvider } from "./download-tracker.js";
 import {
   PROGRESSIVE_POLICY_VERSION,
   STOCK_POLICY_VERSION,
@@ -99,6 +102,7 @@ export class PlaybackInstrumentation {
   private resumeSeekPending = false;
   private loadedOnce = false;
   private detachFns: Array<() => void> = [];
+  private dashPolicyVersion = STOCK_POLICY_VERSION;
 
   constructor(options: InstrumentationOptions) {
     this.video = options.video;
@@ -162,7 +166,7 @@ export class PlaybackInstrumentation {
     this.changingSource = false;
     this.source = source;
     const policyVersion =
-      source === "dash" ? STOCK_POLICY_VERSION : PROGRESSIVE_POLICY_VERSION;
+      source === "dash" ? this.dashPolicyVersion : PROGRESSIVE_POLICY_VERSION;
     this.recorder.setPolicyVersion(policyVersion);
     this.downloads.setPolicyVersion(policyVersion);
     this.lastVideoQuality = null;
@@ -172,6 +176,47 @@ export class PlaybackInstrumentation {
       tMs,
       source,
       policyVersion,
+    });
+  }
+
+  /**
+   * Sets the policy used for DASH playback and the rule configuration recorded
+   * with the log. Called by the policy adapter before the source loads.
+   */
+  setDashPolicy(policyVersion: string, config: PolicyConfigRecord | null): void {
+    this.dashPolicyVersion = policyVersion;
+    this.recorder.setPolicyConfig(config);
+    if (this.source === "dash" && this.loadedOnce) {
+      this.recorder.setPolicyVersion(policyVersion);
+      this.downloads.setPolicyVersion(policyVersion);
+    }
+  }
+
+  setDownloadPredictionProvider(provider: DownloadPredictionProvider | null): void {
+    this.downloads.setPredictionProvider(provider);
+  }
+
+  /** Records one decision of the Bufferless quality controller. */
+  recordQualityDecision(decision: ControllerDecision): void {
+    this.guard(() => {
+      this.recorder.add({
+        kind: "quality_decision",
+        runId: this.runId,
+        tMs: decision.tMs,
+        mediaTimeS: decision.mediaTimeS,
+        policyVersion: this.dashPolicyVersion,
+        decisionIndex: decision.decisionIndex,
+        nextSegmentNumber: decision.nextSegmentNumber,
+        fromRepresentationId: decision.currentRepresentationId,
+        chosenRepresentationId: decision.chosenRepresentationId,
+        reason: decision.reason,
+        predictedMs: decision.predictedMs,
+        estimatorSource: decision.estimatorSource,
+        playableBufferS: decision.playableBufferS,
+        availableTimeMs: decision.availableTimeMs,
+        historyCount: decision.historyCount,
+        tiers: decision.tiers.map((tier) => ({ ...tier })),
+      });
     });
   }
 

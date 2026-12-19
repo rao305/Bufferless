@@ -1,0 +1,363 @@
+import type { DownloadSample, DownloadTimeEstimator } from "./estimator.js";
+import type { SegmentSizeTable } from "./segment-sizes.js";
+
+export interface TierInfo {
+  representationId: string;
+  bitrateBps: number;
+  height: number | null;
+  /** Segment duration from the manifest, in seconds. */
+  segmentDurationS: number | null;
+}
+
+export type DecisionReason =
+  | "conservative_start"
+  | "no_throughput_estimate"
+  | "low_buffer"
+  | "safety_margin"
+  | "switch_cooldown"
+  | "highest_fitting_tier";
+
+export interface TierEvaluation {
+  representationId: string;
+  bitrateBps: number;
+  candidateBytes: number;
+  bytesSource: "index" | "bitrate";
+  predictedMs: number | null;
+  fits: boolean;
+}
+
+export interface ControllerDecision {
+  decisionIndex: number;
+  tMs: number;
+  mediaTimeS: number | null;
+  /** Segment number the decision is for, when it could be determined. */
+  nextSegmentNumber: number | null;
+  currentRepresentationId: string | null;
+  chosenRepresentationId: string;
+  chosenIndex: number;
+  reason: DecisionReason;
+  /** Estimate for the chosen tier. */
+  predictedMs: number | null;
+  estimatorSource: string;
+  playableBufferS: number;
+  availableTimeMs: number;
+  historyCount: number;
+  tiers: TierEvaluation[];
+}
+
+export interface DecisionInput {
+  nowMs: number;
+  mediaTimeS: number | null;
+  /** Segment number of the request that triggered this decision, when known. */
+  currentRequestSegmentNumber: number | null;
+  playableBufferS: number;
+  currentRepresentationId: string | null;
+  /** Available video tiers. Sorted by bitrate internally. */
+  tiers: readonly TierInfo[];
+  segmentSizes: SegmentSizeTable | null;
+}
+
+export interface QualityControllerOptions {
+  estimator: DownloadTimeEstimator;
+  policyVersion: string;
+  safetyMarginS?: number;
+  /** Below this playable buffer the controller drops to the lowest tier. */
+  lowBufferThresholdS?: number;
+  /** Completed video downloads needed before leaving the conservative start. */
+  minHistorySamples?: number;
+  /** Consecutive decisions a higher tier must fit before switching up. */
+  upSwitchConfirmations?: number;
+  /** Minimum time between upward switches. */
+  upSwitchMinIntervalMs?: number;
+  defaultSegmentDurationS?: number;
+  historyLimit?: number;
+}
+
+interface PendingPrediction {
+  segmentNumber: number | null;
+  /** Predicted download time for each tier in this decision. */
+  predictedByTier: Map<string, number | null>;
+  tMs: number;
+}
+
+/** Predictions older than this are not attached to a later request. */
+const PREDICTION_MAX_AGE_MS = 30_000;
+
+/**
+ * Bufferless quality controller shared by policies B and C.
+ *
+ * It picks the highest tier whose estimated download time fits within the
+ * playable buffer minus a safety margin, starts at the lowest tier until there
+ * is download history, drops to the lowest tier when the buffer is low, and
+ * only switches up after the higher tier has fit for several decisions in a
+ * row and a minimum interval has passed. Downward switches happen immediately.
+ */
+export class QualityController {
+  readonly policyVersion: string;
+  readonly estimator: DownloadTimeEstimator;
+  readonly safetyMarginS: number;
+  readonly lowBufferThresholdS: number;
+  readonly minHistorySamples: number;
+  readonly upSwitchConfirmations: number;
+  readonly upSwitchMinIntervalMs: number;
+  private readonly defaultSegmentDurationS: number;
+  private readonly historyLimit: number;
+
+  private history: DownloadSample[] = [];
+  private decisions: ControllerDecision[] = [];
+  private decisionCount = 0;
+  private lastChosenId: string | null = null;
+  private lastUpSwitchMs: number | null = null;
+  private upCandidateId: string | null = null;
+  private upCandidateCount = 0;
+  private pending: PendingPrediction[] = [];
+
+  constructor(options: QualityControllerOptions) {
+    this.estimator = options.estimator;
+    this.policyVersion = options.policyVersion;
+    this.safetyMarginS = options.safetyMarginS ?? 1;
+    this.lowBufferThresholdS = options.lowBufferThresholdS ?? 2;
+    this.minHistorySamples = options.minHistorySamples ?? 2;
+    this.upSwitchConfirmations = options.upSwitchConfirmations ?? 2;
+    this.upSwitchMinIntervalMs = options.upSwitchMinIntervalMs ?? 4000;
+    this.defaultSegmentDurationS = options.defaultSegmentDurationS ?? 2;
+    this.historyLimit = options.historyLimit ?? 20;
+  }
+
+  /** Records a completed video segment download for the estimator. */
+  addDownloadSample(sample: DownloadSample): void {
+    if (!(sample.bytes > 0) || !(sample.durationMs > 0)) {
+      return;
+    }
+    this.history.push(sample);
+    if (this.history.length > this.historyLimit) {
+      this.history.splice(0, this.history.length - this.historyLimit);
+    }
+  }
+
+  getHistory(): readonly DownloadSample[] {
+    return this.history;
+  }
+
+  getDecisions(): readonly ControllerDecision[] {
+    return this.decisions;
+  }
+
+  /**
+   * Called after a seek. Download history stays, since it still describes the
+   * network, but upward-switch confirmation starts over.
+   */
+  onSeek(): void {
+    this.upCandidateId = null;
+    this.upCandidateCount = 0;
+    this.pending = [];
+  }
+
+  decide(input: DecisionInput): ControllerDecision | null {
+    const tiers = [...input.tiers]
+      .filter((tier) => tier.representationId && tier.bitrateBps > 0)
+      .sort((a, b) => a.bitrateBps - b.bitrateBps);
+    if (tiers.length === 0) {
+      return null;
+    }
+
+    const playableBufferS = Math.max(0, input.playableBufferS);
+    const availableTimeMs = Math.max(0, playableBufferS - this.safetyMarginS) * 1000;
+    const currentIndex = this.currentIndex(tiers, input.currentRepresentationId);
+    const nextSegmentNumber = this.nextSegmentNumber(input, tiers);
+
+    const evaluations: TierEvaluation[] = tiers.map((tier) => {
+      const segmentDurationS =
+        tier.segmentDurationS && tier.segmentDurationS > 0
+          ? tier.segmentDurationS
+          : this.defaultSegmentDurationS;
+      const indexed =
+        nextSegmentNumber !== null && input.segmentSizes
+          ? input.segmentSizes.lookup(tier.representationId, nextSegmentNumber)
+          : null;
+      const candidateBytes = indexed
+        ? indexed.bytes
+        : (tier.bitrateBps * segmentDurationS) / 8;
+      const estimate = this.estimator.estimate({
+        representationId: tier.representationId,
+        candidateBytes,
+        candidateBitrateBps: tier.bitrateBps,
+        segmentDurationS,
+        recentDownloads: this.history,
+        buffer: { playableBufferS },
+        nowMs: input.nowMs,
+      });
+      const predictedMs =
+        estimate.predictedMs !== null && Number.isFinite(estimate.predictedMs)
+          ? estimate.predictedMs
+          : null;
+      return {
+        representationId: tier.representationId,
+        bitrateBps: tier.bitrateBps,
+        candidateBytes,
+        bytesSource: indexed ? "index" : "bitrate",
+        predictedMs,
+        fits: predictedMs !== null && predictedMs <= availableTimeMs,
+      };
+    });
+
+    let chosenIndex = 0;
+    let reason: DecisionReason;
+
+    if (this.history.length < this.minHistorySamples) {
+      reason = "conservative_start";
+    } else if (evaluations.every((e) => e.predictedMs === null)) {
+      reason = "no_throughput_estimate";
+    } else if (playableBufferS < this.lowBufferThresholdS) {
+      reason = "low_buffer";
+    } else {
+      let highestFitting = -1;
+      for (let i = evaluations.length - 1; i >= 0; i -= 1) {
+        if (evaluations[i]!.fits) {
+          highestFitting = i;
+          break;
+        }
+      }
+      if (highestFitting < 0) {
+        reason = "safety_margin";
+      } else {
+        chosenIndex = highestFitting;
+        reason = "highest_fitting_tier";
+      }
+    }
+
+    // Limit upward switches. Downward switches are applied right away.
+    if (chosenIndex > currentIndex) {
+      const targetId = tiers[chosenIndex]!.representationId;
+      if (this.upCandidateId === targetId) {
+        this.upCandidateCount += 1;
+      } else {
+        this.upCandidateId = targetId;
+        this.upCandidateCount = 1;
+      }
+      const confirmed = this.upCandidateCount >= this.upSwitchConfirmations;
+      const cooledDown =
+        this.lastUpSwitchMs === null ||
+        input.nowMs - this.lastUpSwitchMs >= this.upSwitchMinIntervalMs;
+      if (!confirmed || !cooledDown) {
+        chosenIndex = currentIndex;
+        reason = "switch_cooldown";
+      } else {
+        this.lastUpSwitchMs = input.nowMs;
+        this.upCandidateId = null;
+        this.upCandidateCount = 0;
+      }
+    } else {
+      this.upCandidateId = null;
+      this.upCandidateCount = 0;
+    }
+
+    const chosen = tiers[chosenIndex]!;
+    const evaluation = evaluations[chosenIndex]!;
+    this.decisionCount += 1;
+    const decision: ControllerDecision = {
+      decisionIndex: this.decisionCount,
+      tMs: input.nowMs,
+      mediaTimeS: input.mediaTimeS,
+      nextSegmentNumber,
+      currentRepresentationId: input.currentRepresentationId,
+      chosenRepresentationId: chosen.representationId,
+      chosenIndex,
+      reason,
+      predictedMs: evaluation.predictedMs,
+      estimatorSource: this.estimator.source,
+      playableBufferS,
+      availableTimeMs,
+      historyCount: this.history.length,
+      tiers: evaluations,
+    };
+    this.lastChosenId = chosen.representationId;
+    this.decisions.push(decision);
+    if (this.decisions.length > 2000) {
+      this.decisions.shift();
+    }
+    this.pending.push({
+      segmentNumber: nextSegmentNumber,
+      predictedByTier: new Map(
+        evaluations.map((tier) => [tier.representationId, tier.predictedMs]),
+      ),
+      tMs: input.nowMs,
+    });
+    if (this.pending.length > 20) {
+      this.pending.shift();
+    }
+    return decision;
+  }
+
+  /**
+   * Prediction the controller made for a tier before a video segment request,
+   * for the download log. Uses the most recent decision, preferring one made
+   * for the same segment number when that is known.
+   */
+  predictionForRequest(
+    representationId: string | null,
+    segmentNumber: number | null,
+    nowMs: number,
+  ): number | null {
+    if (!representationId) {
+      return null;
+    }
+    let fallback: number | null | undefined;
+    for (let i = this.pending.length - 1; i >= 0; i -= 1) {
+      const item = this.pending[i]!;
+      if (nowMs - item.tMs > PREDICTION_MAX_AGE_MS) {
+        break;
+      }
+      if (!item.predictedByTier.has(representationId)) {
+        continue;
+      }
+      const value = item.predictedByTier.get(representationId) ?? null;
+      if (
+        item.segmentNumber === null ||
+        segmentNumber === null ||
+        item.segmentNumber === segmentNumber
+      ) {
+        return value;
+      }
+      fallback ??= value;
+    }
+    return fallback ?? null;
+  }
+
+  private currentIndex(
+    tiers: readonly TierInfo[],
+    currentRepresentationId: string | null,
+  ): number {
+    const id = currentRepresentationId ?? this.lastChosenId;
+    if (id) {
+      const index = tiers.findIndex((tier) => tier.representationId === id);
+      if (index >= 0) {
+        return index;
+      }
+    }
+    return 0;
+  }
+
+  private nextSegmentNumber(
+    input: DecisionInput,
+    tiers: readonly TierInfo[],
+  ): number | null {
+    if (
+      input.currentRequestSegmentNumber !== null &&
+      Number.isFinite(input.currentRequestSegmentNumber)
+    ) {
+      return input.currentRequestSegmentNumber + 1;
+    }
+    if (input.mediaTimeS === null || !Number.isFinite(input.mediaTimeS)) {
+      return null;
+    }
+    const duration =
+      tiers[0]!.segmentDurationS && tiers[0]!.segmentDurationS! > 0
+        ? tiers[0]!.segmentDurationS!
+        : this.defaultSegmentDurationS;
+    const endOfBufferS = input.mediaTimeS + Math.max(0, input.playableBufferS);
+    // Buffered ranges end on segment boundaries, but the media timeline can
+    // put that end a few tens of milliseconds short of a whole segment.
+    return Math.max(1, Math.floor(endOfBufferS / duration + 0.05) + 1);
+  }
+}
