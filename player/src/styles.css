@@ -257,3 +257,93 @@ h1 {
   text-decoration: underline;
   cursor: pointer;
 }
+
+.action-sep {
+  margin: 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.inspector {
+  margin-top: 14px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.inspector-status {
+  margin: 0;
+  color: var(--muted);
+}
+
+.inspector-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px 14px;
+  margin-bottom: 12px;
+}
+
+.inspector-meta span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.inspector-meta strong {
+  display: block;
+  margin-top: 2px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.inspector-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.inspector-table th,
+.inspector-table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-top: 1px solid var(--border);
+}
+
+.inspector-table th {
+  border-top: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.inspector-table tr.is-requested {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.inspector-table tr.is-unrequested td:last-child {
+  color: var(--muted);
+}
+
+.tier-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(96, 165, 250, 0.18);
+  color: #93c5fd;
+  font-size: 11px;
+  font-weight: 500;
+  vertical-align: middle;
+}
+
+.inspector-footnote {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}

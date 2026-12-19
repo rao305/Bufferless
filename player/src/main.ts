@@ -8,9 +8,11 @@ import { isPlaybackMode } from "./modes.js";
 import { PlaybackInstrumentation } from "./instrumentation/instrumentation.js";
 import { schedulePageInference } from "./inference/page.js";
 import type { InferenceClient } from "./inference/client.js";
+import { DecisionInspectorStore, renderInspector } from "./inspector.js";
 import { PlaybackController, type PlaybackSnapshot } from "./playback.js";
 import { PolicyAdapter, type PolicyDashPlayer } from "./policy/dash-adapter.js";
-import { selectPolicy } from "./policy/policies.js";
+import { LearnedDownloadTimeEstimator } from "./policy/learned-estimator.js";
+import { loadReleaseConfig, resolveEffectivePolicy } from "./release-config.js";
 
 function requireElement<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -35,10 +37,30 @@ const qualityEl = requireElement<HTMLElement>("quality");
 const bufferedEl = requireElement<HTMLElement>("buffered");
 const notice = requireElement<HTMLElement>("notice");
 const errorEl = requireElement<HTMLElement>("error");
+const inspectorToggle = requireElement<HTMLButtonElement>("inspector-toggle");
+const inspectorPanel = requireElement<HTMLElement>("inspector-panel");
 
 const clip = BIG_BUCK_BUNNY;
 const mediaBaseUrl = resolveMediaBaseUrl(import.meta.env.VITE_MEDIA_BASE_URL);
 const adaptiveSupported = supportsAdaptivePlayback();
+const segmentsUrl = joinMediaUrl(mediaBaseUrl, clip.id + "/segments.json");
+
+declare global {
+  interface Window {
+    __bufferlessInference?: InferenceClient;
+  }
+}
+
+let controller: PlaybackController | null = null;
+let instrumentation: PlaybackInstrumentation | null = null;
+let inspectorStore: DecisionInspectorStore | null = null;
+
+function refreshInspector(): void {
+  if (!inspectorStore || inspectorPanel.hidden) {
+    return;
+  }
+  renderInspector(inspectorPanel, inspectorStore.getSnapshot());
+}
 
 function renderSnapshot(snapshot: PlaybackSnapshot): void {
   modeLabelEl.textContent = snapshot.modeLabel;
@@ -47,48 +69,14 @@ function renderSnapshot(snapshot: PlaybackSnapshot): void {
   bufferedEl.textContent = snapshot.bufferedLabel;
   playerEl.dataset.mode = snapshot.mode;
   playerEl.dataset.source = snapshot.source;
+  inspectorStore?.setPlaybackState(snapshot.mode, snapshot.source);
+  refreshInspector();
 }
 
 function showError(message: string): void {
   errorEl.textContent = message;
   errorEl.hidden = false;
 }
-
-const segmentsUrl = joinMediaUrl(mediaBaseUrl, clip.id + "/segments.json");
-
-const instrumentation = new PlaybackInstrumentation({
-  video,
-  segmentIndexUrl: segmentsUrl,
-});
-
-// Policy A (stock dash.js) is the default. Benchmarks and tests select policy B
-// with ?policy=b. The selection is not shown in the player controls.
-const policySelection = selectPolicy(window.location.search);
-const policyAdapter = new PolicyAdapter({
-  policy: policySelection.policy,
-  video,
-  log: instrumentation,
-  segmentIndexUrl: segmentsUrl,
-});
-playerEl.dataset.policy = policySelection.policy;
-
-const controller = new PlaybackController({
-  video,
-  clip,
-  mediaBaseUrl,
-  adaptiveSupported,
-  // The adapter configures the policy before PlaybackController calls initialize.
-  createDashPlayer: () => {
-    const player = MediaPlayer().create() as unknown as PolicyDashPlayer;
-    policyAdapter.configure(player);
-    return player as unknown as ReturnType<ReturnType<typeof MediaPlayer>["create"]>;
-  },
-  onChange: renderSnapshot,
-  onError: showError,
-  onDashPlayerCreated: (player) => instrumentation.attachDashPlayer(player),
-  onSourceChanging: () => instrumentation.onSourceChanging(),
-  onSourceLoaded: (source) => instrumentation.onSourceLoaded(source),
-});
 
 if (!adaptiveSupported) {
   modeSelect.disabled = true;
@@ -97,18 +85,80 @@ if (!adaptiveSupported) {
   notice.hidden = false;
 }
 
-controller.start("auto");
+const ready = (async () => {
+  const releaseConfig = await loadReleaseConfig();
+  const resolved = resolveEffectivePolicy(window.location.search, releaseConfig);
 
-// Load the download-time model in the background after the page has loaded.
-// Playback never waits for it, and it does not affect quality selection yet.
-declare global {
-  interface Window {
-    __bufferlessInference?: InferenceClient;
+  inspectorStore = new DecisionInspectorStore({
+    policy: resolved.effectivePolicy,
+    mlActive: resolved.mlActive,
+    disabledReason: resolved.disabledReason,
+  });
+
+  instrumentation = new PlaybackInstrumentation({
+    video,
+    segmentIndexUrl: segmentsUrl,
+    onQualityDecision: (decision) => {
+      inspectorStore?.recordDecision(decision);
+      refreshInspector();
+    },
+    onDownloadRecord: (record) => {
+      inspectorStore?.recordDownload(record);
+      refreshInspector();
+    },
+  });
+
+  const learnedEstimator =
+    resolved.effectivePolicy === "c" && resolved.mlActive
+      ? new LearnedDownloadTimeEstimator()
+      : undefined;
+
+  const policyAdapter = new PolicyAdapter({
+    policy: resolved.effectivePolicy,
+    video,
+    log: instrumentation,
+    segmentIndexUrl: segmentsUrl,
+    ...(learnedEstimator ? { estimator: learnedEstimator } : {}),
+  });
+
+  playerEl.dataset.policy = resolved.effectivePolicy;
+  playerEl.dataset.mlActive = resolved.mlActive ? "true" : "false";
+
+  controller = new PlaybackController({
+    video,
+    clip,
+    mediaBaseUrl,
+    adaptiveSupported,
+    // The adapter configures the policy before PlaybackController calls initialize.
+    createDashPlayer: () => {
+      const player = MediaPlayer().create() as unknown as PolicyDashPlayer;
+      policyAdapter.configure(player);
+      return player as unknown as ReturnType<ReturnType<typeof MediaPlayer>["create"]>;
+    },
+    onChange: renderSnapshot,
+    onError: showError,
+    onDashPlayerCreated: (player) => instrumentation?.attachDashPlayer(player),
+    onSourceChanging: () => instrumentation?.onSourceChanging(),
+    onSourceLoaded: (source) => instrumentation?.onSourceLoaded(source),
+  });
+
+  controller.start("auto");
+  refreshInspector();
+
+  // Only load the inference worker and weights when Policy C is active and ML
+  // is enabled. Default Policy A and Policy B visits never fetch weights.json.
+  if (resolved.effectivePolicy === "c" && resolved.mlActive && learnedEstimator) {
+    schedulePageInference((client) => {
+      window.__bufferlessInference = client;
+      learnedEstimator.setClient(client);
+      void client.whenLoaded().then((status) => {
+        if (status === "ready") {
+          policyAdapter.prewarm();
+        }
+      });
+    });
   }
-}
-schedulePageInference((client) => {
-  window.__bufferlessInference = client;
-});
+})();
 
 function updatePlayState(): void {
   const playing = !video.paused && !video.ended;
@@ -131,11 +181,14 @@ function updateTimeline(): void {
   }
   timeCurrent.textContent = formatClock(video.currentTime);
   timeDuration.textContent = formatClock(duration);
-  bufferedEl.textContent = controller.snapshot().bufferedLabel;
-  qualityEl.textContent = controller.snapshot().quality;
+  if (controller) {
+    bufferedEl.textContent = controller.snapshot().bufferedLabel;
+    qualityEl.textContent = controller.snapshot().quality;
+  }
 }
 
 async function togglePlay(): Promise<void> {
+  await ready;
   if (video.paused || video.ended) {
     try {
       await video.play();
@@ -184,8 +237,20 @@ fullscreenToggle.addEventListener("click", () => {
   }
 });
 
+inspectorToggle.addEventListener("click", () => {
+  const opening = inspectorPanel.hidden;
+  inspectorPanel.hidden = !opening;
+  inspectorToggle.setAttribute("aria-expanded", opening ? "true" : "false");
+  if (opening) {
+    refreshInspector();
+  }
+});
+
 const downloadLog = document.getElementById("download-log");
 downloadLog?.addEventListener("click", () => {
+  if (!instrumentation) {
+    return;
+  }
   try {
     const blob = new Blob([instrumentation.recorder.toJSONL()], {
       type: "application/x-ndjson",
@@ -203,7 +268,7 @@ downloadLog?.addEventListener("click", () => {
 
 modeSelect.addEventListener("change", () => {
   const requested = modeSelect.value;
-  if (isPlaybackMode(requested)) {
+  if (isPlaybackMode(requested) && controller) {
     errorEl.hidden = true;
     controller.setMode(requested);
   }

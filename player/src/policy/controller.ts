@@ -15,14 +15,20 @@ export type DecisionReason =
   | "low_buffer"
   | "safety_margin"
   | "switch_cooldown"
-  | "highest_fitting_tier";
+  | "highest_fitting_tier"
+  | "model_fallback";
 
 export interface TierEvaluation {
   representationId: string;
   bitrateBps: number;
+  height: number | null;
   candidateBytes: number;
   bytesSource: "index" | "bitrate";
   predictedMs: number | null;
+  p50Ms: number | null;
+  p90Ms: number | null;
+  modelVersion: string | null;
+  fallbackReason: string | null;
   fits: boolean;
 }
 
@@ -39,7 +45,10 @@ export interface ControllerDecision {
   /** Estimate for the chosen tier. */
   predictedMs: number | null;
   estimatorSource: string;
+  modelVersion: string | null;
+  fallbackReason: string | null;
   playableBufferS: number;
+  safetyMarginS: number;
   availableTimeMs: number;
   historyCount: number;
   tiers: TierEvaluation[];
@@ -73,10 +82,15 @@ export interface QualityControllerOptions {
   historyLimit?: number;
 }
 
+export interface RequestPrediction {
+  predictedMs: number | null;
+  modelVersion: string | null;
+}
+
 interface PendingPrediction {
   segmentNumber: number | null;
   /** Predicted download time for each tier in this decision. */
-  predictedByTier: Map<string, number | null>;
+  predictedByTier: Map<string, RequestPrediction>;
   tMs: number;
 }
 
@@ -104,6 +118,7 @@ export class QualityController {
   private readonly historyLimit: number;
 
   private history: DownloadSample[] = [];
+  private attempts: Array<{ completed: boolean }> = [];
   private decisions: ControllerDecision[] = [];
   private decisionCount = 0;
   private lastChosenId: string | null = null;
@@ -133,10 +148,23 @@ export class QualityController {
     if (this.history.length > this.historyLimit) {
       this.history.splice(0, this.history.length - this.historyLimit);
     }
+    this.addAttempt(true);
+  }
+
+  /** Records whether a segment download attempt completed or failed/abandoned. */
+  addAttempt(completed: boolean): void {
+    this.attempts.push({ completed });
+    if (this.attempts.length > this.historyLimit) {
+      this.attempts.splice(0, this.attempts.length - this.historyLimit);
+    }
   }
 
   getHistory(): readonly DownloadSample[] {
     return this.history;
+  }
+
+  getAttempts(): readonly { completed: boolean }[] {
+    return this.attempts;
   }
 
   getDecisions(): readonly ControllerDecision[] {
@@ -184,6 +212,7 @@ export class QualityController {
         candidateBitrateBps: tier.bitrateBps,
         segmentDurationS,
         recentDownloads: this.history,
+        recentAttempts: this.attempts,
         buffer: { playableBufferS },
         nowMs: input.nowMs,
       });
@@ -191,15 +220,36 @@ export class QualityController {
         estimate.predictedMs !== null && Number.isFinite(estimate.predictedMs)
           ? estimate.predictedMs
           : null;
+      const p50Ms =
+        typeof estimate.p50Ms === "number" && Number.isFinite(estimate.p50Ms)
+          ? estimate.p50Ms
+          : null;
+      const p90Ms =
+        typeof estimate.p90Ms === "number" && Number.isFinite(estimate.p90Ms)
+          ? estimate.p90Ms
+          : null;
+      const modelVersion =
+        estimate.modelVersion !== undefined
+          ? estimate.modelVersion
+          : this.estimator.modelVersion;
+      const fallbackReason = estimate.fallbackReason ?? null;
       return {
         representationId: tier.representationId,
         bitrateBps: tier.bitrateBps,
+        height: tier.height,
         candidateBytes,
         bytesSource: indexed ? "index" : "bitrate",
         predictedMs,
+        p50Ms,
+        p90Ms,
+        modelVersion,
+        fallbackReason,
         fits: predictedMs !== null && predictedMs <= availableTimeMs,
       };
     });
+
+    const fallbackReason =
+      evaluations.find((e) => e.fallbackReason !== null)?.fallbackReason ?? null;
 
     let chosenIndex = 0;
     let reason: DecisionReason;
@@ -207,7 +257,7 @@ export class QualityController {
     if (this.history.length < this.minHistorySamples) {
       reason = "conservative_start";
     } else if (evaluations.every((e) => e.predictedMs === null)) {
-      reason = "no_throughput_estimate";
+      reason = fallbackReason ? "model_fallback" : "no_throughput_estimate";
     } else if (playableBufferS < this.lowBufferThresholdS) {
       reason = "low_buffer";
     } else {
@@ -252,6 +302,10 @@ export class QualityController {
       this.upCandidateCount = 0;
     }
 
+    if (fallbackReason !== null && reason !== "conservative_start") {
+      reason = "model_fallback";
+    }
+
     const chosen = tiers[chosenIndex]!;
     const evaluation = evaluations[chosenIndex]!;
     this.decisionCount += 1;
@@ -265,8 +319,14 @@ export class QualityController {
       chosenIndex,
       reason,
       predictedMs: evaluation.predictedMs,
-      estimatorSource: this.estimator.source,
+      estimatorSource:
+        evaluation.fallbackReason !== null
+          ? this.estimator.source + ":fallback"
+          : this.estimator.source,
+      modelVersion: evaluation.modelVersion,
+      fallbackReason: evaluation.fallbackReason ?? fallbackReason,
       playableBufferS,
+      safetyMarginS: this.safetyMarginS,
       availableTimeMs,
       historyCount: this.history.length,
       tiers: evaluations,
@@ -279,7 +339,10 @@ export class QualityController {
     this.pending.push({
       segmentNumber: nextSegmentNumber,
       predictedByTier: new Map(
-        evaluations.map((tier) => [tier.representationId, tier.predictedMs]),
+        evaluations.map((tier) => [
+          tier.representationId,
+          { predictedMs: tier.predictedMs, modelVersion: tier.modelVersion },
+        ]),
       ),
       tMs: input.nowMs,
     });
@@ -299,10 +362,22 @@ export class QualityController {
     segmentNumber: number | null,
     nowMs: number,
   ): number | null {
+    return this.predictionDetailsForRequest(representationId, segmentNumber, nowMs)
+      .predictedMs;
+  }
+
+  /**
+   * Prediction and model version recorded for a tier before a video segment request.
+   */
+  predictionDetailsForRequest(
+    representationId: string | null,
+    segmentNumber: number | null,
+    nowMs: number,
+  ): RequestPrediction {
     if (!representationId) {
-      return null;
+      return { predictedMs: null, modelVersion: null };
     }
-    let fallback: number | null | undefined;
+    let fallback: RequestPrediction | undefined;
     for (let i = this.pending.length - 1; i >= 0; i -= 1) {
       const item = this.pending[i]!;
       if (nowMs - item.tMs > PREDICTION_MAX_AGE_MS) {
@@ -311,7 +386,10 @@ export class QualityController {
       if (!item.predictedByTier.has(representationId)) {
         continue;
       }
-      const value = item.predictedByTier.get(representationId) ?? null;
+      const value = item.predictedByTier.get(representationId) ?? {
+        predictedMs: null,
+        modelVersion: null,
+      };
       if (
         item.segmentNumber === null ||
         segmentNumber === null ||
@@ -321,7 +399,7 @@ export class QualityController {
       }
       fallback ??= value;
     }
-    return fallback ?? null;
+    return fallback ?? { predictedMs: null, modelVersion: null };
   }
 
   private currentIndex(

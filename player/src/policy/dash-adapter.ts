@@ -2,10 +2,16 @@ import type { DownloadRecord } from "../instrumentation/types.js";
 import {
   QualityController,
   type ControllerDecision,
+  type RequestPrediction,
   type TierInfo,
 } from "./controller.js";
 import { RecentThroughputEstimator, type DownloadTimeEstimator } from "./estimator.js";
-import { POLICIES, POLICY_B_VERSION, type PolicyId } from "./policies.js";
+import {
+  DEFAULT_MODEL_VERSION,
+  LearnedDownloadTimeEstimator,
+  type PrewarmTierInput,
+} from "./learned-estimator.js";
+import { POLICIES, type PolicyId } from "./policies.js";
 import { SegmentSizeTable } from "./segment-sizes.js";
 
 /** Built-in dash.js quality switch rules turned off for the Bufferless controller. */
@@ -59,7 +65,7 @@ export interface PolicyLogSink {
           representationId: string | null;
           segmentNumber: number | null;
           mediaType: DownloadRecord["mediaType"];
-        }) => number | null)
+        }) => RequestPrediction | number | null)
       | null,
   ): void;
   recordQualityDecision(decision: ControllerDecision): void;
@@ -120,6 +126,7 @@ export interface PolicyAdapterOptions {
 }
 
 const DASHJS_VERSION = "5.3.0";
+const DEFAULT_SEGMENT_DURATION_S = 2;
 
 function numberOrNull(value: unknown): number | null {
   return typeof value === "number" ? value : null;
@@ -206,8 +213,9 @@ function playableBufferS(video: HTMLVideoElement): number {
  * Connects a quality policy to a dash.js player.
  *
  * Policy A leaves the player untouched, so it runs stock dash.js 5.3.0.
- * Policy B registers the Bufferless quality rule before initialize and turns
- * off the built-in quality switch rules. abandonRequestsRule is not changed.
+ * Policies B and C register the same Bufferless quality rule before initialize
+ * and turn off the exact same built-in quality switch rules. abandonRequestsRule
+ * is not changed.
  */
 export class PolicyAdapter {
   readonly policy: PolicyId;
@@ -218,16 +226,24 @@ export class PolicyAdapter {
   private segmentSizes: SegmentSizeTable | null = null;
   private pendingStarts: Array<{ request: unknown; url: string; startMs: number }> = [];
   private configured = new WeakSet<object>();
+  private lastPlayer: PolicyDashPlayer | null = null;
+  private lastVideoTiers: TierInfo[] = [];
+  private lastCompletedSegmentNumber: number | null = null;
 
   constructor(options: PolicyAdapterOptions) {
     this.policy = options.policy;
     this.video = options.video;
     this.log = options.log ?? null;
     this.now = options.now ?? (() => performance.now());
-    if (this.policy === "b") {
+    if (this.policy === "b" || this.policy === "c") {
+      const estimator =
+        options.estimator ??
+        (this.policy === "c"
+          ? new LearnedDownloadTimeEstimator()
+          : new RecentThroughputEstimator());
       this.controller = new QualityController({
-        estimator: options.estimator ?? new RecentThroughputEstimator(),
-        policyVersion: POLICY_B_VERSION,
+        estimator,
+        policyVersion: POLICIES[this.policy].policyVersion,
       });
       if (options.segmentIndexUrl) {
         this.loadSegmentSizes(options.segmentIndexUrl, options.fetchIndex);
@@ -247,15 +263,17 @@ export class PolicyAdapter {
       return;
     }
     this.configured.add(player);
+    this.lastPlayer = player;
     if (this.policy === "a" || !this.controller) {
       // Policy A: stock dash.js, nothing is registered or changed.
       this.recordConfig(player);
       return;
     }
     const controller = this.controller;
-    player.addABRCustomRule?.(CUSTOM_RULE_TYPE, POLICIES.b.customRuleName!, () => ({
+    const ruleName = POLICIES[this.policy].customRuleName!;
+    player.addABRCustomRule?.(CUSTOM_RULE_TYPE, ruleName, () => ({
       create: () => ({
-        getClassName: () => POLICIES.b.customRuleName,
+        getClassName: () => ruleName,
         getSwitchRequest: (rulesContext: RulesContextLike) =>
           this.getSwitchRequest(player, controller, rulesContext),
         reset: () => undefined,
@@ -281,19 +299,107 @@ export class PolicyAdapter {
     player.on("fragmentLoadingCompleted", (event) =>
       this.guard(() => this.onRequestCompleted(controller, event)),
     );
+    player.on("fragmentLoadingAbandoned", (event) =>
+      this.guard(() => this.onRequestAbandoned(controller, event)),
+    );
     player.on("playbackSeeking", () => this.guard(() => controller.onSeek()));
 
     this.log?.setDownloadPredictionProvider((request) => {
       if (request.mediaType !== "video") {
         return null;
       }
-      return controller.predictionForRequest(
+      return controller.predictionDetailsForRequest(
         request.representationId,
         request.segmentNumber,
         this.now(),
       );
     });
     this.recordConfig(player);
+  }
+
+  /**
+   * Triggers background prewarming for learned estimators across all known
+   * video tiers so synchronous getSwitchRequest() calls hit the cache.
+   */
+  prewarm(nextSegmentNumber?: number | null): void {
+    if (
+      !this.controller ||
+      !(this.controller.estimator instanceof LearnedDownloadTimeEstimator)
+    ) {
+      return;
+    }
+    const tiers = this.resolveVideoTiers();
+    if (tiers.length === 0) {
+      return;
+    }
+    const candidateSegments = new Set<number>();
+    if (nextSegmentNumber !== undefined && nextSegmentNumber !== null) {
+      candidateSegments.add(nextSegmentNumber);
+    }
+    if (this.lastCompletedSegmentNumber !== null) {
+      candidateSegments.add(this.lastCompletedSegmentNumber + 1);
+    }
+    if (Number.isFinite(this.video.currentTime)) {
+      const duration =
+        tiers[0]?.segmentDurationS && tiers[0].segmentDurationS > 0
+          ? tiers[0].segmentDurationS
+          : DEFAULT_SEGMENT_DURATION_S;
+      const endOfBufferS =
+        this.video.currentTime + Math.max(0, playableBufferS(this.video));
+      const bufferNext = Math.max(1, Math.floor(endOfBufferS / duration + 0.05) + 1);
+      candidateSegments.add(bufferNext);
+      candidateSegments.add(bufferNext + 1);
+    }
+
+    const prewarmTiers: PrewarmTierInput[] = [];
+    const seen = new Set<string>();
+    const addCandidate = (representationId: string, candidateBytes: number) => {
+      const key = representationId + ":" + candidateBytes;
+      if (!seen.has(key)) {
+        seen.add(key);
+        prewarmTiers.push({ representationId, candidateBytes });
+      }
+    };
+
+    for (const tier of tiers) {
+      const durationS =
+        tier.segmentDurationS && tier.segmentDurationS > 0
+          ? tier.segmentDurationS
+          : DEFAULT_SEGMENT_DURATION_S;
+      const fallbackBytes = (tier.bitrateBps * durationS) / 8;
+      let addedIndexed = false;
+      if (this.segmentSizes && candidateSegments.size > 0) {
+        for (const segNum of candidateSegments) {
+          const indexed = this.segmentSizes.lookup(tier.representationId, segNum);
+          if (indexed) {
+            addCandidate(tier.representationId, indexed.bytes);
+            addedIndexed = true;
+          }
+        }
+      }
+      if (!addedIndexed) {
+        addCandidate(tier.representationId, fallbackBytes);
+      }
+    }
+    this.controller.estimator.prewarm({
+      tiers: prewarmTiers,
+      recentDownloads: this.controller.getHistory(),
+      recentAttempts: this.controller.getAttempts(),
+      nowMs: this.now(),
+    });
+  }
+
+  private resolveVideoTiers(): TierInfo[] {
+    const reps = this.lastPlayer?.getRepresentationsByType?.("video") ?? null;
+    if (reps && reps.length > 0) {
+      const parsed = reps
+        .map(tierFromRepresentation)
+        .filter((tier): tier is TierInfo => tier !== null && tier.bitrateBps > 0);
+      if (parsed.length > 0) {
+        this.lastVideoTiers = parsed;
+      }
+    }
+    return this.lastVideoTiers;
   }
 
   private recordConfig(player: PolicyDashPlayer): void {
@@ -304,13 +410,17 @@ export class PolicyAdapter {
       abrRules = null;
     }
     const definition = POLICIES[this.policy];
+    const isCustom = this.policy === "b" || this.policy === "c";
+    const configuredModelVersion =
+      this.controller?.estimator.modelVersion ??
+      (this.policy === "c" ? DEFAULT_MODEL_VERSION : null);
     const config: PolicyConfigRecord = {
       policy: this.policy,
       policyVersion: definition.policyVersion,
       customQualityRule: definition.customRuleName,
       estimatorSource: this.controller?.estimator.source ?? null,
-      modelVersion: this.controller?.estimator.modelVersion ?? null,
-      disabledBuiltinRules: this.policy === "b" ? [...DISABLED_BUILTIN_RULES] : [],
+      modelVersion: configuredModelVersion,
+      disabledBuiltinRules: isCustom ? [...DISABLED_BUILTIN_RULES] : [],
       abrRules,
       dashjsVersion: DASHJS_VERSION,
     };
@@ -322,11 +432,12 @@ export class PolicyAdapter {
     controller: QualityController,
     rulesContext: RulesContextLike,
   ): SwitchRequestLike {
+    const ruleName = POLICIES[this.policy].customRuleName;
     const noChange: SwitchRequestLike = {
       representation: null,
       reason: null,
       priority: 0.5,
-      rule: POLICIES.b.customRuleName,
+      rule: ruleName,
     };
     try {
       const mediaType = rulesContext.getMediaType?.() ?? null;
@@ -348,6 +459,12 @@ export class PolicyAdapter {
       if (!representations || representations.length === 0) {
         return noChange;
       }
+      const tiers = representations
+        .map(tierFromRepresentation)
+        .filter((tier): tier is TierInfo => tier !== null);
+      if (tiers.length > 0) {
+        this.lastVideoTiers = tiers;
+      }
       const current = rulesContext.getRepresentation?.() ?? null;
       const request = rulesContext.getCurrentRequest?.() ?? null;
       const requestIndex =
@@ -362,9 +479,7 @@ export class PolicyAdapter {
         currentRequestSegmentNumber: requestIndex,
         playableBufferS: playableBufferS(this.video),
         currentRepresentationId: typeof current?.id === "string" ? current.id : null,
-        tiers: representations
-          .map(tierFromRepresentation)
-          .filter((tier): tier is TierInfo => tier !== null),
+        tiers,
         segmentSizes: this.segmentSizes,
       });
       if (!decision) {
@@ -380,36 +495,40 @@ export class PolicyAdapter {
       return {
         representation: chosen,
         reason: {
-          message:
-            "[BufferlessQualityRule]: " +
-            decision.reason +
-            ", chose " +
-            decision.chosenRepresentationId,
+          name: ruleName,
           policyVersion: controller.policyVersion,
           decision: decision.reason,
           predictedMs: decision.predictedMs,
+          modelVersion: decision.modelVersion,
+          fallbackReason: decision.fallbackReason,
+          playableBufferS: decision.playableBufferS,
         },
         priority: 0.5,
-        rule: POLICIES.b.customRuleName,
+        rule: ruleName,
       };
     } catch {
-      // A controller error must not break playback; keep the current quality.
       return noChange;
     }
   }
 
   private onRequestStarted(event: unknown): void {
-    const request = (event as { request?: { url?: string | null } | null }).request;
-    if (request && typeof request === "object") {
-      this.pendingStarts.push({
-        request,
-        url: request.url ?? "",
-        startMs: this.now(),
-      });
-      if (this.pendingStarts.length > 20) {
-        this.pendingStarts.shift();
+    const request = (
+      event as {
+        request?: {
+          url?: string | null;
+          mediaType?: string | null;
+          type?: string | null;
+        };
       }
+    )?.request;
+    if (!request) {
+      return;
     }
+    this.pendingStarts.push({
+      request,
+      url: request.url ?? "",
+      startMs: this.now(),
+    });
   }
 
   private onRequestCompleted(controller: QualityController, event: unknown): void {
@@ -421,16 +540,21 @@ export class PolicyAdapter {
         representationId?: string | null;
         index?: number | null;
         bytesLoaded?: number | null;
-      } | null;
+      };
       response?: ArrayBuffer | null;
       error?: unknown;
     };
-    const request = e.request;
+    const request = e?.request;
     if (!request) {
       return;
     }
     const startedAt = this.takeStart(request);
-    if (e.error || startedAt === null) {
+    if (e.error) {
+      controller.addAttempt(false);
+      this.prewarm();
+      return;
+    }
+    if (startedAt === null) {
       return;
     }
     if (request.mediaType !== "video" || request.type === "InitializationSegment") {
@@ -447,14 +571,28 @@ export class PolicyAdapter {
           ? request.bytesLoaded
           : 0;
     const completedAtMs = this.now();
+    const segmentNumber =
+      typeof request.index === "number" && request.index >= 0 ? request.index : null;
+    if (segmentNumber !== null) {
+      this.lastCompletedSegmentNumber = segmentNumber;
+    }
     controller.addDownloadSample({
       representationId: request.representationId ?? null,
-      segmentNumber:
-        typeof request.index === "number" && request.index >= 0 ? request.index : null,
+      segmentNumber,
       bytes,
       durationMs: completedAtMs - startedAt,
       completedAtMs,
     });
+    this.prewarm(segmentNumber !== null ? segmentNumber + 1 : undefined);
+  }
+
+  private onRequestAbandoned(controller: QualityController, event: unknown): void {
+    const request = (event as { request?: { url?: string | null } })?.request;
+    if (request) {
+      this.takeStart(request);
+    }
+    controller.addAttempt(false);
+    this.prewarm();
   }
 
   private takeStart(request: { url?: string | null }): number | null {
@@ -485,6 +623,7 @@ export class PolicyAdapter {
     fetcher(url)
       .then((data) => {
         this.segmentSizes = SegmentSizeTable.fromJson(data);
+        this.prewarm();
       })
       .catch(() => {
         // Without the index, candidate sizes come from bitrate and duration.

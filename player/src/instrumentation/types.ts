@@ -108,9 +108,14 @@ export interface DownloadRecord {
 export interface QualityDecisionTier {
   representationId: string;
   bitrateBps: number;
+  height?: number | null;
   candidateBytes: number;
   bytesSource: "index" | "bitrate";
   predictedMs: number | null;
+  p50Ms?: number | null;
+  p90Ms?: number | null;
+  modelVersion?: string | null;
+  fallbackReason?: string | null;
   fits: boolean;
 }
 
@@ -128,6 +133,9 @@ export interface QualityDecisionRecord {
   reason: string;
   predictedMs: number | null;
   estimatorSource: string;
+  modelVersion?: string | null;
+  fallbackReason?: string | null;
+  safetyMarginS?: number;
   playableBufferS: number;
   availableTimeMs: number;
   historyCount: number;

@@ -95,7 +95,7 @@ test.describe("model loading and playback", () => {
       await route.continue();
     });
 
-    await page.goto("/");
+    await page.goto("/?policy=c&ml=1");
     const started = Date.now();
     await page.getByTestId("play-toggle").click();
     await expect
@@ -133,7 +133,7 @@ test.describe("model loading and playback", () => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
 
-    await page.goto("/");
+    await page.goto("/?policy=c&ml=1");
     await page.getByTestId("play-toggle").click();
     await expect
       .poll(() => currentTime(page), { timeout: 20_000 })
@@ -161,7 +161,7 @@ test("runs inference in a real worker and matches Python on all parity vectors",
 }) => {
   const workers: string[] = [];
   page.on("worker", (worker) => workers.push(worker.url()));
-  await page.goto("/?modelUrl=/models/mlp-v1/weights.json");
+  await page.goto("/?policy=c&ml=1&modelUrl=/models/mlp-v1/weights.json");
   await waitForInference(page);
 
   const results = await page.evaluate(async (vectors) => {
@@ -214,7 +214,7 @@ test("runs inference in a real worker and matches Python on all parity vectors",
 });
 
 test("rejects a missing model URL override cleanly", async ({ page }) => {
-  await page.goto("/?modelUrl=/models/mlp-v1/does-not-exist.json");
+  await page.goto("/?policy=c&ml=1&modelUrl=/models/mlp-v1/does-not-exist.json");
   await waitForInference(page);
   const status = await page.evaluate(() =>
     (
@@ -225,7 +225,7 @@ test("rejects a missing model URL override cleanly", async ({ page }) => {
 });
 
 test("measures decision latency in desktop Chromium", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?policy=c&ml=1");
   await waitForInference(page);
 
   const inputs = parity.vectors.map((v) => v.raw_inputs);
@@ -249,10 +249,9 @@ test("measures decision latency in desktop Chromium", async ({ page }) => {
         }
       }
       // Synchronous cache lookups, as a dash.js rule would call them.
-      for (const input of inputs) {
-        client.predictNow(input);
-      }
-      await new Promise((resolve) => setTimeout(resolve, 200));
+      await Promise.all(
+        inputs.map((input) => client.predict(input, { deadlineMs: 1000 })),
+      );
       const cached: number[] = [];
       for (let i = 0; i < iterations; i += 1) {
         const started = performance.now();

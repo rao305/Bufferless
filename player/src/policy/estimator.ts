@@ -31,6 +31,8 @@ export interface DownloadTimeEstimateInput {
   segmentDurationS: number;
   /** Completed video segment downloads, oldest first. */
   recentDownloads: readonly DownloadSample[];
+  /** All recent download attempts (completed and failed), oldest first. */
+  recentAttempts?: readonly { completed: boolean }[];
   buffer: EstimatorBufferState;
   nowMs: number;
 }
@@ -44,6 +46,14 @@ export interface DownloadTimeEstimate {
   throughputBps?: number | null;
   /** Number of history samples the estimate used. */
   sampleCount?: number;
+  /** Median (p50) estimate in ms, when provided by a quantile estimator. */
+  p50Ms?: number | null;
+  /** Conservative (p90) estimate in ms, when provided by a quantile estimator. */
+  p90Ms?: number | null;
+  /** Model version that produced this estimate, or null when a fallback was used. */
+  modelVersion?: string | null;
+  /** Non-null when a learned estimator fell back instead of using a model prediction. */
+  fallbackReason?: string | null;
 }
 
 export interface DownloadTimeEstimator {
@@ -73,35 +83,39 @@ export class RecentThroughputEstimator implements DownloadTimeEstimator {
   private readonly minSamples: number;
 
   constructor(options: RecentThroughputEstimatorOptions = {}) {
-    this.windowSize = Math.max(1, options.windowSize ?? 5);
-    this.minSamples = Math.max(1, options.minSamples ?? 2);
+    this.windowSize = options.windowSize ?? 5;
+    this.minSamples = options.minSamples ?? 2;
   }
 
   estimate(input: DownloadTimeEstimateInput): DownloadTimeEstimate {
-    const samples = input.recentDownloads
-      .filter((s) => s.bytes > 0 && s.durationMs > 0)
+    const valid = input.recentDownloads
+      .filter((sample) => sample.bytes > 0 && sample.durationMs > 0)
       .slice(-this.windowSize);
-    if (samples.length < this.minSamples) {
+
+    if (valid.length < this.minSamples) {
       return {
         predictedMs: null,
         source: this.source,
         throughputBps: null,
-        sampleCount: samples.length,
+        sampleCount: valid.length,
+        modelVersion: null,
+        fallbackReason: null,
       };
     }
-    let bytes = 0;
-    let durationMs = 0;
-    for (const sample of samples) {
-      bytes += sample.bytes;
-      durationMs += sample.durationMs;
-    }
-    const bytesPerMs = bytes / durationMs;
-    const predictedMs = input.candidateBytes / bytesPerMs;
+
+    const totalBytes = valid.reduce((sum, sample) => sum + sample.bytes, 0);
+    const totalMs = valid.reduce((sum, sample) => sum + sample.durationMs, 0);
+    const throughputBps = (totalBytes * 8 * 1000) / totalMs;
+    const predictedMs =
+      input.candidateBytes > 0 ? (input.candidateBytes * 8 * 1000) / throughputBps : 0;
+
     return {
-      predictedMs: Number.isFinite(predictedMs) ? predictedMs : null,
+      predictedMs,
       source: this.source,
-      throughputBps: bytesPerMs * 8000,
-      sampleCount: samples.length,
+      throughputBps,
+      sampleCount: valid.length,
+      modelVersion: null,
+      fallbackReason: null,
     };
   }
 }

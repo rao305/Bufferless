@@ -4,7 +4,7 @@ Bufferless is a browser-native video player research project. The question is wh
 
 The site is meant to work as a normal player if the model is unavailable or does not help. Bufferless does not improve the Wi-Fi itself.
 
-This repository currently has the project layout, CI, docs, the media packaging pipeline, a stock dash.js watch page for one catalog clip with playback logging, and the network lab pacing proxy. There is no deployed site, trained model, or benchmark result yet.
+This repository currently has the project layout, CI, docs, the media packaging pipeline, a watch page supporting Policies A, B, and C with playback logging and an optional decision inspector, the network lab pacing proxy, and the `mlp-v1` training and browser inference stack. There is no deployed site or controlled benchmark result yet.
 
 ## Status
 
@@ -15,7 +15,7 @@ This repository currently has the project layout, CI, docs, the media packaging 
 | Stock dash.js playback               | Implemented locally, not deployed                  |
 | Media packaging                      | Pipeline implemented; catalog not published        |
 | Network lab                          | Pacing proxy, six network scripts, trace collector |
-| Model training and browser inference | Not implemented                                    |
+| Model training and browser inference | Trained `mlp-v1` + Web Worker runtime + Policy C   |
 | Controlled benchmark                 | Not run                                            |
 | Shadow mode and A/B pilot            | Deferred until after the controlled benchmark      |
 
@@ -76,6 +76,28 @@ To serve the production build locally:
 pnpm build
 pnpm --filter @bufferless/player preview
 ```
+
+### Release config and ML rollback
+
+Public playback stays on Policy A (stock dash.js) until the controlled benchmark
+gates pass. ML activation is controlled globally by `player/public/release-config.json`
+(served at `/release-config.json` with `cache: "no-store"`):
+
+```json
+{
+  "publicDefaultPolicy": "a",
+  "mlEnabled": false,
+  "killSwitch": false
+}
+```
+
+- Default state: `mlEnabled: false` and `publicDefaultPolicy: "a"`. Default visits
+  and `?policy=c` stay on Policy A and never load the inference worker or `weights.json`.
+- Local benchmark / dev override: pass `?policy=c&ml=1` when `killSwitch` is `false`.
+- Immediate rollback / kill switch: set `"killSwitch": true` (hard-disables ML
+  globally, even if `?ml=1` is passed) or set `"mlEnabled": false` and
+  `"publicDefaultPolicy": "a"` in `/release-config.json`, then redeploy or replace
+  the static file. Playback continues on stock dash.js without reloading code.
 
 ### Network lab
 
