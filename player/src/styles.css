@@ -242,3 +242,18 @@ h1 {
     padding: 8px;
   }
 }
+
+.log-actions {
+  margin: 14px 0 0;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
