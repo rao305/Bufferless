@@ -1,54 +1,55 @@
 # Training and export
 
-Python package for download-time model training, evaluation, and export.
+Python package for download-time model training, calibration, evaluation, and
+versioned export.
 
-The current package only exposes its version so CI can lint, typecheck, and test a real import path. There is no trained model, dataset, or reported metric in this tree.
-
-Training data for v1 is lab-collected downloads only. See [ADR 0007](../docs/decisions/0007-training-data.md).
+Training data for v1 is lab-collected downloads only. See
+[ADR 0007](../docs/decisions/0007-training-data.md) and
+[ADR 0003](../docs/decisions/0003-inference-runtime.md).
 
 ## Lab download datasets
 
-`bufferless_ml.dataset` loads the datasets written by the lab collector (see
-[lab/README.md](../lab/README.md) for the collection command and the row
-format).
+`bufferless_ml.dataset` loads and validates datasets written by the lab
+collector (see [lab/README.md](../lab/README.md)).
 
 ```bash
 python -m bufferless_ml.dataset /workspace/bufferless-data/lab-v1
 ```
 
-The command validates the dataset and prints a summary with session, trace,
-and row counts, status counts by script, tier, and clip, and the median and
-90th percentile of completed video download times. It exits with a non-zero
-status if validation fails.
+### Splits and labels
 
-Validation checks:
+- `split_by_trace` and `split_by_trace_stratified` keep every row sharing a
+  `trace_key` in a single split (`train`, `calibration`, or `test`).
+  Stratifying by `script_name` ensures each network script is represented in
+  every split with zero trace or session overlap.
+- `regression_rows(rows, media_type="video")` selects completed video downloads
+  only. Non-completed rows have `duration_ms: null` and are never treated as
+  0 ms labels.
 
-- required fields and their types, known `status`, `media_type`, and
-  `sweep_tier` values;
-- rows ordered by `session_id` and `seq`, with `seq` running from 1 in each
-  session, and one `trace_key` per session;
-- `trace_key` equal to `<script_name>:<script_version>:seed-<seed>`, and
-  `encode_hash` matching the clip in the manifest;
-- `duration_ms` set only when `status` is `completed` and
-  `received_bytes == requested_bytes`, and null otherwise;
-- history features recomputed from attempts in the same session that ended at
-  or before the request started, which catches features that use the current
-  or a later download;
-- manifest counts matching the rows.
+## Training and export
 
-### Splits
+Train the seeded quantile MLP from a versioned config and export the model
+bundle:
 
-`split_by_trace(rows, train=0.6, calibration=0.2, seed=0)` puts every row with
-the same `trace_key` in one of `train`, `calibration`, or `test`.
-`split_by_session` does the same by `session_id`. Both order groups by a hash
-of the seed and the key, so the result does not depend on row order. Split by
-trace when sessions from the same script and seed, such as different clips or
-tiers, should not be spread across splits.
+```bash
+python -m bufferless_ml.train \
+  --config ml/configs/mlp-v1.json \
+  --dataset /workspace/bufferless-data/lab-v1 \
+  --output-dir ml/models/mlp-v1
+```
 
-### Labels
+Each exported bundle under `ml/models/<model_version>/` contains:
 
-`regression_rows(rows, media_type="video")` returns the completed downloads of
-one media type, which are the regression targets. Rows with `status` other
-than `completed` have `duration_ms` null; they are left out of the targets and
-are never given a 0 ms label. `evaluation_rows(rows)` returns every row,
-including failures, timeouts, and aborts, for playback evaluation.
+- `weights.json` — versioned TypeScript runtime weights, z-score normalization
+  stats (fit on train only), feature schema v1 transforms, and log-space
+  calibration offsets.
+- `model.onnx` — ONNX interchange and verification artifact (not used as the
+  browser runtime), checked with `onnx.checker.check_model` and verified against
+  PyTorch via ONNX Runtime.
+- `parity_vectors.json` — 32 held-out test-set inputs and expected
+  `[p50_ms, p90_ms]` outputs for Python-to-TypeScript numerical parity tests.
+- `eval_report.json` — actual evaluation metrics on the held-out calibration
+  and test splits, per-script breakdown, and baseline comparisons.
+
+See [ml/models/mlp-v1/README.md](models/mlp-v1/README.md) for the `mlp-v1`
+architecture and evaluation summary.
