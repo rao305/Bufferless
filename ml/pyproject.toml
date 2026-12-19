@@ -4,11 +4,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bufferless-ml"
-version = "0.0.0"
-description = "Bufferless training and export package. No model is trained yet."
+version = "0.1.0"
+description = "Bufferless download-time model training, calibration, and export package."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+  "numpy>=2.0,<3",
+  "onnx>=1.17,<2",
+  "onnxruntime>=1.20,<2",
+  "onnxscript>=0.2,<1",
+  "torch>=2.5,<3",
+]
 
 [project.optional-dependencies]
 dev = [
@@ -33,6 +39,10 @@ python_version = "3.12"
 strict = true
 packages = ["bufferless_ml"]
 mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["onnx", "onnx.*", "onnxruntime", "onnxruntime.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
