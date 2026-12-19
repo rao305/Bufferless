@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Compare - Bufferless</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">Bufferless</a>
+      <nav class="site-nav" aria-label="Pages">
+        <a href="/" data-testid="nav-watch">Watch</a>
+        <a href="/compare.html" aria-current="page" data-testid="nav-compare"
+          >Compare</a
+        >
+      </nav>
+    </header>
+
+    <main class="compare">
+      <div class="compare-head">
+        <div>
+          <h1>Compare recorded runs</h1>
+          <p class="compare-banner" data-testid="evidence-banner">
+            Recorded controlled network replay runs from the benchmark-v1 holdout split.
+            These are replays of two browser runs recorded separately under the same
+            network script, not two live streams over your connection.
+          </p>
+        </div>
+        <label class="mode-select scenario-picker">
+          Scenario
+          <select id="scenario" data-testid="scenario-select"></select>
+        </label>
+      </div>
+
+      <p
+        class="error"
+        id="compare-error"
+        role="alert"
+        data-testid="compare-error"
+        hidden
+      ></p>
+
+      <section
+        id="unrun"
+        class="unrun"
+        data-testid="unrun-state"
+        aria-live="polite"
+        hidden
+      >
+        <h2>Not run yet</h2>
+        <p id="unrun-text" data-testid="unrun-text"></p>
+      </section>
+
+      <div id="replay" data-testid="replay" hidden>
+        <p class="scenario-meta" id="scenario-meta" data-testid="scenario-meta"></p>
+
+        <div class="panes">
+          <figure class="pane" data-arm="stock" data-testid="pane-stock">
+            <figcaption class="pane-label">
+              <span class="swatch swatch-stock" aria-hidden="true"></span>
+              <strong>Stock</strong> <span class="pane-sub">(dash.js 5.3.0)</span>
+            </figcaption>
+            <div class="pane-video">
+              <video
+                id="video-stock"
+                muted
+                playsinline
+                preload="auto"
+                data-testid="video-stock"
+              ></video>
+              <div
+                class="pane-overlay"
+                id="overlay-stock"
+                data-testid="overlay-stock"
+                hidden
+              ></div>
+              <span
+                class="pane-badge"
+                id="badge-stock"
+                data-testid="badge-stock"
+                hidden
+              ></span>
+            </div>
+            <p class="pane-status" id="status-stock" data-testid="status-stock"></p>
+          </figure>
+
+          <figure class="pane" data-arm="bufferless" data-testid="pane-bufferless">
+            <figcaption class="pane-label">
+              <span class="swatch swatch-bufferless" aria-hidden="true"></span>
+              <strong>Bufferless</strong>
+              <span class="pane-sub">(Policy C &middot; mlp-v1)</span>
+            </figcaption>
+            <div class="pane-video">
+              <video
+                id="video-bufferless"
+                muted
+                playsinline
+                preload="auto"
+                data-testid="video-bufferless"
+              ></video>
+              <div
+                class="pane-overlay"
+                id="overlay-bufferless"
+                data-testid="overlay-bufferless"
+                hidden
+              ></div>
+              <span
+                class="pane-badge"
+                id="badge-bufferless"
+                data-testid="badge-bufferless"
+                hidden
+              ></span>
+            </div>
+            <p
+              class="pane-status"
+              id="status-bufferless"
+              data-testid="status-bufferless"
+            ></p>
+          </figure>
+        </div>
+
+        <div class="replay-controls" role="group" aria-label="Replay controls">
+          <button
+            type="button"
+            id="replay-play"
+            class="replay-button"
+            data-testid="replay-play"
+          >
+            Play
+          </button>
+          <button
+            type="button"
+            id="replay-restart"
+            class="replay-button"
+            data-testid="replay-restart"
+          >
+            Restart
+          </button>
+          <input
+            type="range"
+            id="replay-scrub"
+            class="replay-scrub"
+            min="0"
+            max="60000"
+            step="1"
+            value="0"
+            aria-label="Replay timeline"
+            data-testid="replay-scrub"
+          />
+          <span class="replay-time" id="replay-time" data-testid="replay-time"
+            >0.0 s</span
+          >
+          <div class="speed" role="group" aria-label="Playback speed">
+            <button
+              type="button"
+              class="replay-button speed-button is-active"
+              data-speed="1"
+              aria-pressed="true"
+              data-testid="speed-1"
+            >
+              1x
+            </button>
+            <button
+              type="button"
+              class="replay-button speed-button"
+              data-speed="2"
+              aria-pressed="false"
+              data-testid="speed-2"
+            >
+              2x
+            </button>
+          </div>
+        </div>
+
+        <section class="chart" aria-labelledby="buffer-chart-title">
+          <div class="chart-head">
+            <h2 id="buffer-chart-title">Playable buffer (s)</h2>
+            <p class="chart-legend">
+              <span><i class="swatch swatch-stock"></i>Stock</span>
+              <span><i class="swatch swatch-bufferless"></i>Bufferless</span>
+              <span><i class="swatch swatch-band"></i>Startup or stall</span>
+            </p>
+          </div>
+          <div id="chart-buffer" data-testid="chart-buffer"></div>
+          <p class="chart-note">
+            Reconstructed from the recorded completion time of each segment download and
+            the packaged segment timeline.
+          </p>
+        </section>
+
+        <section class="chart" aria-labelledby="quality-chart-title">
+          <div class="chart-head">
+            <h2 id="quality-chart-title">Selected video quality (kbps)</h2>
+            <p class="chart-legend">
+              <span><i class="swatch swatch-stock"></i>Stock</span>
+              <span><i class="swatch swatch-bufferless"></i>Bufferless</span>
+            </p>
+          </div>
+          <div id="chart-quality" data-testid="chart-quality"></div>
+        </section>
+
+        <section class="chart" aria-labelledby="download-chart-title">
+          <div class="chart-head">
+            <h2 id="download-chart-title">
+              Download-time predictions vs observed (ms)
+            </h2>
+            <p class="chart-legend">
+              <span
+                ><i class="swatch swatch-line swatch-bufferless"></i>Bufferless
+                p90</span
+              >
+              <span
+                ><i class="swatch swatch-dash swatch-bufferless"></i>Bufferless
+                p50</span
+              >
+              <span
+                ><i class="swatch swatch-dot swatch-bufferless"></i>Bufferless
+                observed</span
+              >
+              <span><i class="swatch swatch-dot swatch-stock"></i>Stock observed</span>
+            </p>
+          </div>
+          <div id="chart-downloads" data-testid="chart-downloads"></div>
+          <p class="chart-note">
+            The vertical axis is linear, so observed download times can sit close to the
+            baseline where recorded predictions are much larger. Predictions are for the
+            tier Bufferless requested, plotted when the request started. Observed points
+            are completed video segment downloads, plotted when they finished. Stock
+            dash.js makes no download-time prediction.
+          </p>
+        </section>
+
+        <section class="chart" aria-labelledby="summary-title">
+          <div class="chart-head">
+            <h2 id="summary-title">Run summary</h2>
+          </div>
+          <div id="summary" data-testid="summary"></div>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="/src/compare.ts"></script>
+  </body>
+</html>
