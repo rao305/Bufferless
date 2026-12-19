@@ -1,5 +1,12 @@
 {
   "publicDefaultPolicy": "a",
   "mlEnabled": false,
-  "killSwitch": false
+  "killSwitch": false,
+  "pilot": {
+    "enabled": false,
+    "mlShare": 0.1,
+    "minBenchmarkPassed": true,
+    "minShadowPassed": true,
+    "errorGuardrailMaxRate": 0.05
+  }
 }

@@ -183,9 +183,11 @@ test("falls back to standard playback when adaptive playback is unsupported", as
   await page.goto("/");
   expect(await page.evaluate(() => "MediaSource" in window)).toBe(false);
 
-  await expect(page.getByTestId("mode-label")).toHaveText("Standard playback");
+  await expect(page.getByTestId("mode-label")).toHaveText(
+    "Standard playback (progressive MP4 fallback)",
+  );
   await expect(page.getByTestId("mode")).toBeDisabled();
-  await expect(page.getByTestId("notice")).toContainText("standard playback");
+  await expect(page.getByTestId("notice")).toContainText(/standard playback/i);
 
   await page.getByTestId("play-toggle").click();
   await expect
@@ -196,7 +198,9 @@ test("falls back to standard playback when adaptive playback is unsupported", as
   expect(
     mediaRequests.some((url) => url.endsWith(".mpd") || url.endsWith(".m4s")),
   ).toBe(false);
-  await expect(page.getByTestId("mode-label")).toHaveText("Standard playback");
+  await expect(page.getByTestId("mode-label")).toHaveText(
+    "Standard playback (progressive MP4 fallback)",
+  );
   expect(errors).toEqual([]);
 });
 

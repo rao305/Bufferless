@@ -5,6 +5,19 @@ import {
   type PolicyId,
 } from "./policy/policies.js";
 
+export interface PilotConfig {
+  /** Keeps the opt-in A/B pilot disabled until explicitly approved. */
+  enabled: boolean;
+  /** Fraction of eligible pilot sessions assigned to ML (weighted toward stock, e.g. 0.1). */
+  mlShare: number;
+  /** Requires controlled benchmark gates to pass before pilot assignment activates. */
+  minBenchmarkPassed: boolean;
+  /** Requires shadow-mode forecast checks to pass before pilot assignment activates. */
+  minShadowPassed: boolean;
+  /** Maximum tolerable session error rate before ML assignment automatically trips off. */
+  errorGuardrailMaxRate: number;
+}
+
 export interface ReleaseConfig {
   /** Default policy for public visits without an explicit ?policy= parameter. */
   publicDefaultPolicy: PolicyId;
@@ -12,14 +25,25 @@ export interface ReleaseConfig {
   mlEnabled: boolean;
   /** Emergency kill switch. When true, ML is disabled globally regardless of query flags. */
   killSwitch: boolean;
+  /** Opt-in A/B pilot settings; always disabled when killSwitch is true or mlEnabled is false. */
+  pilot: PilotConfig;
 }
 
 export const RELEASE_CONFIG_URL = "/release-config.json";
+
+export const DEFAULT_PILOT_CONFIG: PilotConfig = {
+  enabled: false,
+  mlShare: 0.1,
+  minBenchmarkPassed: true,
+  minShadowPassed: true,
+  errorGuardrailMaxRate: 0.05,
+};
 
 export const DEFAULT_RELEASE_CONFIG: ReleaseConfig = {
   publicDefaultPolicy: DEFAULT_POLICY,
   mlEnabled: false,
   killSwitch: false,
+  pilot: { ...DEFAULT_PILOT_CONFIG },
 };
 
 export type MlDisabledReason = "kill_switch" | "ml_disabled" | "query_disabled";
@@ -32,13 +56,45 @@ export interface ResolvedPolicy {
   ignoredValue: string | null;
 }
 
+function parsePilotConfig(
+  raw: unknown,
+  mlEnabled: boolean,
+  killSwitch: boolean,
+): PilotConfig {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { ...DEFAULT_PILOT_CONFIG };
+  }
+  const rec = raw as Record<string, unknown>;
+  const mlShare =
+    typeof rec.mlShare === "number" && Number.isFinite(rec.mlShare)
+      ? Math.min(1, Math.max(0, rec.mlShare))
+      : DEFAULT_PILOT_CONFIG.mlShare;
+  const errorGuardrailMaxRate =
+    typeof rec.errorGuardrailMaxRate === "number" &&
+    Number.isFinite(rec.errorGuardrailMaxRate) &&
+    rec.errorGuardrailMaxRate >= 0
+      ? Math.min(1, rec.errorGuardrailMaxRate)
+      : DEFAULT_PILOT_CONFIG.errorGuardrailMaxRate;
+
+  return {
+    enabled: !killSwitch && mlEnabled && rec.enabled === true,
+    mlShare,
+    minBenchmarkPassed: rec.minBenchmarkPassed !== false,
+    minShadowPassed: rec.minShadowPassed !== false,
+    errorGuardrailMaxRate,
+  };
+}
+
 /**
  * Parses untrusted release config JSON into a safe ReleaseConfig.
- * Invalid or missing fields fall back to ML disabled and Policy A.
+ * Invalid or missing fields fall back to ML disabled, pilot disabled, and Policy A.
  */
 export function parseReleaseConfig(raw: unknown): ReleaseConfig {
   if (!raw || typeof raw !== "object") {
-    return { ...DEFAULT_RELEASE_CONFIG };
+    return {
+      ...DEFAULT_RELEASE_CONFIG,
+      pilot: { ...DEFAULT_PILOT_CONFIG },
+    };
   }
   const record = raw as Record<string, unknown>;
   const killSwitch = record.killSwitch === true;
@@ -52,7 +108,8 @@ export function parseReleaseConfig(raw: unknown): ReleaseConfig {
   if (publicDefaultPolicy === "c" && !mlEnabled) {
     publicDefaultPolicy = DEFAULT_POLICY;
   }
-  return { publicDefaultPolicy, mlEnabled, killSwitch };
+  const pilot = parsePilotConfig(record.pilot, mlEnabled, killSwitch);
+  return { publicDefaultPolicy, mlEnabled, killSwitch, pilot };
 }
 
 export interface LoadReleaseConfigOptions {
@@ -97,7 +154,10 @@ export async function loadReleaseConfig(
     const data = await Promise.race([fetchPromise, timeoutPromise]);
     return parseReleaseConfig(data);
   } catch {
-    return { ...DEFAULT_RELEASE_CONFIG };
+    return {
+      ...DEFAULT_RELEASE_CONFIG,
+      pilot: { ...DEFAULT_PILOT_CONFIG },
+    };
   } finally {
     clearTimeout(timer);
   }

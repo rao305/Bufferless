@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  DEFAULT_PILOT_CONFIG,
   DEFAULT_RELEASE_CONFIG,
   loadReleaseConfig,
   parseReleaseConfig,
@@ -14,17 +15,19 @@ describe("parseReleaseConfig", () => {
     expect(parseReleaseConfig({})).toEqual(DEFAULT_RELEASE_CONFIG);
   });
 
-  it("never allows publicDefaultPolicy c when mlEnabled is false or killSwitch is true", () => {
+  it("never allows publicDefaultPolicy c or pilot enabled when mlEnabled is false or killSwitch is true", () => {
     expect(
       parseReleaseConfig({
         publicDefaultPolicy: "c",
         mlEnabled: false,
         killSwitch: false,
+        pilot: { enabled: true, mlShare: 0.2 },
       }),
     ).toEqual({
       publicDefaultPolicy: "a",
       mlEnabled: false,
       killSwitch: false,
+      pilot: { ...DEFAULT_PILOT_CONFIG, enabled: false, mlShare: 0.2 },
     });
 
     expect(
@@ -32,11 +35,13 @@ describe("parseReleaseConfig", () => {
         publicDefaultPolicy: "c",
         mlEnabled: true,
         killSwitch: true,
+        pilot: { enabled: true, mlShare: 0.1 },
       }),
     ).toEqual({
       publicDefaultPolicy: "a",
       mlEnabled: false,
       killSwitch: true,
+      pilot: { ...DEFAULT_PILOT_CONFIG, enabled: false, mlShare: 0.1 },
     });
   });
 
@@ -46,11 +51,13 @@ describe("parseReleaseConfig", () => {
         publicDefaultPolicy: "a",
         mlEnabled: true,
         killSwitch: false,
+        pilot: { enabled: true, mlShare: 0.15 },
       }),
     ).toEqual({
       publicDefaultPolicy: "a",
       mlEnabled: true,
       killSwitch: false,
+      pilot: { ...DEFAULT_PILOT_CONFIG, enabled: true, mlShare: 0.15 },
     });
   });
 });
@@ -72,6 +79,7 @@ describe("loadReleaseConfig", () => {
       publicDefaultPolicy: "a",
       mlEnabled: true,
       killSwitch: false,
+      pilot: { ...DEFAULT_PILOT_CONFIG },
     });
   });
 
@@ -126,6 +134,7 @@ describe("resolveEffectivePolicy", () => {
       publicDefaultPolicy: "a" as const,
       mlEnabled: false,
       killSwitch: true,
+      pilot: { ...DEFAULT_PILOT_CONFIG },
     };
     expect(resolveEffectivePolicy("?policy=c&ml=1", killed)).toMatchObject({
       requestedPolicy: "c",
@@ -140,6 +149,7 @@ describe("resolveEffectivePolicy", () => {
       publicDefaultPolicy: "a" as const,
       mlEnabled: true,
       killSwitch: false,
+      pilot: { ...DEFAULT_PILOT_CONFIG },
     };
     expect(resolveEffectivePolicy("?policy=c", enabled)).toMatchObject({
       effectivePolicy: "c",
