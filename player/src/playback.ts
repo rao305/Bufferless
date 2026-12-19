@@ -41,6 +41,7 @@ export interface PlaybackControllerOptions {
   clip: CatalogClip;
   mediaBaseUrl: string;
   adaptiveSupported: boolean;
+  fallbackModeLabel?: string;
   createDashPlayer: DashPlayerFactory;
   onChange?: (snapshot: PlaybackSnapshot) => void;
   onError?: (message: string) => void;
@@ -62,6 +63,7 @@ export class PlaybackController {
   private readonly clip: CatalogClip;
   private readonly mediaBaseUrl: string;
   private readonly adaptiveSupported: boolean;
+  private readonly fallbackModeLabel: string | undefined;
   private readonly createDashPlayer: DashPlayerFactory;
   private readonly onChange: ((snapshot: PlaybackSnapshot) => void) | undefined;
   private readonly onError: ((message: string) => void) | undefined;
@@ -81,6 +83,7 @@ export class PlaybackController {
     this.clip = options.clip;
     this.mediaBaseUrl = options.mediaBaseUrl;
     this.adaptiveSupported = options.adaptiveSupported;
+    this.fallbackModeLabel = options.fallbackModeLabel;
     this.createDashPlayer = options.createDashPlayer;
     this.onChange = options.onChange;
     this.onError = options.onError;
@@ -141,7 +144,10 @@ export class PlaybackController {
     const bufferedSeconds = bufferedAhead(this.video.buffered, this.video.currentTime);
     return {
       mode: this.mode,
-      modeLabel: modeLabel(this.mode),
+      modeLabel:
+        this.forcedStandard && !this.adaptiveSupported && this.fallbackModeLabel
+          ? this.fallbackModeLabel
+          : modeLabel(this.mode),
       source: this.sourceKind(),
       forcedStandard: this.forcedStandard,
       quality: this.currentQuality(),

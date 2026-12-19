@@ -1,14 +1,31 @@
 import { MediaPlayer } from "dashjs";
 
 import "./styles.css";
+import {
+  isShadowModeRequested,
+  SHADOW_DISCLAIMER,
+  ShadowEvaluator,
+  type ShadowPredictionRecord,
+  type ShadowSummary,
+} from "./abr/shadow.js";
+import {
+  BROWSER_SUPPORT_MATRIX,
+  canLabelMlSupported,
+  detectPlaybackCapability,
+} from "./browser/support.js";
 import { joinMediaUrl, resolveMediaBaseUrl, selectClip } from "./catalog.js";
-import { supportsAdaptivePlayback } from "./capabilities.js";
 import { formatClock } from "./format.js";
 import { isPlaybackMode } from "./modes.js";
 import { PlaybackInstrumentation } from "./instrumentation/instrumentation.js";
 import { schedulePageInference } from "./inference/page.js";
 import type { InferenceClient } from "./inference/client.js";
 import { DecisionInspectorStore, renderInspector } from "./inspector.js";
+import {
+  getOrCreatePilotId,
+  PilotErrorGuardrail,
+  resolvePilotAssignment,
+  type PilotAssignment,
+} from "./pilot/pilot.js";
 import { PlaybackController, type PlaybackSnapshot } from "./playback.js";
 import { PolicyAdapter, type PolicyDashPlayer } from "./policy/dash-adapter.js";
 import { LearnedDownloadTimeEstimator } from "./policy/learned-estimator.js";
@@ -39,21 +56,180 @@ const notice = requireElement<HTMLElement>("notice");
 const errorEl = requireElement<HTMLElement>("error");
 const inspectorToggle = requireElement<HTMLButtonElement>("inspector-toggle");
 const inspectorPanel = requireElement<HTMLElement>("inspector-panel");
+const shadowToggle = requireElement<HTMLButtonElement>("shadow-toggle");
+const shadowPanel = requireElement<HTMLElement>("shadow-panel");
+const supportToggle = requireElement<HTMLButtonElement>("support-toggle");
+const supportPanel = requireElement<HTMLElement>("support-panel");
 
 const clip = selectClip(window.location.search);
 const mediaBaseUrl = resolveMediaBaseUrl(import.meta.env.VITE_MEDIA_BASE_URL);
-const adaptiveSupported = supportsAdaptivePlayback();
+const capability = detectPlaybackCapability();
+const adaptiveSupported = capability.adaptiveSupported;
 const segmentsUrl = joinMediaUrl(mediaBaseUrl, clip.id + "/segments.json");
+
+export interface BufferlessShadowApi {
+  isEnabled(): boolean;
+  getSummary(): ShadowSummary;
+  getRecords(): readonly ShadowPredictionRecord[];
+  flush(): Promise<ShadowSummary>;
+}
 
 declare global {
   interface Window {
     __bufferlessInference?: InferenceClient;
+    __bufferlessShadow?: BufferlessShadowApi;
+    __bufferlessPilot?: PilotAssignment;
   }
 }
 
 let controller: PlaybackController | null = null;
 let instrumentation: PlaybackInstrumentation | null = null;
 let inspectorStore: DecisionInspectorStore | null = null;
+let shadowEvaluator: ShadowEvaluator | null = null;
+let shadowInferenceStarted = false;
+let releaseKillSwitch = false;
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function renderSupportMatrix(): void {
+  const rows = BROWSER_SUPPORT_MATRIX.map((entry) => {
+    const mlLabel = canLabelMlSupported(entry) ? "ML-supported" : "Not ML-supported";
+    return (
+      "<tr>" +
+      "<td><strong>" +
+      escapeHtml(entry.name) +
+      "</strong></td>" +
+      "<td>" +
+      escapeHtml(entry.adaptiveStatus) +
+      " &mdash; " +
+      escapeHtml(entry.adaptiveNote) +
+      "</td>" +
+      "<td>" +
+      escapeHtml(mlLabel) +
+      " &mdash; " +
+      escapeHtml(entry.mlNote) +
+      "</td>" +
+      "</tr>"
+    );
+  }).join("");
+
+  supportPanel.innerHTML =
+    '<p class="inspector-status">Detected capability: <strong>' +
+    escapeHtml(capability.modeLabel) +
+    "</strong> (" +
+    escapeHtml(capability.reason) +
+    ").</p>" +
+    '<table class="inspector-table" data-testid="support-matrix-table">' +
+    "<thead><tr><th>Browser / platform</th><th>Adaptive playback</th><th>ML support</th></tr></thead>" +
+    "<tbody>" +
+    rows +
+    "</tbody></table>" +
+    '<p class="inspector-footnote">No browser is labeled ML-supported without a recorded real-device check.</p>';
+}
+
+function formatMs(value: number | null): string {
+  if (value === null || !Number.isFinite(value)) {
+    return "&mdash;";
+  }
+  return value.toFixed(1) + " ms";
+}
+
+function formatPercent(value: number | null): string {
+  if (value === null || !Number.isFinite(value)) {
+    return "&mdash;";
+  }
+  return (value * 100).toFixed(1) + "%";
+}
+
+function renderShadowPanel(): void {
+  if (!shadowEvaluator || shadowPanel.hidden) {
+    return;
+  }
+  const summary = shadowEvaluator.getSummary();
+  shadowPanel.innerHTML =
+    '<p class="inspector-status" data-testid="shadow-disclaimer">' +
+    escapeHtml(SHADOW_DISCLAIMER) +
+    "</p>" +
+    '<div class="inspector-meta">' +
+    "<div><span>Mode</span><strong>Stock dash.js in charge (shadow only)</strong></div>" +
+    "<div><span>Model</span><strong>" +
+    escapeHtml(summary.modelVersion ?? "loading...") +
+    "</strong></div>" +
+    '<div><span>Matched stock chunks</span><strong data-testid="shadow-matched">' +
+    String(summary.matchedChunks) +
+    "</strong></div>" +
+    "<div><span>p50 MAE / MedAE</span><strong>" +
+    formatMs(summary.p50MaeMs) +
+    " / " +
+    formatMs(summary.p50MedAeMs) +
+    "</strong></div>" +
+    "<div><span>p90 coverage</span><strong>" +
+    formatPercent(summary.p90Coverage) +
+    "</strong></div>" +
+    "<div><span>Inference overhead (p50 / p95 / max)</span><strong>" +
+    formatMs(summary.inferenceMs.p50) +
+    " / " +
+    formatMs(summary.inferenceMs.p95) +
+    " / " +
+    formatMs(summary.inferenceMs.max) +
+    "</strong></div>" +
+    "</div>";
+}
+
+function startShadowInferenceIfNeeded(): void {
+  if (shadowInferenceStarted || releaseKillSwitch || !shadowEvaluator) {
+    return;
+  }
+  shadowInferenceStarted = true;
+  if (window.__bufferlessInference) {
+    shadowEvaluator.setClient(window.__bufferlessInference);
+    renderShadowPanel();
+    return;
+  }
+  schedulePageInference((client) => {
+    window.__bufferlessInference = client;
+    shadowEvaluator?.setClient(client);
+    renderShadowPanel();
+  });
+}
+
+function enableShadowMode(): void {
+  if (releaseKillSwitch || !adaptiveSupported) {
+    return;
+  }
+  if (!shadowEvaluator) {
+    shadowEvaluator = new ShadowEvaluator({
+      onUpdate: () => renderShadowPanel(),
+    });
+    window.__bufferlessShadow = {
+      isEnabled: () => shadowEvaluator?.isEnabled() ?? false,
+      getSummary: () => shadowEvaluator!.getSummary(),
+      getRecords: () => shadowEvaluator!.getRecords(),
+      flush: () => shadowEvaluator!.flush(),
+    };
+  } else {
+    shadowEvaluator.setEnabled(true);
+  }
+  playerEl.dataset.shadow = "true";
+  shadowToggle.setAttribute("aria-pressed", "true");
+  shadowPanel.hidden = false;
+  startShadowInferenceIfNeeded();
+  renderShadowPanel();
+}
+
+function disableShadowMode(): void {
+  shadowEvaluator?.setEnabled(false);
+  playerEl.dataset.shadow = "false";
+  shadowToggle.setAttribute("aria-pressed", "false");
+  shadowPanel.hidden = true;
+}
 
 function refreshInspector(): void {
   if (!inspectorStore || inspectorPanel.hidden) {
@@ -80,14 +256,37 @@ function showError(message: string): void {
 
 if (!adaptiveSupported) {
   modeSelect.disabled = true;
+  shadowToggle.disabled = true;
   notice.textContent =
+    capability.notice ??
     "This browser cannot play adaptive streams, so the video uses standard playback.";
   notice.hidden = false;
 }
 
 const ready = (async () => {
   const releaseConfig = await loadReleaseConfig();
+  releaseKillSwitch = releaseConfig.killSwitch;
   const resolved = resolveEffectivePolicy(window.location.search, releaseConfig);
+
+  let storage: Storage | null = null;
+  try {
+    storage = window.localStorage;
+  } catch {
+    // Storage unavailable in restricted contexts.
+  }
+  const pilotId = getOrCreatePilotId(storage);
+  const pilotGuardrail = new PilotErrorGuardrail(
+    releaseConfig.pilot.errorGuardrailMaxRate,
+  );
+  pilotGuardrail.recordAttempt();
+  const pilotAssignment = resolvePilotAssignment({
+    pilotId,
+    config: releaseConfig,
+    gates: { benchmarkPassed: false, shadowPassed: false },
+    userStandardOverride: !adaptiveSupported,
+    guardrailTripped: pilotGuardrail.isTripped(),
+  });
+  window.__bufferlessPilot = pilotAssignment;
 
   inspectorStore = new DecisionInspectorStore({
     policy: resolved.effectivePolicy,
@@ -118,6 +317,7 @@ const ready = (async () => {
     },
     onDownloadRecord: (record) => {
       inspectorStore?.recordDownload(record);
+      shadowEvaluator?.observeDownload(record);
       refreshInspector();
     },
   });
@@ -138,12 +338,14 @@ const ready = (async () => {
 
   playerEl.dataset.policy = resolved.effectivePolicy;
   playerEl.dataset.mlActive = resolved.mlActive ? "true" : "false";
+  playerEl.dataset.shadow = "false";
 
   controller = new PlaybackController({
     video,
     clip,
     mediaBaseUrl,
     adaptiveSupported,
+    ...(adaptiveSupported ? {} : { fallbackModeLabel: capability.modeLabel }),
     // The adapter configures the policy before PlaybackController calls initialize.
     createDashPlayer: () => {
       const player = MediaPlayer().create() as unknown as PolicyDashPlayer;
@@ -151,7 +353,10 @@ const ready = (async () => {
       return player as unknown as ReturnType<ReturnType<typeof MediaPlayer>["create"]>;
     },
     onChange: renderSnapshot,
-    onError: showError,
+    onError: (msg) => {
+      pilotGuardrail.recordPlaybackError();
+      showError(msg);
+    },
     onDashPlayerCreated: (player) => instrumentation?.attachDashPlayer(player),
     onSourceChanging: () => instrumentation?.onSourceChanging(),
     onSourceLoaded: (source) => instrumentation?.onSourceLoaded(source),
@@ -172,6 +377,12 @@ const ready = (async () => {
         }
       });
     });
+  } else if (
+    adaptiveSupported &&
+    resolved.effectivePolicy === "a" &&
+    isShadowModeRequested(window.location.search, releaseConfig.killSwitch)
+  ) {
+    enableShadowMode();
   }
 })();
 
@@ -208,33 +419,39 @@ async function togglePlay(): Promise<void> {
     try {
       await video.play();
     } catch {
-      showError("Playback could not start.");
+      showError("Playback could not start. Click play to try again.");
     }
   } else {
     video.pause();
   }
 }
 
-playToggle.addEventListener("click", () => void togglePlay());
-video.addEventListener("click", () => void togglePlay());
+playToggle.addEventListener("click", () => {
+  void togglePlay();
+});
+
+video.addEventListener("click", () => {
+  void togglePlay();
+});
 
 seek.addEventListener("input", () => {
-  timeCurrent.textContent = formatClock(Number(seek.value));
-});
-seek.addEventListener("change", () => {
-  video.currentTime = Number(seek.value);
+  const target = Number.parseFloat(seek.value);
+  if (Number.isFinite(target)) {
+    video.currentTime = target;
+  }
 });
 
 muteToggle.addEventListener("click", () => {
   video.muted = !video.muted;
-  if (!video.muted && video.volume === 0) {
-    video.volume = 1;
-  }
   updateMuteState();
 });
 
 volume.addEventListener("input", () => {
-  video.volume = Number(volume.value);
+  const level = Number.parseFloat(volume.value);
+  if (!Number.isFinite(level)) {
+    return;
+  }
+  video.volume = Math.min(1, Math.max(0, level));
   video.muted = video.volume === 0;
   updateMuteState();
 });
@@ -258,6 +475,25 @@ inspectorToggle.addEventListener("click", () => {
   inspectorToggle.setAttribute("aria-expanded", opening ? "true" : "false");
   if (opening) {
     refreshInspector();
+  }
+});
+
+shadowToggle.addEventListener("click", () => {
+  if (shadowEvaluator?.isEnabled()) {
+    disableShadowMode();
+  } else {
+    enableShadowMode();
+  }
+});
+
+supportToggle.addEventListener("click", () => {
+  const opening = supportPanel.hidden;
+  supportPanel.hidden = !opening;
+  supportToggle.setAttribute("aria-expanded", opening ? "true" : "false");
+  if (opening) {
+    renderSupportMatrix();
+  } else {
+    supportPanel.innerHTML = "";
   }
 });
 

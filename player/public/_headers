@@ -1,0 +1,27 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/models/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/media/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/media/*/manifest.mpd
+  Cache-Control: public, max-age=60, must-revalidate
+
+/media/*/segments.json
+  Cache-Control: public, max-age=60, must-revalidate
+
+/release-config.json
+  Cache-Control: public, max-age=60, must-revalidate
+
+/replays/*
+  Cache-Control: public, max-age=60, must-revalidate
+
+/results-data/*
+  Cache-Control: public, max-age=60, must-revalidate

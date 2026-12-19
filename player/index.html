@@ -147,6 +147,27 @@
           <span class="action-sep" aria-hidden="true">&middot;</span>
           <button
             type="button"
+            id="shadow-toggle"
+            class="link-button"
+            aria-pressed="false"
+            data-testid="shadow-toggle"
+          >
+            Shadow forecast (opt-in)
+          </button>
+          <span class="action-sep" aria-hidden="true">&middot;</span>
+          <button
+            type="button"
+            id="support-toggle"
+            class="link-button"
+            aria-expanded="false"
+            aria-controls="support-panel"
+            data-testid="support-toggle"
+          >
+            Browser &amp; device support
+          </button>
+          <span class="action-sep" aria-hidden="true">&middot;</span>
+          <button
+            type="button"
             id="download-log"
             class="link-button"
             data-testid="download-log"
@@ -154,6 +175,22 @@
             Download playback log
           </button>
         </p>
+
+        <section
+          id="shadow-panel"
+          class="inspector"
+          aria-label="Shadow forecast evaluation"
+          data-testid="shadow-panel"
+          hidden
+        ></section>
+
+        <section
+          id="support-panel"
+          class="inspector"
+          aria-label="Browser and device support matrix"
+          data-testid="support-panel"
+          hidden
+        ></section>
 
         <section
           id="inspector-panel"
