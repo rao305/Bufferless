@@ -282,6 +282,46 @@ readout, collapsed by default.
 - Under Policy A or Standard playback, the inspector states that stock or
   standard playback is active and no custom controller decisions are being made.
 
+## Compare page
+
+`/compare.html` replays recorded benchmark-v1 holdout runs side by side, with
+Stock (dash.js 5.3.0) and Bufferless (Policy C, mlp-v1) labeled. Both panes and
+the charts follow one shared replay clock. Each pane shows the progressive MP4
+of the clip at the media time that run had reached at that moment, so startup
+delay, stalls, and failures appear as they were recorded. The page does not
+start two live adaptive streams over the visitor's connection, and it says so.
+
+The replay files live in `public/replays/`. `index.json` lists the scenarios in
+the picker, and each recorded scenario has one trace file with:
+
+- Metadata: clip, network script and version, seed, split, benchmark commit,
+  model version, policy versions, run status, and
+  `evidenceType: "controlled_network_replay"`.
+- Playable buffer over time, reconstructed from the recorded completion time of
+  each segment download and the packaged segment timeline. For Policy C runs
+  this matches the buffer the controller logged at each decision to within
+  about 0.1 s.
+- The rendered video quality over time, from the recorded quality change events.
+- Video segment downloads with observed durations, plus the p50 and p90
+  download-time predictions Bufferless logged for the requested tier.
+- Startup timing, rebuffer intervals, and the failure time for runs that failed.
+
+Scenarios listed without recorded runs show a "Not run yet" message and no
+numbers.
+
+Regenerate the replay files from the saved raw benchmark logs:
+
+```bash
+pnpm --filter @bufferless/lab replays -- \
+  --raw-dir /path/to/benchmark-v1/raw \
+  --runs ../reports/benchmark-v1/holdout-runs.json \
+  --media-dir /path/to/packaged-media \
+  --out-dir ../player/public/replays
+```
+
+The command is deterministic, so rerunning it on the same logs leaves no diff.
+The raw logs are kept outside the repository.
+
 ## Media URLs
 
 The page loads `/media/big-buck-bunny/manifest.mpd` and

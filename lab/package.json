@@ -21,7 +21,8 @@
     "verify": "tsc -p tsconfig.build.json && node dist/verify.js",
     "collect": "tsc -p tsconfig.build.json && node dist/collect.js",
     "benchmark": "tsc -p tsconfig.build.json && node dist/benchmark-cli.js",
-    "scorecard": "tsc -p tsconfig.build.json && node dist/scorecard-cli.js"
+    "scorecard": "tsc -p tsconfig.build.json && node dist/scorecard-cli.js",
+    "replays": "tsc -p tsconfig.build.json && node dist/replay-cli.js"
   },
   "devDependencies": {
     "typescript": "5.9.3",

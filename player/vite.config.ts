@@ -68,6 +68,12 @@ export default defineConfig({
   plugins: [mediaServerPlugin(), modelAssetsPlugin()],
   build: {
     target: "es2022",
+    rollupOptions: {
+      input: {
+        index: path.resolve(here, "index.html"),
+        compare: path.resolve(here, "compare.html"),
+      },
+    },
     sourcemap: false,
   },
 });
