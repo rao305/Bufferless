@@ -144,7 +144,7 @@ describe("inference client", () => {
 
   it("rejects a model version mismatch with schema_mismatch", async () => {
     const { client } = harness({
-      validation: { expectedModelVersion: "mlp-v2" },
+      validation: { expectedModelVersion: "mlp-v3" },
     });
     expect(await client.whenLoaded()).toBe("rejected");
     expect(await client.predict(input)).toMatchObject({

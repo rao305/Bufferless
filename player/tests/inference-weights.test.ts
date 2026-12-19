@@ -36,7 +36,7 @@ describe("weights validation", () => {
 
   it("rejects a model version mismatch", () => {
     const result = parseWeights(loadWeights(), {
-      expectedModelVersion: "mlp-v2",
+      expectedModelVersion: "mlp-v3",
     });
     expect(result).toMatchObject({ ok: false, reason: "schema_mismatch" });
   });

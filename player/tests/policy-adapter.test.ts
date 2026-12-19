@@ -182,6 +182,10 @@ describe("dash.js rule configuration", () => {
     ]);
     expect(player.calls[1]!.args[0]).toEqual({
       streaming: {
+        buffer: {
+          fastSwitchEnabled: false,
+        },
+        abandonLoadTimeout: 0,
         abr: {
           initialBitrate: { video: 1 },
           rules: {

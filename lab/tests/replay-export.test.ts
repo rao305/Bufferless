@@ -100,4 +100,100 @@ describe("replay export", () => {
       expect(trace.failureMs).toBe(trace.endMs);
     },
   );
+
+  it("closes trailing stalls at firstFrameMs + playedDurationMs + rebufferDurationMs without inverting intervals", () => {
+    const timeline = {
+      video: Array.from({ length: 30 }, (_, i) => ({
+        number: i + 1,
+        startSeconds: i * 2,
+        durationSeconds: 2,
+      })),
+      audio: Array.from({ length: 30 }, (_, i) => ({
+        number: i + 1,
+        startSeconds: i * 2,
+        durationSeconds: 2,
+      })),
+    };
+    const syntheticRun: RawRunFile = {
+      summary: {
+        runKey: "synthetic__volatile-cellular__seed-203__c",
+        split: "holdout",
+        clip: "big-buck-bunny",
+        script: "volatile-cellular",
+        scriptVersion: "1.0.0",
+        seed: 203,
+        arm: "c",
+        policyVersion: "policy-c-mlp-v2",
+        modelVersion: "mlp-v2",
+        wallDurationMs: 60308,
+        status: "completed",
+        errorMessage: null,
+        startupDelayMs: 882,
+        playedDurationMs: 50885,
+        rebufferCount: 3,
+        rebufferDurationMs: 8037,
+        timeWeightedBitrateKbps: 900,
+        qualitySwitchCount: 2,
+      },
+      sessionLog: {
+        policyVersion: "policy-c-mlp-v2",
+        modelVersion: "mlp-v2",
+        records: [
+          {
+            kind: "playback",
+            type: "startup",
+            phase: "start",
+            tMs: 189,
+            mediaTimeS: 0,
+          },
+          { kind: "playback", type: "startup", phase: "end", tMs: 1071, mediaTimeS: 0 },
+          {
+            kind: "playback",
+            type: "rebuffer",
+            phase: "start",
+            tMs: 12007,
+            mediaTimeS: 10.89,
+          },
+          {
+            kind: "playback",
+            type: "rebuffer",
+            phase: "end",
+            tMs: 16061,
+            mediaTimeS: 10.94,
+          },
+          {
+            kind: "playback",
+            type: "rebuffer",
+            phase: "start",
+            tMs: 44072,
+            mediaTimeS: 38.91,
+          },
+          {
+            kind: "playback",
+            type: "rebuffer",
+            phase: "end",
+            tMs: 45432,
+            mediaTimeS: 38.98,
+          },
+          {
+            kind: "playback",
+            type: "rebuffer",
+            phase: "start",
+            tMs: 57370,
+            mediaTimeS: 50.87,
+          },
+        ],
+      },
+    };
+    const trace = buildArmTrace(syntheticRun, timeline, "c");
+    expect(trace.endMs).toBe(59993);
+    expect(trace.stalls).toEqual([
+      { startMs: 12007, endMs: 16061 },
+      { startMs: 44072, endMs: 45432 },
+      { startMs: 57370, endMs: 59993 },
+    ]);
+    for (const stall of trace.stalls) {
+      expect(stall.endMs).toBeGreaterThanOrEqual(stall.startMs);
+    }
+  });
 });
