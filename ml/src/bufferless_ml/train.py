@@ -272,8 +272,19 @@ def train_and_evaluate(
     )
 
     train_cfg = config["training"]
+    raw_clip_pct = train_cfg.get("clip_percentiles")
+    clip_percentiles = (
+        (float(raw_clip_pct[0]), float(raw_clip_pct[1]))
+        if raw_clip_pct is not None
+        else None
+    )
+    raw_z_clamp = train_cfg.get("z_clamp")
+    z_clamp = float(raw_z_clamp) if raw_z_clamp is not None else None
     normalizer = Normalizer.fit(
-        x_train_raw, std_floor=float(train_cfg.get("std_floor", 1e-6))
+        x_train_raw,
+        std_floor=float(train_cfg.get("std_floor", 1e-6)),
+        clip_percentiles=clip_percentiles,
+        z_clamp=z_clamp,
     )
     x_train = normalizer.transform_batch(x_train_raw)
     x_cal = normalizer.transform_batch(x_cal_raw)
@@ -284,7 +295,12 @@ def train_and_evaluate(
     quantiles_list = [float(q) for q in model_cfg.get("quantiles", [0.5, 0.9])]
     quantiles = (quantiles_list[0], quantiles_list[1])
 
-    model = DownloadTimeMLP(input_dim=len(FEATURE_NAMES), hidden_dims=hidden_dims)
+    model = DownloadTimeMLP(
+        input_dim=len(FEATURE_NAMES),
+        hidden_dims=hidden_dims,
+        log_clamp_min=float(model_cfg.get("log_clamp_min", -10.0)),
+        log_clamp_max=float(model_cfg.get("log_clamp_max", 12.0)),
+    )
     optimizer = torch.optim.AdamW(
         model.parameters(),
         lr=float(train_cfg["learning_rate"]),

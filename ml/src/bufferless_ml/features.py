@@ -281,11 +281,19 @@ def extract_feature_matrix(
 
 @dataclass(frozen=True)
 class Normalizer:
-    """Z-score feature normalizer fit strictly on the training split."""
+    """Z-score feature normalizer fit strictly on the training split.
+
+    Optionally clamps raw features to training percentile bounds [clip_min,
+    clip_max] and clamps standardized z-scores to [-z_clamp, z_clamp] to prevent
+    out-of-distribution extrapolation spikes during inference.
+    """
 
     mean: tuple[float, ...]
     std: tuple[float, ...]
     std_floor: float = 1e-6
+    clip_min: tuple[float, ...] | None = None
+    clip_max: tuple[float, ...] | None = None
+    z_clamp: float | None = None
 
     @classmethod
     def fit(
@@ -293,6 +301,8 @@ class Normalizer:
         features: NDArray[np.float32] | Sequence[Sequence[float]],
         *,
         std_floor: float = 1e-6,
+        clip_percentiles: tuple[float, float] | None = None,
+        z_clamp: float | None = None,
     ) -> Normalizer:
         array = np.asarray(features, dtype=np.float64)
         if array.ndim != 2 or array.shape[0] == 0:
@@ -301,6 +311,23 @@ class Normalizer:
             raise ValueError(
                 f"expected {len(FEATURE_NAMES)} features, got {array.shape[1]}"
             )
+        clip_min: tuple[float, ...] | None = None
+        clip_max: tuple[float, ...] | None = None
+        if clip_percentiles is not None:
+            lo_pct, hi_pct = float(clip_percentiles[0]), float(clip_percentiles[1])
+            if not (0.0 <= lo_pct <= hi_pct <= 100.0):
+                raise ValueError(f"invalid clip_percentiles: {clip_percentiles!r}")
+            lo_arr = np.percentile(array, lo_pct, axis=0)
+            hi_arr = np.percentile(array, hi_pct, axis=0)
+            clip_min = tuple(float(np.float32(v)) for v in lo_arr)
+            clip_max = tuple(float(np.float32(v)) for v in hi_arr)
+            array = np.clip(
+                array,
+                np.asarray(clip_min, dtype=np.float64),
+                np.asarray(clip_max, dtype=np.float64),
+            )
+        if z_clamp is not None and (not math.isfinite(z_clamp) or z_clamp <= 0.0):
+            raise ValueError(f"z_clamp must be positive and finite, got {z_clamp!r}")
         mean = array.mean(axis=0)
         std = array.std(axis=0)
         std_safe = np.where(std < std_floor, 1.0, std)
@@ -308,15 +335,29 @@ class Normalizer:
             mean=tuple(float(np.float32(v)) for v in mean),
             std=tuple(float(np.float32(v)) for v in std_safe),
             std_floor=std_floor,
+            clip_min=clip_min,
+            clip_max=clip_max,
+            z_clamp=float(z_clamp) if z_clamp is not None else None,
         )
 
     def transform_one(self, vector: Sequence[float]) -> list[float]:
         if len(vector) != len(self.mean):
             raise ValueError(f"expected {len(self.mean)} features, got {len(vector)}")
-        return [
-            (float(x) - m) / s
-            for x, m, s in zip(vector, self.mean, self.std, strict=True)
-        ]
+        out: list[float] = []
+        for idx, (x, m, s) in enumerate(zip(vector, self.mean, self.std, strict=True)):
+            val = float(x)
+            if self.clip_min is not None and val < self.clip_min[idx]:
+                val = self.clip_min[idx]
+            if self.clip_max is not None and val > self.clip_max[idx]:
+                val = self.clip_max[idx]
+            z = (val - m) / s
+            if self.z_clamp is not None:
+                if z < -self.z_clamp:
+                    z = -self.z_clamp
+                elif z > self.z_clamp:
+                    z = self.z_clamp
+            out.append(z)
+        return out
 
     def transform_batch(
         self, features: NDArray[np.float32] | Sequence[Sequence[float]]
@@ -324,24 +365,50 @@ class Normalizer:
         array = np.asarray(features, dtype=np.float32)
         if array.ndim != 2 or array.shape[1] != len(self.mean):
             raise ValueError(f"expected shape (N, {len(self.mean)}), got {array.shape}")
+        if self.clip_min is not None and self.clip_max is not None:
+            lo = np.asarray(self.clip_min, dtype=np.float32)
+            hi = np.asarray(self.clip_max, dtype=np.float32)
+            array = np.clip(array, lo, hi)
         mean = np.asarray(self.mean, dtype=np.float32)
         std = np.asarray(self.std, dtype=np.float32)
         result: NDArray[np.float32] = (array - mean) / std
+        if self.z_clamp is not None:
+            result = np.clip(result, -self.z_clamp, self.z_clamp).astype(np.float32)
         return result
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "mean": list(self.mean),
             "std": list(self.std),
             "std_floor": self.std_floor,
         }
+        if self.clip_min is not None and self.clip_max is not None:
+            payload["clip_min"] = list(self.clip_min)
+            payload["clip_max"] = list(self.clip_max)
+        if self.z_clamp is not None:
+            payload["z_clamp"] = float(self.z_clamp)
+        return payload
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> Normalizer:
+        raw_clip_min = data.get("clip_min")
+        raw_clip_max = data.get("clip_max")
+        raw_z_clamp = data.get("z_clamp")
         return cls(
             mean=tuple(float(v) for v in data["mean"]),
             std=tuple(float(v) for v in data["std"]),
             std_floor=float(data.get("std_floor", 1e-6)),
+            clip_min=(
+                tuple(float(v) for v in raw_clip_min)
+                if raw_clip_min is not None
+                else None
+            ),
+            clip_max=(
+                tuple(float(v) for v in raw_clip_max)
+                if raw_clip_max is not None
+                else None
+            ),
+            z_clamp=float(raw_z_clamp) if raw_z_clamp is not None else None,
         )
 
 

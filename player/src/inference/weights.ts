@@ -37,6 +37,9 @@ export interface ModelWeights {
   featureNames: string[];
   mean: number[];
   std: number[];
+  clipMin: number[] | null;
+  clipMax: number[] | null;
+  zClamp: number | null;
   layers: DenseLayer[];
   outputHead: OutputHead;
   /** training_metadata.created_at in ms since the epoch, or null if absent. */
@@ -241,6 +244,27 @@ function parse(data: unknown, options: WeightsValidationOptions): ModelWeights {
       fail("invalid_weights", "normalization.std[" + i + "] must be > 0");
     }
   });
+  let clipMin: number[] | null = null;
+  let clipMax: number[] | null = null;
+  if (normalization.clip_min !== undefined || normalization.clip_max !== undefined) {
+    clipMin = finiteList(normalization.clip_min, count, "normalization.clip_min");
+    clipMax = finiteList(normalization.clip_max, count, "normalization.clip_max");
+    for (let i = 0; i < count; i += 1) {
+      if (clipMin[i]! > clipMax[i]!) {
+        fail(
+          "invalid_weights",
+          "normalization.clip_min[" + i + "] must be <= clip_max[" + i + "]",
+        );
+      }
+    }
+  }
+  let zClamp: number | null = null;
+  if (normalization.z_clamp !== undefined) {
+    zClamp = finite(normalization.z_clamp, "normalization.z_clamp");
+    if (zClamp <= 0) {
+      fail("invalid_weights", "normalization.z_clamp must be > 0");
+    }
+  }
 
   if (!Array.isArray(root.layers) || root.layers.length === 0) {
     fail("invalid_weights", "layers must be a non-empty array");
@@ -299,6 +323,9 @@ function parse(data: unknown, options: WeightsValidationOptions): ModelWeights {
     featureNames: [...FEATURE_NAMES],
     mean,
     std,
+    clipMin,
+    clipMax,
+    zClamp,
     layers,
     outputHead: {
       logClampMin,
