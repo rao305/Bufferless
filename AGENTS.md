@@ -59,7 +59,6 @@ Branch naming conventions:
 - docs/<issue>-<description>
 - test/<issue>-<description>
 - perf/<issue>-<description>
-- chore/<issue>-<description>
 
 Use a separate branch for unrelated changes.
 
@@ -121,7 +120,7 @@ Follow Conventional Commits:
 - refactor: improve internal structure
 - test: add or improve tests
 - perf: improve performance
-- chore: maintenance
+- build: build system or dependency changes
 - ci: modify automation
 
 Example:
