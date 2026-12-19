@@ -69,6 +69,9 @@ Implemented now:
 - The MPEG-DASH media packaging pipeline in `media/`.
 - The network lab in `lab/`: a loopback pacing proxy with one shared token
   bucket per run and six named, versioned, seeded network scripts.
+- Lab download trace collection in `lab/`, which records real segment
+  downloads per quality tier, and dataset loading, validation, and
+  trace-level splitting in `ml/`.
 
 Not implemented:
 
