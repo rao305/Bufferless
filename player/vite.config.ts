@@ -1,9 +1,71 @@
-import { defineConfig } from "vite";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { defineConfig, type Connect, type Plugin } from "vite";
 
 import { mediaServerPlugin } from "./media-server.js";
 
+const here = path.dirname(fileURLToPath(import.meta.url));
+const MODELS_ROUTE = "/models/";
+const WEIGHTS_FILE = "mlp-v1/weights.json";
+const modelsDir = path.resolve(here, "..", "ml", "models");
+
+function resolveModel(url: string): string | null {
+  const relative = decodeURIComponent(url.slice(MODELS_ROUTE.length)).split("?")[0]!;
+  const file = path.resolve(modelsDir, relative);
+  if (!file.startsWith(modelsDir + path.sep) || !file.endsWith(".json")) {
+    return null;
+  }
+  return existsSync(file) && statSync(file).isFile() ? file : null;
+}
+
+const serveModels: Connect.NextHandleFunction = (req, res, next) => {
+  if (!req.url?.startsWith(MODELS_ROUTE)) {
+    next();
+    return;
+  }
+  const file = resolveModel(req.url);
+  if (!file) {
+    res.statusCode = 404;
+    res.end();
+    return;
+  }
+  res.setHeader("Content-Type", "application/json");
+  createReadStream(file).pipe(res);
+};
+
+/**
+ * Serves exported model files from ml/models under /models and copies
+ * mlp-v1/weights.json into the production build, so the browser loads the same
+ * weights that the parity tests check without a second copy in the repository.
+ */
+export function modelAssetsPlugin(): Plugin {
+  return {
+    name: "bufferless-model-assets",
+    configureServer(server) {
+      server.middlewares.use(serveModels);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(serveModels);
+    },
+    generateBundle() {
+      const weights = path.join(modelsDir, WEIGHTS_FILE);
+      if (!existsSync(weights)) {
+        this.warn("ml/models/" + WEIGHTS_FILE + " not found; model not bundled");
+        return;
+      }
+      this.emitFile({
+        type: "asset",
+        fileName: "models/" + WEIGHTS_FILE,
+        source: readFileSync(weights),
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [mediaServerPlugin()],
+  plugins: [mediaServerPlugin(), modelAssetsPlugin()],
   build: {
     target: "es2022",
     sourcemap: false,

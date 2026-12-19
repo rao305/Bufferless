@@ -6,6 +6,8 @@ import { supportsAdaptivePlayback } from "./capabilities.js";
 import { formatClock } from "./format.js";
 import { isPlaybackMode } from "./modes.js";
 import { PlaybackInstrumentation } from "./instrumentation/instrumentation.js";
+import { schedulePageInference } from "./inference/page.js";
+import type { InferenceClient } from "./inference/client.js";
 import { PlaybackController, type PlaybackSnapshot } from "./playback.js";
 import { PolicyAdapter, type PolicyDashPlayer } from "./policy/dash-adapter.js";
 import { selectPolicy } from "./policy/policies.js";
@@ -96,6 +98,17 @@ if (!adaptiveSupported) {
 }
 
 controller.start("auto");
+
+// Load the download-time model in the background after the page has loaded.
+// Playback never waits for it, and it does not affect quality selection yet.
+declare global {
+  interface Window {
+    __bufferlessInference?: InferenceClient;
+  }
+}
+schedulePageInference((client) => {
+  window.__bufferlessInference = client;
+});
 
 function updatePlayState(): void {
   const playing = !video.paused && !video.ended;
