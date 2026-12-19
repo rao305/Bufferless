@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Logs and local artifacts
+*.log
+.cache/
+playwright-report/
+test-results/
+blob-report/
+
+# Media packaging outputs (source rights live in docs/)
+media/out/
+media/dist/
+
+# Experiment artifacts that are regenerated locally
+reports/runs/
+reports/tmp/
