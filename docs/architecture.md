@@ -66,7 +66,10 @@ Implemented now:
 - A watch page in `player/` with stock dash.js 5.3.0, an Auto quality and
   Standard playback selector, a quality and buffer readout, and progressive MP4
   fallback when adaptive playback is unsupported.
+- The MPEG-DASH media packaging pipeline in `media/`.
+- The network lab in `lab/`: a loopback pacing proxy with one shared token
+  bucket per run and six named, versioned, seeded network scripts.
 
 Not implemented:
 
-- Playback instrumentation, media packaging, pacing proxy, model training, browser inference, benchmark runs, deployment, shadow mode, and the A/B pilot.
+- Model training, browser inference, benchmark runs, deployment, shadow mode, and the A/B pilot.

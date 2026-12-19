@@ -4,7 +4,7 @@ Bufferless is a browser-native video player research project. The question is wh
 
 The site is meant to work as a normal player if the model is unavailable or does not help. Bufferless does not improve the Wi-Fi itself.
 
-This repository currently has the project layout, CI, docs, the media packaging pipeline, and a stock dash.js watch page for one catalog clip. There is no deployed site, trained model, or benchmark result yet.
+This repository currently has the project layout, CI, docs, the media packaging pipeline, a stock dash.js watch page for one catalog clip with playback logging, and the network lab pacing proxy. There is no deployed site, trained model, or benchmark result yet.
 
 ## Status
 
@@ -14,7 +14,7 @@ This repository currently has the project layout, CI, docs, the media packaging 
 | Compare, Results pages               | Not implemented                               |
 | Stock dash.js playback               | Implemented locally, not deployed             |
 | Media packaging                      | Pipeline implemented; catalog not published   |
-| Network lab                          | Not implemented                               |
+| Network lab                          | Pacing proxy and six network scripts          |
 | Model training and browser inference | Not implemented                               |
 | Controlled benchmark                 | Not run                                       |
 | Shadow mode and A/B pilot            | Deferred until after the controlled benchmark |
@@ -76,6 +76,15 @@ To serve the production build locally:
 pnpm build
 pnpm --filter @bufferless/player preview
 ```
+
+### Network lab
+
+```bash
+pnpm --filter @bufferless/lab build
+node lab/dist/cli.js --media-dir /path/to/packaged-media --script steady-constrained
+```
+
+See [lab/README.md](lab/README.md) for scripts, run control, and verification.
 
 The benchmark command and rollback steps will be documented when those paths exist.
 
