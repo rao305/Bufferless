@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "benchmarkId": "benchmark-v2",
+  "frozenAtIso": "2026-12-19T15:59:16.918Z",
+  "frozenFromSplit": "dev",
+  "devRunCount": 64,
+  "unstableScripts": [
+    "outage",
+    "recovery",
+    "sharp-cliff",
+    "volatile-cellular",
+    "deep-congestion",
+    "bursty-mobile"
+  ],
+  "bootstrapResamples": 2000,
+  "bootstrapSeed": 2026,
+  "gates": {
+    "minStallReductionVsAUnstable": 0.15,
+    "requireStallImprovementVsBUnstable": true,
+    "maxBitrateDropVsA": 0.05,
+    "maxStartupP95RegressionMsVsA": 250,
+    "requireCompletionRateNoRegression": true
+  },
+  "notes": "Frozen from development split (seed 102, 64 runs) before executing holdout (seeds 203, 204). Thresholds match the proposed release gates in docs/SPEC.md."
+}
