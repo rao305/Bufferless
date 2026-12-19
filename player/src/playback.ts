@@ -43,6 +43,12 @@ export interface PlaybackControllerOptions {
   createDashPlayer: DashPlayerFactory;
   onChange?: (snapshot: PlaybackSnapshot) => void;
   onError?: (message: string) => void;
+  /** Called with each dash.js player right after it is created. */
+  onDashPlayerCreated?: (player: DashPlayerLike) => void;
+  /** Called before the current source is torn down to load another one. */
+  onSourceChanging?: () => void;
+  /** Called after a source has been loaded. */
+  onSourceLoaded?: (source: "dash" | "progressive") => void;
 }
 
 interface ResumeState {
@@ -58,6 +64,10 @@ export class PlaybackController {
   private readonly createDashPlayer: DashPlayerFactory;
   private readonly onChange: ((snapshot: PlaybackSnapshot) => void) | undefined;
   private readonly onError: ((message: string) => void) | undefined;
+  private readonly onDashPlayerCreated: ((player: DashPlayerLike) => void) | undefined;
+  private readonly onSourceChanging: (() => void) | undefined;
+  private readonly onSourceLoaded:
+    ((source: "dash" | "progressive") => void) | undefined;
 
   private dash: DashPlayerLike | null = null;
   private mode: PlaybackMode = "auto";
@@ -73,6 +83,9 @@ export class PlaybackController {
     this.createDashPlayer = options.createDashPlayer;
     this.onChange = options.onChange;
     this.onError = options.onError;
+    this.onDashPlayerCreated = options.onDashPlayerCreated;
+    this.onSourceChanging = options.onSourceChanging;
+    this.onSourceLoaded = options.onSourceLoaded;
 
     this.video.addEventListener("loadedmetadata", () => this.applyPendingResume());
     this.video.addEventListener("timeupdate", () => this.emitChange());
@@ -101,11 +114,13 @@ export class PlaybackController {
   setMode(requested: PlaybackMode): PlaybackSnapshot {
     const decision = decideMode(requested, this.adaptiveSupported);
     const resume = this.captureResumeState();
+    this.onSourceChanging?.();
     this.teardownSource();
     this.mode = decision.mode;
     this.forcedStandard = decision.forcedStandard;
     this.dashFailed = false;
     this.loadCurrentMode(resume);
+    this.onSourceLoaded?.(this.sourceKind());
     return this.emitChange();
   }
 
@@ -176,6 +191,7 @@ export class PlaybackController {
     if (this.mode === "auto") {
       const dash = this.createDashPlayer();
       this.dash = dash;
+      this.onDashPlayerCreated?.(dash);
       dash.on("qualityChangeRendered", () => this.emitChange());
       dash.on("streamInitialized", () => this.emitChange());
       dash.on("error", () => this.handleDashError());
@@ -218,10 +234,12 @@ export class PlaybackController {
     }
     this.dashFailed = true;
     const resume = this.captureResumeState();
+    this.onSourceChanging?.();
     this.teardownSource();
     this.mode = "standard";
     this.forcedStandard = true;
     this.loadCurrentMode(resume);
+    this.onSourceLoaded?.(this.sourceKind());
     this.onError?.(
       "Adaptive playback failed, so the video switched to standard playback.",
     );

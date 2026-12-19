@@ -1,10 +1,11 @@
 import { MediaPlayer } from "dashjs";
 
 import "./styles.css";
-import { BIG_BUCK_BUNNY, resolveMediaBaseUrl } from "./catalog.js";
+import { BIG_BUCK_BUNNY, joinMediaUrl, resolveMediaBaseUrl } from "./catalog.js";
 import { supportsAdaptivePlayback } from "./capabilities.js";
 import { formatClock } from "./format.js";
 import { isPlaybackMode } from "./modes.js";
+import { PlaybackInstrumentation } from "./instrumentation/instrumentation.js";
 import { PlaybackController, type PlaybackSnapshot } from "./playback.js";
 
 function requireElement<T extends HTMLElement>(id: string): T {
@@ -49,6 +50,11 @@ function showError(message: string): void {
   errorEl.hidden = false;
 }
 
+const instrumentation = new PlaybackInstrumentation({
+  video,
+  segmentIndexUrl: joinMediaUrl(mediaBaseUrl, clip.id + "/segments.json"),
+});
+
 const controller = new PlaybackController({
   video,
   clip,
@@ -57,6 +63,9 @@ const controller = new PlaybackController({
   createDashPlayer: () => MediaPlayer().create(),
   onChange: renderSnapshot,
   onError: showError,
+  onDashPlayerCreated: (player) => instrumentation.attachDashPlayer(player),
+  onSourceChanging: () => instrumentation.onSourceChanging(),
+  onSourceLoaded: (source) => instrumentation.onSourceLoaded(source),
 });
 
 if (!adaptiveSupported) {
@@ -139,6 +148,23 @@ fullscreenToggle.addEventListener("click", () => {
       webkitEnterFullscreen?: () => void;
     };
     iosVideo.webkitEnterFullscreen?.();
+  }
+});
+
+const downloadLog = document.getElementById("download-log");
+downloadLog?.addEventListener("click", () => {
+  try {
+    const blob = new Blob([instrumentation.recorder.toJSONL()], {
+      type: "application/x-ndjson",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "bufferless-log-" + instrumentation.runId + ".jsonl";
+    link.click();
+    URL.revokeObjectURL(url);
+  } catch {
+    // Saving the log is optional and must not affect playback.
   }
 });
 
