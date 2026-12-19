@@ -72,7 +72,7 @@ const RESULTS_FILES = [
   "dev-runs.json",
   "gates.json",
 ];
-const benchmarkDir = path.resolve(here, "..", "reports", "benchmark-v2");
+const benchmarkDir = path.resolve(here, "..", "reports", "benchmark-v3");
 
 function resolveResultsFile(url: string): string | null {
   const name = decodeURIComponent(url.slice(RESULTS_ROUTE.length)).split("?")[0]!;
@@ -99,7 +99,7 @@ const serveResults: Connect.NextHandleFunction = (req, res, next) => {
 };
 
 /**
- * Serves the committed benchmark-v2 artifacts from reports/benchmark-v2 under
+ * Serves the committed benchmark-v3 artifacts from reports/benchmark-v3 under
  * /results-data and copies them into the production build, so the Results page
  * reads the same files that are in version control without a second copy.
  */
@@ -116,7 +116,7 @@ export function resultsDataPlugin(): Plugin {
       for (const name of RESULTS_FILES) {
         const file = path.join(benchmarkDir, name);
         if (!existsSync(file)) {
-          this.warn("reports/benchmark-v2/" + name + " not found; not bundled");
+          this.warn("reports/benchmark-v3/" + name + " not found; not bundled");
           continue;
         }
         this.emitFile({

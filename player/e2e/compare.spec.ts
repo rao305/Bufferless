@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const SHARP_CLIFF = "big-buck-bunny__sharp-cliff__seed-203";
-const BURSTY_MOBILE = "sintel__bursty-mobile__seed-203";
-const UNRUN = "big-buck-bunny__oscillating-bandwidth__seed-203";
+const SHARP_CLIFF = "big-buck-bunny__sharp-cliff__seed-205";
+const DEEP_CONGESTION = "big-buck-bunny__deep-congestion__seed-205";
+const UNRUN = "big-buck-bunny__oscillating-bandwidth__seed-205";
 
 async function clockMs(page: Page): Promise<number> {
   return Number(await page.locator("#replay").getAttribute("data-clock-ms"));
@@ -37,7 +37,7 @@ test.describe("Compare page", () => {
 
     await page
       .getByTestId("scenario-select")
-      .selectOption("sintel__sharp-cliff__seed-203");
+      .selectOption("sintel__sharp-cliff__seed-205");
     await expect(page.getByTestId("scenario-meta")).toContainText("Sintel");
     await expect(page.getByTestId("pane-stock")).toBeVisible();
   });
@@ -84,16 +84,16 @@ test.describe("Compare page", () => {
     // Scrub to 30 s: both panes show the recorded frame at their media time.
     await page.getByTestId("replay-scrub").fill("30000");
     await expect.poll(() => clockMs(page)).toBe(30000);
-    await expect(page.getByTestId("status-stock")).toContainText("media 23.8 s");
-    await expect(page.getByTestId("status-bufferless")).toContainText("media 22.4 s");
-    await expect.poll(() => videoTime(page, "stock")).toBeGreaterThan(23.6);
-    expect(await videoTime(page, "stock")).toBeLessThan(24.0);
-    await expect.poll(() => videoTime(page, "bufferless")).toBeGreaterThan(22.2);
-    expect(await videoTime(page, "bufferless")).toBeLessThan(22.6);
+    await expect(page.getByTestId("status-stock")).toContainText("media 23.9 s");
+    await expect(page.getByTestId("status-bufferless")).toContainText("media 29.1 s");
+    await expect.poll(() => videoTime(page, "stock")).toBeGreaterThan(23.7);
+    expect(await videoTime(page, "stock")).toBeLessThan(24.1);
+    await expect.poll(() => videoTime(page, "bufferless")).toBeGreaterThan(28.9);
+    expect(await videoTime(page, "bufferless")).toBeLessThan(29.3);
     expect(await playheadX()).not.toBe(before);
     await expect(page.getByTestId("badge-stock")).toHaveText("360p \u00b7 783 kbps");
     await expect(page.getByTestId("badge-bufferless")).toHaveText(
-      "720p \u00b7 2728 kbps",
+      "360p \u00b7 783 kbps",
     );
 
     // Play advances the shared clock and both panes together.
@@ -115,7 +115,7 @@ test.describe("Compare page", () => {
         /media ([\d.]+) s/,
       )![1],
     );
-    expect(stockMedia - bufferlessMedia).toBeCloseTo(1.4, 0);
+    expect(stockMedia - bufferlessMedia).toBeCloseTo(-5.2, 0);
     expect(Math.abs((await videoTime(page, "stock")) - stockMedia)).toBeLessThan(0.35);
     expect(
       Math.abs((await videoTime(page, "bufferless")) - bufferlessMedia),
@@ -134,13 +134,13 @@ test.describe("Compare page", () => {
     expect(requests.some((url) => url.includes("/replays/" + SHARP_CLIFF))).toBe(true);
   });
 
-  test("shows recorded stalls on a stall-inducing v2 scenario", async ({ page }) => {
-    await page.goto("/compare.html?scenario=" + BURSTY_MOBILE);
+  test("shows recorded stalls on a stall-inducing v3 scenario", async ({ page }) => {
+    await page.goto("/compare.html?scenario=" + DEEP_CONGESTION);
     await expect(page.getByTestId("replay")).toBeVisible();
-    await expect(page.getByTestId("scenario-meta")).toContainText("Bursty mobile");
+    await expect(page.getByTestId("scenario-meta")).toContainText("Deep congestion");
     await expect(page.getByTestId("summary").locator("tbody tr")).toHaveCount(2);
     // Scrub into the first recorded stall of the Bufferless run.
-    await page.getByTestId("replay-scrub").fill("12000");
+    await page.getByTestId("replay-scrub").fill("18000");
     await expect(page.getByTestId("overlay-bufferless")).toContainText("Stalled");
     const max = await page.getByTestId("replay-scrub").getAttribute("max");
     await page.getByTestId("replay-scrub").fill(max!);

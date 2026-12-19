@@ -85,7 +85,7 @@ describe("replay artifacts", () => {
     const recorded = index.scenarios.filter((s) => s.recorded);
     expect(recorded.length).toBeGreaterThanOrEqual(6);
     expect(recorded.some((s) => s.clip === "sintel")).toBe(true);
-    expect(index.benchmarkId).toBe("benchmark-v2");
+    expect(index.benchmarkId).toBe("benchmark-v3");
     expect(recorded.some((s) => s.script === "sharp-cliff")).toBe(true);
     expect(index.scenarios.some((s) => !s.recorded && s.file === null)).toBe(true);
   });
@@ -99,9 +99,9 @@ describe("replay artifacts", () => {
       expect(trace.split).toBe("holdout");
       expect(trace.gitCommit).toMatch(/^[0-9a-f]{40}$/);
       expect(trace.arms.stock.policyVersion).toBe("stock-dashjs-5.3.0");
-      expect(trace.benchmarkId).toBe("benchmark-v2");
-      expect(trace.arms.bufferless.policyVersion).toBe("policy-c-mlp-v2");
-      expect(trace.arms.bufferless.modelVersion).toBe("mlp-v2");
+      expect(trace.benchmarkId).toBe("benchmark-v3");
+      expect(trace.arms.bufferless.policyVersion).toBe("policy-c-mlp-v3");
+      expect(trace.arms.bufferless.modelVersion).toBe("mlp-v3");
       for (const key of ["stock", "bufferless"] as const) {
         const a = trace.arms[key];
         expect(a.buffer.length).toBeGreaterThan(10);
@@ -120,16 +120,39 @@ describe("replay artifacts", () => {
     }
   });
 
-  it("records stalls on the stall-inducing v2 scenarios", () => {
+  it("records stalls on the stall-inducing v3 scenarios", () => {
     for (const id of [
-      "big-buck-bunny__sharp-cliff__seed-203",
-      "big-buck-bunny__bursty-mobile__seed-203",
+      "big-buck-bunny__sharp-cliff__seed-205",
+      "big-buck-bunny__bursty-mobile__seed-205",
+      "big-buck-bunny__deep-congestion__seed-205",
     ]) {
       const trace = loadTrace(id);
       expect(trace.arms.stock.status).toBe("completed");
       expect(trace.arms.bufferless.status).toBe("completed");
       expect(trace.arms.stock.stalls.length).toBeGreaterThan(0);
-      expect(trace.arms.bufferless.stalls.length).toBeGreaterThan(0);
+    }
+    // On the seed-205 sharp-cliff and deep-congestion runs Policy C still
+    // stalls; on bursty mobile it does not stall at all.
+    for (const id of [
+      "big-buck-bunny__sharp-cliff__seed-205",
+      "big-buck-bunny__deep-congestion__seed-205",
+    ]) {
+      expect(loadTrace(id).arms.bufferless.stalls.length).toBeGreaterThan(0);
+    }
+    expect(
+      loadTrace("big-buck-bunny__bursty-mobile__seed-205").arms.bufferless.stalls,
+    ).toHaveLength(0);
+  });
+
+  it("exports stall intervals that never end before they start", () => {
+    const index = loadIndex();
+    for (const entry of index.scenarios.filter((s) => s.recorded)) {
+      const trace = loadTrace(entry.id);
+      for (const key of ["stock", "bufferless"] as const) {
+        for (const stall of trace.arms[key].stalls) {
+          expect(stall.endMs).toBeGreaterThanOrEqual(stall.startMs);
+        }
+      }
     }
   });
 
@@ -138,7 +161,7 @@ describe("replay artifacts", () => {
     expect(() => parseReplayTrace({ schemaVersion: 2 })).toThrow(ReplayFormatError);
     const good = JSON.parse(
       readFileSync(
-        path.join(replaysDir, "big-buck-bunny__outage__seed-203.json"),
+        path.join(replaysDir, "big-buck-bunny__outage__seed-205.json"),
         "utf8",
       ),
     ) as Record<string, unknown>;
@@ -243,7 +266,7 @@ describe("timeline synchronization", () => {
   });
 
   it("keeps both recorded arms on the same clock with their own startup", () => {
-    const trace = loadTrace("big-buck-bunny__bursty-mobile__seed-203");
+    const trace = loadTrace("big-buck-bunny__bursty-mobile__seed-205");
     const stock = trace.arms.stock;
     const bufferless = trace.arms.bufferless;
     expect(stock.firstFrameMs!).toBeLessThan(bufferless.firstFrameMs!);
@@ -261,7 +284,7 @@ describe("timeline synchronization", () => {
 });
 
 describe("chart data", () => {
-  const trace = loadTrace("big-buck-bunny__sharp-cliff__seed-203");
+  const trace = loadTrace("big-buck-bunny__sharp-cliff__seed-205");
 
   it("builds buffer series for both arms and shades startup", () => {
     const data = bufferChartData(trace);
