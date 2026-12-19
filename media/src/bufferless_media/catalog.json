@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "license": {
+    "name": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/"
+  },
+  "titles": [
+    {
+      "id": "big-buck-bunny",
+      "title": "Big Buck Bunny",
+      "year": 2008,
+      "copyright": "Blender Foundation",
+      "attribution": "Big Buck Bunny, (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_page": "https://peach.blender.org/download/",
+      "source_url": "https://download.blender.org/peach/bigbuckbunny_movies/big_buck_bunny_720p_h264.mov.zip",
+      "source_file": "big_buck_bunny_720p_h264.mov"
+    },
+    {
+      "id": "sintel",
+      "title": "Sintel",
+      "year": 2010,
+      "copyright": "Blender Foundation",
+      "attribution": "Sintel, (c) copyright Blender Foundation / www.sintel.org",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_page": "https://durian.blender.org/download/",
+      "source_url": "https://download.blender.org/durian/movies/Sintel.2010.720p.mkv.zip",
+      "source_file": "Sintel.2010.720p.mkv"
+    },
+    {
+      "id": "tears-of-steel",
+      "title": "Tears of Steel",
+      "year": 2012,
+      "copyright": "Blender Foundation",
+      "attribution": "Tears of Steel, (CC) Blender Foundation / www.tearsofsteel.org",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_page": "https://mango.blender.org/download/",
+      "source_url": "https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov",
+      "source_file": "tears_of_steel_720p.mov"
+    }
+  ]
+}
