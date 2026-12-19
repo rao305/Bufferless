@@ -104,11 +104,42 @@ export interface DownloadRecord {
   reason?: string;
 }
 
+/** Why the quality controller chose a tier. */
+export interface QualityDecisionTier {
+  representationId: string;
+  bitrateBps: number;
+  candidateBytes: number;
+  bytesSource: "index" | "bitrate";
+  predictedMs: number | null;
+  fits: boolean;
+}
+
+export interface QualityDecisionRecord {
+  kind: "quality_decision";
+  runId: string;
+  seq: number;
+  tMs: number;
+  mediaTimeS: number | null;
+  policyVersion: string;
+  decisionIndex: number;
+  nextSegmentNumber: number | null;
+  fromRepresentationId: string | null;
+  chosenRepresentationId: string;
+  reason: string;
+  predictedMs: number | null;
+  estimatorSource: string;
+  playableBufferS: number;
+  availableTimeMs: number;
+  historyCount: number;
+  tiers: QualityDecisionTier[];
+}
+
 export type LogRecord =
   | PlaybackEventRecord
   | QualityChangeRecord
   | QualitySampleRecord
   | SourceChangeRecord
+  | QualityDecisionRecord
   | DownloadRecord;
 
 export interface SessionSummary {
@@ -129,6 +160,38 @@ export interface SessionLog {
   startedAtIso: string;
   policyVersion: string;
   modelVersion: string | null;
+  /**
+   * Selected policy and the dash.js ABR rule settings read back from the
+   * player. Null until a dash.js player is configured, and for sessions that
+   * only used standard playback.
+   */
+  policyConfig: PolicyConfig | null;
   records: LogRecord[];
   summary: SessionSummary;
+}
+
+export interface PolicyConfig {
+  policy: string;
+  policyVersion: string;
+  customQualityRule: string | null;
+  estimatorSource: string | null;
+  modelVersion: string | null;
+  disabledBuiltinRules: string[];
+  abrRules: {
+    throughputRule: boolean | null;
+    bolaRule: boolean | null;
+    insufficientBufferRule: boolean | null;
+    switchHistoryRule: boolean | null;
+    droppedFramesRule: boolean | null;
+    abandonRequestsRule: {
+      active: boolean | null;
+      priority: number | null;
+      parameters: {
+        abandonDurationMultiplier: number | null;
+        minSegmentDownloadTimeThresholdInMs: number | null;
+        minThroughputSamplesThreshold: number | null;
+      };
+    };
+  } | null;
+  dashjsVersion: string;
 }

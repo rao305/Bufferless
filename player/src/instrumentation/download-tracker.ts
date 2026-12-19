@@ -31,6 +31,14 @@ export interface DownloadTrackerOptions {
   modelVersion?: string | null;
 }
 
+/** Supplies the download-time prediction made before a segment request. */
+export type DownloadPredictionProvider = (request: {
+  representationId: string | null;
+  segmentNumber: number | null;
+  mediaType: DownloadMediaType;
+  url: string;
+}) => number | null;
+
 export type EmittedDownloadRecord = Omit<DownloadRecord, "kind" | "seq">;
 
 interface PendingDownload {
@@ -65,6 +73,7 @@ export class DownloadTracker {
   private index: SegmentIndex = new SegmentIndex();
   private pending: PendingDownload[] = [];
   private lastSeekMs: number | null = null;
+  private predictionProvider: DownloadPredictionProvider | null = null;
 
   constructor(options: DownloadTrackerOptions) {
     this.runId = options.runId;
@@ -74,6 +83,10 @@ export class DownloadTracker {
 
   setSegmentIndex(index: SegmentIndex): void {
     this.index = index;
+  }
+
+  setPredictionProvider(provider: DownloadPredictionProvider | null): void {
+    this.predictionProvider = provider;
   }
 
   setPolicyVersion(policyVersion: string): void {
@@ -98,16 +111,33 @@ export class DownloadTracker {
         (typeof request.index === "number" && request.index >= 0
           ? request.index
           : null));
+    const representationId =
+      request.representationId ?? entry?.representationId ?? null;
+    let predictedMs: number | null = null;
+    if (this.predictionProvider && mediaType === "video") {
+      try {
+        const value = this.predictionProvider({
+          representationId,
+          segmentNumber,
+          mediaType,
+          url,
+        });
+        predictedMs =
+          typeof value === "number" && Number.isFinite(value) ? value : null;
+      } catch {
+        predictedMs = null;
+      }
+    }
     this.pending.push({
       request,
       url,
       segmentId: segmentFileName(url),
       segmentNumber,
-      representationId: request.representationId ?? entry?.representationId ?? null,
+      representationId,
       mediaType,
       requestStartMs: tMs,
       cause: null,
-      predictedMs: null,
+      predictedMs,
     });
   }
 
