@@ -18,7 +18,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "build": "tsc -p tsconfig.build.json",
-    "verify": "tsc -p tsconfig.build.json && node dist/verify.js"
+    "verify": "tsc -p tsconfig.build.json && node dist/verify.js",
+    "collect": "tsc -p tsconfig.build.json && node dist/collect.js"
   },
   "devDependencies": {
     "typescript": "5.9.3",

@@ -190,3 +190,105 @@ is not required to run the lab.
   on an idle machine. Heavy CPU load on the same machine can lower the
   delivered rate.
 - Latency is applied once per response, not per packet.
+
+## Collecting download traces
+
+The collector records real segment downloads through the pacing proxy so the
+download-time model can be trained on measured request-to-completion times.
+Each session is one clip, one video tier, one script, and one seed. The
+collector starts a run on its own `LabServer` on a free loopback port and then
+acts like a player filling its buffer: for every 2 s media window it requests
+the tier's video segment and the audio segment with the same number at the
+same time, so both share the run's token bucket. If a session reaches the end
+of the clip, it starts the clip again, wrapping video and audio together so
+the pairing holds. It waits for both to finish
+before starting the next window. A request that fails, for example because a
+`drop` outage closed it, is requested again after `--retry-delay-ms`, and every
+attempt is kept as its own row.
+
+```bash
+pnpm --filter @bufferless/lab build
+pnpm --filter @bufferless/lab collect -- \
+  --media-dir /workspace/bufferless-media-out \
+  --out-dir /workspace/bufferless-data/lab-v1
+```
+
+| Option                  | Meaning                                                                 |
+| ----------------------- | ----------------------------------------------------------------------- |
+| `--media-dir <dir>`     | Packaged media with one directory per clip (or `BUFFERLESS_MEDIA_DIR`). |
+| `--out-dir <dir>`       | Where `manifest.json` and `downloads.jsonl` are written.                |
+| `--dataset-version <v>` | Version written to the manifest. Defaults to `lab-v1`.                  |
+| `--clips <a,b>`         | Clip ids. Defaults to `big-buck-bunny,sintel`.                          |
+| `--scripts <a,b>`       | Script names. Defaults to all six scripts.                              |
+| `--tiers <a,b>`         | Video tiers swept separately. Defaults to `360p,480p,720p`.             |
+| `--seeds <a,b>`         | Seeds. Defaults to `1,2,3,4,5,6`.                                       |
+| `--session-ms <n>`      | Trace time per session before no new window starts. Defaults to 35000.  |
+| `--concurrency <n>`     | Sessions collected at the same time. Defaults to 3.                     |
+| `--timeout-ms <n>`      | Per-request timeout. Defaults to 30000.                                 |
+| `--retry-delay-ms <n>`  | Pause before retrying a failed request. Defaults to 500.                |
+| `--scripts-dir <dir>`   | Script directory. Defaults to `lab/scripts`.                            |
+
+The default run is 2 clips x 3 tiers x 6 scripts x 6 seeds = 216 sessions.
+Each session takes about the session length in real time, because the proxy
+paces in real time, so the full run takes roughly 35 minutes at concurrency 4.
+Sessions run in separate `LabServer` instances. Measured pacing at concurrency
+4 and 6 matched a single session within a fraction of a percent.
+
+Sweeps are per tier on purpose: every tier is downloaded under every script
+and seed, so the data is not limited to the tiers one playback policy happened
+to choose.
+
+### Dataset format
+
+The output directory has `manifest.json` and `downloads.jsonl`.
+
+`manifest.json` has `schema_version` (1), `dataset_version`, `created_at`,
+`collector_version`, `media_dir`, `clips` (clip id, SHA-256 of its
+`segments.json`, which is also the encode version, and the tier list),
+`scripts` (name, version, seeds), the sweep settings, `session_count`,
+`trace_count`, `row_count`, `completed_count`, `non_completed_count`,
+`status_counts`, `label_handling_policy`, `split_key`, and
+`split_key_documentation`.
+
+`downloads.jsonl` has one row per segment request, ordered by `session_id`
+and `seq`:
+
+| Field                                                       | Meaning                                                                                         |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `session_id`                                                | `<clip>/<tier>/<script>:<version>:seed-<seed>`, one per session.                                |
+| `trace_key`                                                 | `<script>:<version>:seed-<seed>`. The split key: all rows of a trace stay in one split.         |
+| `clip_id`, `encode_hash`                                    | Clip and SHA-256 of its `segments.json`.                                                        |
+| `script_name`, `script_version`, `seed`                     | Network script identity.                                                                        |
+| `sweep_tier`                                                | Video tier of the session: `360p`, `480p`, or `720p`.                                           |
+| `seq`, `window`, `attempt`                                  | Request order in the session, media window, and attempt number for that segment.                |
+| `run_elapsed_ms_at_start`, `request_end_ms`                 | Trace time when the request started and when the attempt ended.                                 |
+| `media_type`                                                | `video` or `audio`.                                                                             |
+| `representation_id`, `segment_index`, `segment_duration_ms` | Requested representation and segment.                                                           |
+| `tier_height`, `tier_bitrate_bps`                           | Height (null for audio) and target bitrate of the representation.                               |
+| `requested_bytes`, `received_bytes`                         | Size from `segments.json` and body bytes actually received.                                     |
+| `http_status`                                               | Response status, or null if no response headers arrived.                                        |
+| `status`                                                    | `completed`, `failed`, `timeout`, or `aborted`.                                                 |
+| `duration_ms`                                               | Request-to-completion time, only when `status` is `completed` and all bytes arrived; else null. |
+| `elapsed_ms`                                                | Time from request start until the attempt ended, for every status.                              |
+| `history_count`                                             | Completed video downloads in the session that ended before this request started.                |
+| `last_completed_age_ms`                                     | Time since the latest of those finished, or null.                                               |
+| `recent_bytes`, `recent_durations_ms`                       | Sizes and durations of up to the last 5 of those video downloads, oldest first.                 |
+| `recent_throughput_kbps`                                    | Harmonic mean of their per-download throughputs (`received_bytes * 8 / elapsed_ms`), or null.   |
+| `recent_throughput_std_kbps`                                | Population standard deviation of those throughputs, or null with fewer than two.                |
+| `last_throughput_kbps`                                      | Throughput of the latest of those video downloads, or null.                                     |
+| `recent_failure_count`                                      | Failed, timed-out, or aborted requests among the last 5 attempts that ended before the start.   |
+
+History features only use attempts in the same session that ended at or before
+the request started, so they never include the current request or anything
+later. Throughput of a download uses its full request-to-completion time,
+including the script's latency.
+
+### Labels
+
+`duration_ms` is the label and is set only for completed downloads that
+received every byte. Failed, timed-out, and aborted attempts are kept with
+`duration_ms` null and their `elapsed_ms`, so playback evaluation can use
+them. They are left out of regression targets and are never treated as 0 ms.
+
+Collected datasets are not committed. Keep them outside the repository, for
+example under `/workspace/bufferless-data/`.

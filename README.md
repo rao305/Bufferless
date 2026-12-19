@@ -8,16 +8,16 @@ This repository currently has the project layout, CI, docs, the media packaging 
 
 ## Status
 
-| Area                                 | Status                                        |
-| ------------------------------------ | --------------------------------------------- |
-| Watch page                           | Stock dash.js 5.3.0 player for one clip       |
-| Compare, Results pages               | Not implemented                               |
-| Stock dash.js playback               | Implemented locally, not deployed             |
-| Media packaging                      | Pipeline implemented; catalog not published   |
-| Network lab                          | Pacing proxy and six network scripts          |
-| Model training and browser inference | Not implemented                               |
-| Controlled benchmark                 | Not run                                       |
-| Shadow mode and A/B pilot            | Deferred until after the controlled benchmark |
+| Area                                 | Status                                             |
+| ------------------------------------ | -------------------------------------------------- |
+| Watch page                           | Stock dash.js 5.3.0 player for one clip            |
+| Compare, Results pages               | Not implemented                                    |
+| Stock dash.js playback               | Implemented locally, not deployed                  |
+| Media packaging                      | Pipeline implemented; catalog not published        |
+| Network lab                          | Pacing proxy, six network scripts, trace collector |
+| Model training and browser inference | Not implemented                                    |
+| Controlled benchmark                 | Not run                                            |
+| Shadow mode and A/B pilot            | Deferred until after the controlled benchmark      |
 
 If an experiment has not been run, this project does not publish sample numbers.
 
@@ -85,6 +85,22 @@ node lab/dist/cli.js --media-dir /path/to/packaged-media --script steady-constra
 ```
 
 See [lab/README.md](lab/README.md) for scripts, run control, and verification.
+
+### Lab download traces
+
+```bash
+pnpm --filter @bufferless/lab collect -- \
+  --media-dir /workspace/bufferless-media-out \
+  --out-dir /workspace/bufferless-data/lab-v1
+
+python -m bufferless_ml.dataset /workspace/bufferless-data/lab-v1
+```
+
+The collector sweeps each video tier separately across the six scripts and
+several seeds, fetching each video segment together with its audio segment.
+It writes a versioned dataset with one row per request. See
+[lab/README.md](lab/README.md#collecting-download-traces) for the format and
+[ml/README.md](ml/README.md#lab-download-datasets) for validation and splits.
 
 The benchmark command and rollback steps will be documented when those paths exist.
 
