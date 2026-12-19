@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "name": "outage",
+  "version": "1.0.0",
+  "description": "About 4 Mbps with a 3 second stall from 20 s to 23 s where responses stay open but no bytes are sent.",
+  "default_seed": 1,
+  "latency_ms": 40,
+  "latency_jitter_ms": 0,
+  "burst_ms": 50,
+  "jitter": {
+    "amplitude": 0.05,
+    "step_ms": 500
+  },
+  "segments": [
+    {
+      "duration_ms": 120000,
+      "from_kbps": 4000,
+      "to_kbps": 4000
+    }
+  ],
+  "after_end": "hold",
+  "outages": [
+    {
+      "start_ms": 20000,
+      "duration_ms": 3000,
+      "mode": "stall"
+    }
+  ]
+}
