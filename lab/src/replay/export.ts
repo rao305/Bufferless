@@ -228,12 +228,12 @@ function playbackSpan(records: RawRecord[], endMs: number): PlaybackSpan {
     } else if (r.type === "rebuffer" && r.phase === "start") {
       openStall = r.tMs ?? null;
     } else if (r.type === "rebuffer" && openStall !== null) {
-      stalls.push({ startMs: openStall, endMs: r.tMs ?? endMs });
+      stalls.push({ startMs: openStall, endMs: Math.max(openStall, r.tMs ?? endMs) });
       openStall = null;
     }
   }
   if (openStall !== null) {
-    stalls.push({ startMs: openStall, endMs });
+    stalls.push({ startMs: openStall, endMs: Math.max(openStall, endMs) });
   }
   return { startupStartMs, firstFrameMs, firstFrameMediaTimeS, stalls };
 }
@@ -317,7 +317,7 @@ export function buildArmTrace(
   const probe = playbackSpan(records, Number.POSITIVE_INFINITY);
   const endMs =
     probe.firstFrameMs !== null
-      ? probe.firstFrameMs + s.playedDurationMs
+      ? probe.firstFrameMs + s.playedDurationMs + s.rebufferDurationMs
       : lastRecordMs(records);
   const span = playbackSpan(records, endMs);
   const failureMs = failed ? endMs : null;

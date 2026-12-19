@@ -244,13 +244,13 @@ describe("Policy C on the shared QualityController and PolicyAdapter", () => {
       nowMs: 2000,
     });
 
-    // Buffer = 4 s, safety margin = 1 s -> 3000 ms budget.
+    // Buffer = 6 s, safety margin = 3 s -> 3000 ms budget (and meets upSwitchMinBufferS).
     // 360p (1500 ms) and 480p (1500 ms) fit; 720p (4500 ms) does not.
     const decision = controller.decide({
       nowMs: 2150,
       mediaTimeS: 2,
       currentRequestSegmentNumber: 2,
-      playableBufferS: 4,
+      playableBufferS: 6,
       currentRepresentationId: "360p",
       tiers: TIERS,
       segmentSizes: null,
@@ -383,5 +383,17 @@ describe("Policy C on the shared QualityController and PolicyAdapter", () => {
     expect(configs.b?.abrRules?.abandonRequestsRule).toEqual(
       configs.c?.abrRules?.abandonRequestsRule,
     );
+  });
+});
+
+describe("LearnedDownloadTimeEstimator idle-gap age", () => {
+  it("scores model inputs as if the request followed the last download immediately", () => {
+    const estimator = new LearnedDownloadTimeEstimator({ client: null });
+    // Last download completed at 2000 ms; the next decision comes 2 s later
+    // because the buffer was full and the player paused requests.
+    const inputs = estimator.buildModelInputs(200_000, HISTORY, undefined, 4000);
+    expect(inputs.last_completed_age_ms).toBe(0);
+    const noHistory = estimator.buildModelInputs(200_000, [], undefined, 4000);
+    expect(noHistory.last_completed_age_ms).toBeNull();
   });
 });

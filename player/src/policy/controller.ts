@@ -72,6 +72,28 @@ export interface QualityControllerOptions {
   safetyMarginS?: number;
   /** Below this playable buffer the controller drops to the lowest tier. */
   lowBufferThresholdS?: number;
+  /**
+   * Maximum predicted download time as a fraction of segment duration.
+   * Keeps the controller from selecting tiers that drain the buffer faster
+   * than real time when the buffer is large.
+   */
+  maxDownloadRatio?: number;
+  /** Minimum playable buffer required before switching up to a higher tier. */
+  upSwitchMinBufferS?: number;
+  /**
+   * An upward switch without fast-ramp headroom is held while the target
+   * tier's predicted download time exceeds this fraction of the playable
+   * buffer.
+   */
+  maxUpSwitchBufferFraction?: number;
+  /** Maximum number of tiers to step up in a single upward switch. */
+  maxUpSwitchStep?: number;
+  /**
+   * When a candidate tier's predicted download time is at most this fraction of
+   * segment duration (>3x real-time headroom), the controller can ramp directly
+   * to it without waiting for upSwitchMinBufferS or single-tier stepping.
+   */
+  fastRampRatio?: number;
   /** Completed video downloads needed before leaving the conservative start. */
   minHistorySamples?: number;
   /** Consecutive decisions a higher tier must fit before switching up. */
@@ -111,6 +133,11 @@ export class QualityController {
   readonly estimator: DownloadTimeEstimator;
   readonly safetyMarginS: number;
   readonly lowBufferThresholdS: number;
+  readonly maxDownloadRatio: number;
+  readonly upSwitchMinBufferS: number;
+  readonly maxUpSwitchBufferFraction: number;
+  readonly maxUpSwitchStep: number;
+  readonly fastRampRatio: number;
   readonly minHistorySamples: number;
   readonly upSwitchConfirmations: number;
   readonly upSwitchMinIntervalMs: number;
@@ -130,11 +157,16 @@ export class QualityController {
   constructor(options: QualityControllerOptions) {
     this.estimator = options.estimator;
     this.policyVersion = options.policyVersion;
-    this.safetyMarginS = options.safetyMarginS ?? 1;
-    this.lowBufferThresholdS = options.lowBufferThresholdS ?? 2;
+    this.safetyMarginS = options.safetyMarginS ?? 2;
+    this.lowBufferThresholdS = options.lowBufferThresholdS ?? 3;
+    this.maxDownloadRatio = options.maxDownloadRatio ?? 1.0;
+    this.upSwitchMinBufferS = options.upSwitchMinBufferS ?? 4;
+    this.maxUpSwitchBufferFraction = options.maxUpSwitchBufferFraction ?? 0.3;
+    this.maxUpSwitchStep = options.maxUpSwitchStep ?? 1;
+    this.fastRampRatio = options.fastRampRatio ?? 0.3;
     this.minHistorySamples = options.minHistorySamples ?? 2;
     this.upSwitchConfirmations = options.upSwitchConfirmations ?? 2;
-    this.upSwitchMinIntervalMs = options.upSwitchMinIntervalMs ?? 4000;
+    this.upSwitchMinIntervalMs = options.upSwitchMinIntervalMs ?? 1000;
     this.defaultSegmentDurationS = options.defaultSegmentDurationS ?? 2;
     this.historyLimit = options.historyLimit ?? 20;
   }
@@ -244,12 +276,39 @@ export class QualityController {
         p90Ms,
         modelVersion,
         fallbackReason,
-        fits: predictedMs !== null && predictedMs <= availableTimeMs,
+        fits:
+          predictedMs !== null &&
+          predictedMs <= availableTimeMs &&
+          predictedMs <= segmentDurationS * 1000 * this.maxDownloadRatio,
       };
     });
 
     const fallbackReason =
       evaluations.find((e) => e.fallbackReason !== null)?.fallbackReason ?? null;
+
+    // A tier has fast-ramp headroom when its predicted download finishes well
+    // inside one segment duration (>3x real time at the default ratio). Such a
+    // download cannot drain the buffer, so the low-buffer floor and the safety
+    // margin do not need to hold the player at the lowest tier.
+    const hasFastRampHeadroom = (index: number): boolean => {
+      const tier = tiers[index]!;
+      const segmentDurationS =
+        tier.segmentDurationS && tier.segmentDurationS > 0
+          ? tier.segmentDurationS
+          : this.defaultSegmentDurationS;
+      const predictedMs = evaluations[index]!.predictedMs;
+      return (
+        predictedMs !== null &&
+        predictedMs <= segmentDurationS * 1000 * this.fastRampRatio
+      );
+    };
+    let highestFastRamp = -1;
+    for (let i = evaluations.length - 1; i >= 0; i -= 1) {
+      if (hasFastRampHeadroom(i)) {
+        highestFastRamp = i;
+        break;
+      }
+    }
 
     let chosenIndex = 0;
     let reason: DecisionReason;
@@ -258,8 +317,11 @@ export class QualityController {
       reason = "conservative_start";
     } else if (evaluations.every((e) => e.predictedMs === null)) {
       reason = fallbackReason ? "model_fallback" : "no_throughput_estimate";
-    } else if (playableBufferS < this.lowBufferThresholdS) {
+    } else if (playableBufferS < this.lowBufferThresholdS && highestFastRamp <= 0) {
       reason = "low_buffer";
+    } else if (playableBufferS < this.lowBufferThresholdS) {
+      chosenIndex = highestFastRamp;
+      reason = "highest_fitting_tier";
     } else {
       let highestFitting = -1;
       for (let i = evaluations.length - 1; i >= 0; i -= 1) {
@@ -278,24 +340,56 @@ export class QualityController {
 
     // Limit upward switches. Downward switches are applied right away.
     if (chosenIndex > currentIndex) {
-      const targetId = tiers[chosenIndex]!.representationId;
-      if (this.upCandidateId === targetId) {
-        this.upCandidateCount += 1;
-      } else {
-        this.upCandidateId = targetId;
-        this.upCandidateCount = 1;
-      }
-      const confirmed = this.upCandidateCount >= this.upSwitchConfirmations;
-      const cooledDown =
-        this.lastUpSwitchMs === null ||
-        input.nowMs - this.lastUpSwitchMs >= this.upSwitchMinIntervalMs;
-      if (!confirmed || !cooledDown) {
-        chosenIndex = currentIndex;
-        reason = "switch_cooldown";
-      } else {
+      const fastRamp = hasFastRampHeadroom(chosenIndex);
+
+      if (fastRamp) {
+        // Large headroom: switch up right away without confirmation or cooldown.
         this.lastUpSwitchMs = input.nowMs;
         this.upCandidateId = null;
         this.upCandidateCount = 0;
+      } else if (playableBufferS < this.upSwitchMinBufferS) {
+        chosenIndex = currentIndex;
+        reason = "switch_cooldown";
+        this.upCandidateId = null;
+        this.upCandidateCount = 0;
+      } else {
+        const steppedIndex = Math.min(
+          chosenIndex,
+          currentIndex + Math.max(1, this.maxUpSwitchStep),
+        );
+        const steppedPredictedMs = evaluations[steppedIndex]!.predictedMs;
+        if (
+          steppedPredictedMs !== null &&
+          steppedPredictedMs > playableBufferS * 1000 * this.maxUpSwitchBufferFraction
+        ) {
+          // The higher tier would spend too much of the current buffer. Hold
+          // until the buffer grows or the estimate improves.
+          chosenIndex = currentIndex;
+          reason = "switch_cooldown";
+          this.upCandidateId = null;
+          this.upCandidateCount = 0;
+        } else {
+          const targetId = tiers[steppedIndex]!.representationId;
+          if (this.upCandidateId === targetId) {
+            this.upCandidateCount += 1;
+          } else {
+            this.upCandidateId = targetId;
+            this.upCandidateCount = 1;
+          }
+          const confirmed = this.upCandidateCount >= this.upSwitchConfirmations;
+          const cooledDown =
+            this.lastUpSwitchMs === null ||
+            input.nowMs - this.lastUpSwitchMs >= this.upSwitchMinIntervalMs;
+          if (!confirmed || !cooledDown) {
+            chosenIndex = currentIndex;
+            reason = "switch_cooldown";
+          } else {
+            chosenIndex = steppedIndex;
+            this.lastUpSwitchMs = input.nowMs;
+            this.upCandidateId = null;
+            this.upCandidateCount = 0;
+          }
+        }
       }
     } else {
       this.upCandidateId = null;

@@ -1,0 +1,39 @@
+{
+  "config_version": 1,
+  "model_version": "mlp-v3",
+  "feature_schema_version": 1,
+  "seed": 42,
+  "media_type": "video",
+  "split": {
+    "strategy": "trace_stratified_by_script",
+    "train_fraction": 0.6666666666666666,
+    "calibration_fraction": 0.16666666666666666,
+    "seed": 42
+  },
+  "model": {
+    "hidden_dims": [64, 32],
+    "activation": "relu",
+    "quantiles": [0.5, 0.9],
+    "log_clamp_min": -10,
+    "log_clamp_max": 10
+  },
+  "training": {
+    "epochs": 80,
+    "batch_size": 256,
+    "learning_rate": 0.002,
+    "weight_decay": 0.0001,
+    "grad_clip_norm": 1,
+    "std_floor": 0.000001,
+    "clip_percentiles": [1, 99],
+    "z_clamp": 5
+  },
+  "calibration": {
+    "enabled": true,
+    "target_p90_coverage": 0.9,
+    "adjust_p50": false
+  },
+  "export": {
+    "parity_vector_count": 32,
+    "onnx_opset": 17
+  }
+}

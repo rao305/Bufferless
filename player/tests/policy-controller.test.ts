@@ -158,17 +158,17 @@ describe("QualityController tier selection", () => {
     // 4 Mbit/s: 360p ~392 ms, 480p ~686 ms, 720p ~1364 ms per 2 s segment.
     withHistory(c, 4_000_000);
     c.decide(input({ nowMs: 0 }));
-    // Buffer 2.5 s minus 1 s margin leaves 1500 ms, so 720p fits.
+    // Buffer 3.5 s minus 2 s margin leaves 1500 ms, so 720p (~1364 ms) fits.
     const high = c.decide(
-      input({ nowMs: 10_000, playableBufferS: 2.5, currentRepresentationId: "720p" }),
+      input({ nowMs: 10_000, playableBufferS: 3.5, currentRepresentationId: "720p" }),
     )!;
     expect(high.chosenRepresentationId).toBe("720p");
     expect(high.reason).toBe("highest_fitting_tier");
     expect(high.availableTimeMs).toBeCloseTo(1500, 6);
 
-    // Buffer 2.2 s leaves 1200 ms: 720p no longer fits, 480p does.
+    // Buffer 3.2 s leaves 1200 ms: 720p no longer fits, 480p does.
     const mid = c.decide(
-      input({ nowMs: 20_000, playableBufferS: 2.2, currentRepresentationId: "720p" }),
+      input({ nowMs: 20_000, playableBufferS: 3.2, currentRepresentationId: "720p" }),
     )!;
     expect(mid.chosenRepresentationId).toBe("480p");
     expect(mid.predictedMs).toBeCloseTo((1_371_643 * 2) / 8 / (4_000_000 / 8000), 3);
@@ -207,7 +207,7 @@ describe("QualityController tier selection", () => {
     const c = controller();
     withHistory(c, 1_000_000);
     const decision = c.decide(
-      input({ playableBufferS: 2.5, currentRepresentationId: "480p" }),
+      input({ playableBufferS: 3.2, currentRepresentationId: "480p" }),
     )!;
     expect(decision.chosenRepresentationId).toBe("360p");
     expect(decision.reason).toBe("safety_margin");
@@ -216,7 +216,8 @@ describe("QualityController tier selection", () => {
 
   it("drops to the lowest tier with low_buffer when the buffer is below the threshold", () => {
     const c = controller();
-    withHistory(c, 100_000_000);
+    // 1.2 Mbit/s: even 360p takes ~1305 ms, so no tier has fast-ramp headroom.
+    withHistory(c, 1_200_000);
     const decision = c.decide(
       input({ playableBufferS: 1.5, currentRepresentationId: "720p" }),
     )!;
@@ -286,41 +287,44 @@ describe("QualityController tier selection", () => {
 describe("QualityController switch limiting", () => {
   it("waits for consecutive safe decisions before switching up", () => {
     const c = controller();
-    withHistory(c, 50_000_000);
+    // 4 Mbit/s: 480p takes ~686 ms and 720p ~1364 ms, so no higher tier has
+    // fast-ramp headroom and the confirmation rule applies.
+    withHistory(c, 4_000_000);
     const first = c.decide(input({ nowMs: 10_000, currentRepresentationId: "360p" }))!;
     expect(first.chosenRepresentationId).toBe("360p");
     expect(first.reason).toBe("switch_cooldown");
     const second = c.decide(input({ nowMs: 12_000, currentRepresentationId: "360p" }))!;
-    expect(second.chosenRepresentationId).toBe("720p");
+    expect(second.chosenRepresentationId).toBe("480p");
     expect(second.reason).toBe("highest_fitting_tier");
   });
 
   it("enforces a minimum interval between upward switches", () => {
     const c = controller();
-    withHistory(c, 50_000_000);
+    // Moderate headroom (4 Mbit/s), so fast-ramp bypass does not apply.
+    withHistory(c, 4_000_000);
     c.decide(input({ nowMs: 10_000, currentRepresentationId: "360p" }));
     const up = c.decide(input({ nowMs: 12_000, currentRepresentationId: "360p" }))!;
-    expect(up.chosenRepresentationId).toBe("720p");
+    expect(up.chosenRepresentationId).toBe("480p");
 
-    // Drop to 480p, then the network recovers right away.
+    // Drop to 360p, then the network recovers right away.
     withHistory(c, 1_000_000, 5);
     const down = c.decide(
-      input({ nowMs: 13_000, playableBufferS: 4, currentRepresentationId: "720p" }),
+      input({ nowMs: 12_200, playableBufferS: 7, currentRepresentationId: "720p" }),
     )!;
     expect(down.chosenIndex).toBeLessThan(2);
-    withHistory(c, 50_000_000, 5);
+    withHistory(c, 4_000_000, 5);
 
     const soon1 = c.decide(
       input({
-        nowMs: 14_000,
-        playableBufferS: 4,
+        nowMs: 12_400,
+        playableBufferS: 7,
         currentRepresentationId: down.chosenRepresentationId,
       }),
     )!;
     const soon2 = c.decide(
       input({
-        nowMs: 15_000,
-        playableBufferS: 4,
+        nowMs: 12_600,
+        playableBufferS: 7,
         currentRepresentationId: down.chosenRepresentationId,
       }),
     )!;
@@ -330,19 +334,20 @@ describe("QualityController switch limiting", () => {
 
     const later = c.decide(
       input({
-        nowMs: 16_500,
-        playableBufferS: 4,
+        nowMs: 13_500,
+        playableBufferS: 7,
         currentRepresentationId: down.chosenRepresentationId,
       }),
     )!;
-    expect(later.chosenRepresentationId).toBe("720p");
+    // Steps up one tier at a time.
+    expect(later.chosenRepresentationId).toBe("480p");
   });
 
   it("switches down immediately when throughput drops", () => {
     const c = controller();
     withHistory(c, 50_000_000);
     const decision = c.decide(
-      input({ playableBufferS: 3, currentRepresentationId: "720p" }),
+      input({ playableBufferS: 5, currentRepresentationId: "720p" }),
     )!;
     // 50 Mbit/s easily carries 720p in the available 2 s.
     expect(decision.chosenRepresentationId).toBe("720p");
@@ -351,7 +356,7 @@ describe("QualityController switch limiting", () => {
       c.addDownloadSample(sample(1_500_000, 100 + i));
     }
     const dropped = c.decide(
-      input({ nowMs: 11_000, playableBufferS: 3, currentRepresentationId: "720p" }),
+      input({ nowMs: 11_000, playableBufferS: 5, currentRepresentationId: "720p" }),
     )!;
     expect(dropped.chosenIndex).toBeLessThan(2);
     expect(dropped.reason).not.toBe("switch_cooldown");
@@ -359,7 +364,7 @@ describe("QualityController switch limiting", () => {
 
   it("resets upward confirmation after a seek", () => {
     const c = controller();
-    withHistory(c, 50_000_000);
+    withHistory(c, 4_000_000);
     c.decide(input({ nowMs: 10_000, currentRepresentationId: "360p" }));
     c.onSeek();
     const afterSeek = c.decide(
@@ -367,7 +372,7 @@ describe("QualityController switch limiting", () => {
     )!;
     expect(afterSeek.reason).toBe("switch_cooldown");
     const next = c.decide(input({ nowMs: 14_000, currentRepresentationId: "360p" }))!;
-    expect(next.chosenRepresentationId).toBe("720p");
+    expect(next.chosenRepresentationId).toBe("480p");
   });
 });
 
@@ -376,7 +381,7 @@ describe("QualityController predictions for the download log", () => {
     const c = controller();
     withHistory(c, 4_000_000);
     const decision = c.decide(
-      input({ nowMs: 10_000, playableBufferS: 2.2, currentRepresentationId: "480p" }),
+      input({ nowMs: 10_000, playableBufferS: 3.2, currentRepresentationId: "480p" }),
     )!;
     expect(decision.chosenRepresentationId).toBe("480p");
     const predicted = c.predictionForRequest(
@@ -397,5 +402,75 @@ describe("QualityController predictions for the download log", () => {
     withHistory(c, 4_000_000);
     c.decide(input({ nowMs: 10_000, currentRepresentationId: "480p" }));
     expect(c.predictionForRequest("360p", null, 100_000)).toBeNull();
+  });
+});
+
+describe("QualityController sustainability and buffer guards", () => {
+  it("rejects tiers whose predicted download time exceeds segmentDuration * maxDownloadRatio even with large buffer", () => {
+    const c = controller();
+    // 1.5 Mbit/s: 720p (~2.73 Mbit/s) takes ~3638 ms (> 2000 ms limit),
+    // 480p (~1.37 Mbit/s) takes ~1829 ms (<= 2000 ms), 360p takes ~1044 ms.
+    withHistory(c, 1_500_000);
+    const decision = c.decide(
+      input({ playableBufferS: 20, currentRepresentationId: "720p" }),
+    )!;
+    expect(decision.chosenRepresentationId).toBe("480p");
+    expect(decision.tiers.find((t) => t.representationId === "720p")!.fits).toBe(false);
+    expect(decision.tiers.find((t) => t.representationId === "480p")!.fits).toBe(true);
+  });
+
+  it("holds off moderate-headroom upward switches until playable buffer reaches upSwitchMinBufferS and steps one tier", () => {
+    const c = controller();
+    // 4 Mbit/s: 720p takes ~1364 ms (> 600 ms fast-ramp threshold), so normal guards apply.
+    withHistory(c, 4_000_000);
+    const first = c.decide(
+      input({ nowMs: 10_000, playableBufferS: 3.5, currentRepresentationId: "360p" }),
+    )!;
+    const second = c.decide(
+      input({ nowMs: 12_000, playableBufferS: 3.5, currentRepresentationId: "360p" }),
+    )!;
+    expect(first.chosenRepresentationId).toBe("360p");
+    expect(second.chosenRepresentationId).toBe("360p");
+    expect(second.reason).toBe("switch_cooldown");
+
+    const third = c.decide(
+      input({ nowMs: 14_000, playableBufferS: 4.5, currentRepresentationId: "360p" }),
+    )!;
+    const fourth = c.decide(
+      input({ nowMs: 16_000, playableBufferS: 4.5, currentRepresentationId: "360p" }),
+    )!;
+    expect(third.chosenRepresentationId).toBe("360p");
+    expect(fourth.chosenRepresentationId).toBe("480p");
+  });
+});
+
+describe("QualityController fast-ramp headroom", () => {
+  it("leaves the lowest tier on a low buffer when a higher tier has fast-ramp headroom", () => {
+    const c = controller();
+    // 100 Mbit/s: every tier downloads well within fastRampRatio * segment duration.
+    withHistory(c, 100_000_000);
+    const decision = c.decide(
+      input({ playableBufferS: 1.5, currentRepresentationId: "360p" }),
+    )!;
+    expect(decision.chosenRepresentationId).toBe("720p");
+    expect(decision.reason).toBe("highest_fitting_tier");
+  });
+
+  it("switches up immediately with fast-ramp headroom instead of waiting for confirmation", () => {
+    const c = controller();
+    withHistory(c, 50_000_000);
+    const first = c.decide(input({ nowMs: 10_000, currentRepresentationId: "360p" }))!;
+    expect(first.chosenRepresentationId).toBe("720p");
+    expect(first.reason).toBe("highest_fitting_tier");
+  });
+
+  it("still drops to the lowest tier on a low buffer when downloads are slow", () => {
+    const c = controller();
+    withHistory(c, 1_500_000);
+    const decision = c.decide(
+      input({ playableBufferS: 2.5, currentRepresentationId: "480p" }),
+    )!;
+    expect(decision.chosenRepresentationId).toBe("360p");
+    expect(decision.reason).toBe("low_buffer");
   });
 });

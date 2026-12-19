@@ -312,6 +312,15 @@ export class PolicyAdapter {
     }));
     player.updateSettings?.({
       streaming: {
+        buffer: {
+          // Do not flush and re-download already-buffered segments on upward switches.
+          fastSwitchEnabled: false,
+        },
+        // dash.js ignores upward quality switches for abandonLoadTimeout
+        // (10 s by default) after it abandons a slow download. The controller
+        // already decides when switching up is safe, so apply its choice on
+        // the next request instead of holding the lower tier for 10 s.
+        abandonLoadTimeout: 0,
         abr: {
           // Start at the lowest tier; the controller takes over after that.
           initialBitrate: { video: 1 },

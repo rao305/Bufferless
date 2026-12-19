@@ -20,7 +20,7 @@ import type { WeightsValidationOptions } from "./weights.js";
 /** Provisional decision-path budget. */
 export const DEFAULT_DEADLINE_MS = 20;
 
-export const DEFAULT_WEIGHTS_URL = "/models/mlp-v2/weights.json";
+export const DEFAULT_WEIGHTS_URL = "/models/mlp-v3/weights.json";
 
 export interface WorkerLike {
   postMessage(message: WorkerRequest): void;

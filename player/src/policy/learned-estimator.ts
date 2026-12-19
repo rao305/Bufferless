@@ -11,8 +11,8 @@ import {
   type DownloadTimeEstimator,
 } from "./estimator.js";
 
-export const LEARNED_ESTIMATOR_SOURCE = "mlp-v2-p90";
-export const DEFAULT_MODEL_VERSION = "mlp-v2";
+export const LEARNED_ESTIMATOR_SOURCE = "mlp-v3-p90";
+export const DEFAULT_MODEL_VERSION = "mlp-v3";
 export const DEFAULT_AGE_QUANTIZATION_MS = 500;
 export const DEFAULT_MAX_AGE_MS = 60_000;
 export const DEFAULT_PREWARM_AGE_OFFSETS_MS = [
@@ -141,7 +141,14 @@ export class LearnedDownloadTimeEstimator implements DownloadTimeEstimator {
           );
     return {
       ...raw,
-      last_completed_age_ms: quantizedAge,
+      // lab-v2 was collected by downloading segments back to back, so almost
+      // every training row has an age near zero. During playback the player
+      // stops requesting while its buffer is full, and the idle gap makes the
+      // age 1-2 s. The model reads that gap as an outage and inflates p90
+      // several times over, which keeps Policy C at the lowest tier on a
+      // healthy link. Score the request as if it followed the last download
+      // immediately, which matches how the training data was collected.
+      last_completed_age_ms: quantizedAge === null ? null : 0,
     };
   }
 
