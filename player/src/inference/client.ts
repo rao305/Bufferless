@@ -159,7 +159,7 @@ export class InferenceClient {
     this.createWorker = options.createWorker ?? defaultCreateWorker;
     this.fetchFn = options.fetchFn ?? ((input, init) => fetch(input, init));
     this.maxWorkerRestarts = options.maxWorkerRestarts ?? 3;
-    this.cacheSize = options.cacheSize ?? 256;
+    this.cacheSize = options.cacheSize ?? 512;
     this.now = options.now ?? (() => performance.now());
   }
 

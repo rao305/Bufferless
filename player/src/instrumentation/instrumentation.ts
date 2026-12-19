@@ -13,6 +13,7 @@ import type { DownloadPredictionProvider } from "./download-tracker.js";
 import {
   PROGRESSIVE_POLICY_VERSION,
   STOCK_POLICY_VERSION,
+  type DownloadRecord,
   type QualityInfo,
   type SessionLog,
 } from "./types.js";
@@ -43,6 +44,8 @@ export interface InstrumentationOptions {
   storage?: StorageLike | null;
   sinks?: LogSink[];
   persistToLocalStorage?: boolean;
+  onQualityDecision?: (decision: ControllerDecision) => void;
+  onDownloadRecord?: (record: DownloadRecord) => void;
 }
 
 interface RepresentationLike {
@@ -103,6 +106,10 @@ export class PlaybackInstrumentation {
   private loadedOnce = false;
   private detachFns: Array<() => void> = [];
   private dashPolicyVersion = STOCK_POLICY_VERSION;
+  private dashModelVersion: string | null = null;
+  private readonly onQualityDecisionCb:
+    ((decision: ControllerDecision) => void) | undefined;
+  private readonly onDownloadRecordCb: ((record: DownloadRecord) => void) | undefined;
 
   constructor(options: InstrumentationOptions) {
     this.video = options.video;
@@ -110,6 +117,8 @@ export class PlaybackInstrumentation {
     this.win = options.window ?? window;
     this.now = options.now ?? (() => this.win.performance.now());
     this.runId = options.runId ?? createRunId();
+    this.onQualityDecisionCb = options.onQualityDecision;
+    this.onDownloadRecordCb = options.onDownloadRecord;
 
     const sinks = [...(options.sinks ?? [])];
     if (options.persistToLocalStorage !== false) {
@@ -167,8 +176,11 @@ export class PlaybackInstrumentation {
     this.source = source;
     const policyVersion =
       source === "dash" ? this.dashPolicyVersion : PROGRESSIVE_POLICY_VERSION;
+    const modelVersion = source === "dash" ? this.dashModelVersion : null;
     this.recorder.setPolicyVersion(policyVersion);
+    this.recorder.setModelVersion(modelVersion);
     this.downloads.setPolicyVersion(policyVersion);
+    this.downloads.setModelVersion(modelVersion);
     this.lastVideoQuality = null;
     this.recorder.add({
       kind: "source_change",
@@ -185,10 +197,15 @@ export class PlaybackInstrumentation {
    */
   setDashPolicy(policyVersion: string, config: PolicyConfigRecord | null): void {
     this.dashPolicyVersion = policyVersion;
+    this.dashModelVersion = config?.modelVersion ?? null;
     this.recorder.setPolicyConfig(config);
-    if (this.source === "dash" && this.loadedOnce) {
-      this.recorder.setPolicyVersion(policyVersion);
-      this.downloads.setPolicyVersion(policyVersion);
+    if (this.source === "dash") {
+      this.recorder.setModelVersion(this.dashModelVersion);
+      this.downloads.setModelVersion(this.dashModelVersion);
+      if (this.loadedOnce) {
+        this.recorder.setPolicyVersion(policyVersion);
+        this.downloads.setPolicyVersion(policyVersion);
+      }
     }
   }
 
@@ -212,11 +229,15 @@ export class PlaybackInstrumentation {
         reason: decision.reason,
         predictedMs: decision.predictedMs,
         estimatorSource: decision.estimatorSource,
+        modelVersion: decision.modelVersion,
+        fallbackReason: decision.fallbackReason,
+        safetyMarginS: decision.safetyMarginS,
         playableBufferS: decision.playableBufferS,
         availableTimeMs: decision.availableTimeMs,
         historyCount: decision.historyCount,
         tiers: decision.tiers.map((tier) => ({ ...tier })),
       });
+      this.onQualityDecisionCb?.(decision);
     });
   }
 
@@ -240,7 +261,11 @@ export class PlaybackInstrumentation {
           this.now(),
         );
         if (record) {
-          this.recorder.add({ kind: "download", ...record });
+          const stored = this.recorder.add({
+            kind: "download",
+            ...record,
+          }) as DownloadRecord;
+          this.onDownloadRecordCb?.(stored);
         }
       }),
     );

@@ -131,6 +131,17 @@
         <p class="log-actions">
           <button
             type="button"
+            id="inspector-toggle"
+            class="link-button"
+            aria-expanded="false"
+            aria-controls="inspector-panel"
+            data-testid="inspector-toggle"
+          >
+            Decision inspector
+          </button>
+          <span class="action-sep" aria-hidden="true">&middot;</span>
+          <button
+            type="button"
             id="download-log"
             class="link-button"
             data-testid="download-log"
@@ -138,6 +149,14 @@
             Download playback log
           </button>
         </p>
+
+        <section
+          id="inspector-panel"
+          class="inspector"
+          aria-label="Quality decision inspector"
+          data-testid="inspector-panel"
+          hidden
+        ></section>
 
         <p class="credit" data-testid="credit">
           Big Buck Bunny, (c) copyright 2008, Blender Foundation /

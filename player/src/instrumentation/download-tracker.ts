@@ -31,13 +31,18 @@ export interface DownloadTrackerOptions {
   modelVersion?: string | null;
 }
 
+export interface DownloadPredictionResult {
+  predictedMs: number | null;
+  modelVersion: string | null;
+}
+
 /** Supplies the download-time prediction made before a segment request. */
 export type DownloadPredictionProvider = (request: {
   representationId: string | null;
   segmentNumber: number | null;
   mediaType: DownloadMediaType;
   url: string;
-}) => number | null;
+}) => DownloadPredictionResult | number | null;
 
 export type EmittedDownloadRecord = Omit<DownloadRecord, "kind" | "seq">;
 
@@ -51,6 +56,7 @@ interface PendingDownload {
   requestStartMs: number;
   cause: CancelCause | "abandon" | null;
   predictedMs: number | null;
+  modelVersion: string | null;
 }
 
 /** How long after a seek a cancelled request is still attributed to that seek. */
@@ -69,7 +75,7 @@ const SEEK_CAUSE_WINDOW_MS = 2000;
 export class DownloadTracker {
   private readonly runId: string;
   private policyVersion: string;
-  private readonly modelVersion: string | null;
+  private modelVersion: string | null;
   private index: SegmentIndex = new SegmentIndex();
   private pending: PendingDownload[] = [];
   private lastSeekMs: number | null = null;
@@ -93,6 +99,10 @@ export class DownloadTracker {
     this.policyVersion = policyVersion;
   }
 
+  setModelVersion(modelVersion: string | null): void {
+    this.modelVersion = modelVersion;
+  }
+
   onRequestStarted(request: FragmentRequestLike, tMs: number): void {
     const url = request.url ?? "";
     const entry = this.index.lookup(url);
@@ -114,6 +124,7 @@ export class DownloadTracker {
     const representationId =
       request.representationId ?? entry?.representationId ?? null;
     let predictedMs: number | null = null;
+    let modelVersion: string | null = mediaType === "video" ? this.modelVersion : null;
     if (this.predictionProvider && mediaType === "video") {
       try {
         const value = this.predictionProvider({
@@ -122,10 +133,18 @@ export class DownloadTracker {
           mediaType,
           url,
         });
-        predictedMs =
-          typeof value === "number" && Number.isFinite(value) ? value : null;
+        if (typeof value === "number") {
+          predictedMs = Number.isFinite(value) ? value : null;
+        } else if (value && typeof value === "object") {
+          predictedMs =
+            typeof value.predictedMs === "number" && Number.isFinite(value.predictedMs)
+              ? value.predictedMs
+              : null;
+          modelVersion = value.modelVersion ?? null;
+        }
       } catch {
         predictedMs = null;
+        modelVersion = null;
       }
     }
     this.pending.push({
@@ -138,6 +157,7 @@ export class DownloadTracker {
       requestStartMs: tMs,
       cause: null,
       predictedMs,
+      modelVersion,
     });
   }
 
@@ -309,7 +329,7 @@ export class DownloadTracker {
       representationId: item.representationId,
       mediaType: item.mediaType,
       policyVersion: this.policyVersion,
-      modelVersion: this.modelVersion,
+      modelVersion: item.modelVersion,
       requestedBytes,
       requestedBytesSource,
       predictedMs: item.predictedMs,

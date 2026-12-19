@@ -94,7 +94,7 @@ export class SessionRecorder {
   readonly runId: string;
   private readonly startedAtIso: string;
   private policyVersion: string;
-  private readonly modelVersion: string | null;
+  private modelVersion: string | null;
   private policyConfig: PolicyConfig | null = null;
   private readonly sinks: LogSink[];
   private records: LogRecord[] = [];
@@ -122,6 +122,10 @@ export class SessionRecorder {
 
   setPolicyVersion(policyVersion: string): void {
     this.policyVersion = policyVersion;
+  }
+
+  setModelVersion(modelVersion: string | null): void {
+    this.modelVersion = modelVersion;
   }
 
   setCurrentQuality(quality: QualityInfo | null): void {
