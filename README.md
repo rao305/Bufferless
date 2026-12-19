@@ -4,7 +4,7 @@ Bufferless is a browser-native video player research project. The question is wh
 
 The site is meant to work as a normal player if the model is unavailable or does not help. Bufferless does not improve the Wi-Fi itself.
 
-This repository currently has the project layout, CI, and docs. There is no public player, packaged catalog, trained model, or benchmark result yet.
+This repository currently has the project layout, CI, docs, and the media packaging pipeline. There is no public player, trained model, or benchmark result yet.
 
 ## Status
 
@@ -12,7 +12,7 @@ This repository currently has the project layout, CI, and docs. There is no publ
 | ------------------------------------ | --------------------------------------------- |
 | Watch, Compare, Results pages        | Not implemented                               |
 | Stock dash.js playback               | Not implemented                               |
-| Media packaging                      | Not implemented                               |
+| Media packaging                      | Pipeline implemented; catalog not published   |
 | Network lab                          | Not implemented                               |
 | Model training and browser inference | Not implemented                               |
 | Controlled benchmark                 | Not run                                       |
@@ -46,11 +46,12 @@ pnpm build
 
 python3 -m venv .venv
 . .venv/bin/activate
-pip install -e "./ml/[dev]"
+pip install -e "./ml/[dev]" -e "./media/[dev]"
 pytest ml
+pytest media
 ```
 
-Playback, the benchmark command, and rollback steps will be documented when those paths exist. Until then, `pnpm test` and `pytest ml` are the local checks.
+Packaging a catalog title is documented in [media/README.md](media/README.md) and needs FFmpeg. Playback, the benchmark command, and rollback steps will be documented when those paths exist. Until then, `pnpm test`, `pytest ml`, and `pytest media` are the local checks.
 
 ## Supported browsers
 
@@ -58,7 +59,7 @@ Desktop Chromium is the first target. No browser is labeled ML-supported. Adapti
 
 ## Media rights
 
-The planned catalog is Big Buck Bunny, Sintel, and Tears of Steel, © Blender Foundation, licensed CC BY 3.0. See [docs/MEDIA_CREDITS.md](docs/MEDIA_CREDITS.md). Those files are not packaged here yet.
+The planned catalog is Big Buck Bunny, Sintel, and Tears of Steel, © Blender Foundation, licensed CC BY 3.0. See [docs/MEDIA_CREDITS.md](docs/MEDIA_CREDITS.md). The packaged files are not committed to this repository.
 
 ## Documentation
 
