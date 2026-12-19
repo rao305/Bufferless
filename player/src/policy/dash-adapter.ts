@@ -224,6 +224,7 @@ export class PolicyAdapter {
   private readonly log: PolicyLogSink | null;
   private readonly now: () => number;
   private segmentSizes: SegmentSizeTable | null = null;
+  private segmentSizesLoadStarted = false;
   private pendingStarts: Array<{ request: unknown; url: string; startMs: number }> = [];
   private configured = new WeakSet<object>();
   private lastPlayer: PolicyDashPlayer | null = null;
@@ -246,7 +247,7 @@ export class PolicyAdapter {
         policyVersion: POLICIES[this.policy].policyVersion,
       });
       if (options.segmentIndexUrl) {
-        this.loadSegmentSizes(options.segmentIndexUrl, options.fetchIndex);
+        this.scheduleSegmentSizesLoad(options.segmentIndexUrl, options.fetchIndex);
       }
     } else {
       this.controller = null;
@@ -698,6 +699,37 @@ export class PolicyAdapter {
     }
     const [item] = this.pendingStarts.splice(position, 1);
     return item ? item.startMs : null;
+  }
+
+  private scheduleSegmentSizesLoad(
+    url: string,
+    fetchIndex?: (url: string) => Promise<unknown>,
+  ): void {
+    const trigger = () => {
+      if (this.segmentSizesLoadStarted) {
+        return;
+      }
+      this.segmentSizesLoadStarted = true;
+      this.video.removeEventListener?.("playing", onPlaying);
+      this.video.removeEventListener?.("timeupdate", onTimeUpdate);
+      this.loadSegmentSizes(url, fetchIndex);
+    };
+    const onPlaying = () => trigger();
+    const onTimeUpdate = () => {
+      if (this.video.currentTime > 0) {
+        trigger();
+      }
+    };
+    if (
+      this.video.readyState >= 2 &&
+      !this.video.paused &&
+      this.video.currentTime > 0
+    ) {
+      trigger();
+      return;
+    }
+    this.video.addEventListener?.("playing", onPlaying);
+    this.video.addEventListener?.("timeupdate", onTimeUpdate);
   }
 
   private loadSegmentSizes(

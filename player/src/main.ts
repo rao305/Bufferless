@@ -95,9 +95,23 @@ const ready = (async () => {
     disabledReason: resolved.disabledReason,
   });
 
+  let segmentsJsonPromise: Promise<unknown> | null = null;
+  const fetchSegmentsIndex = (url: string): Promise<unknown> => {
+    if (!segmentsJsonPromise) {
+      segmentsJsonPromise = fetch(url).then((response) => {
+        if (!response.ok) {
+          throw new Error("segments.json request failed: " + response.status);
+        }
+        return response.json() as Promise<unknown>;
+      });
+    }
+    return segmentsJsonPromise;
+  };
+
   instrumentation = new PlaybackInstrumentation({
     video,
     segmentIndexUrl: segmentsUrl,
+    fetchIndex: fetchSegmentsIndex,
     onQualityDecision: (decision) => {
       inspectorStore?.recordDecision(decision);
       refreshInspector();
@@ -118,6 +132,7 @@ const ready = (async () => {
     video,
     log: instrumentation,
     segmentIndexUrl: segmentsUrl,
+    fetchIndex: fetchSegmentsIndex,
     ...(learnedEstimator ? { estimator: learnedEstimator } : {}),
   });
 

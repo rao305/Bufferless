@@ -121,8 +121,11 @@ export class DownloadTracker {
         (typeof request.index === "number" && request.index >= 0
           ? request.index
           : null));
+    const fileName = segmentFileName(url);
+    const repMatch = /^(?:chunk-([^/.]+)-\d+|init-([^/.]+))\.m4s$/.exec(fileName);
+    const parsedRepId = repMatch?.[1] ?? repMatch?.[2] ?? null;
     const representationId =
-      request.representationId ?? entry?.representationId ?? null;
+      request.representationId ?? entry?.representationId ?? parsedRepId;
     let predictedMs: number | null = null;
     let modelVersion: string | null = mediaType === "video" ? this.modelVersion : null;
     if (this.predictionProvider && mediaType === "video") {

@@ -124,6 +124,34 @@ export class SessionRecorder {
     this.policyVersion = policyVersion;
   }
 
+  backfillSegmentIndex(
+    lookup: (segmentId: string) => {
+      bytes: number;
+      representationId: string;
+      segmentNumber: number | null;
+    } | null,
+  ): void {
+    for (const record of this.records) {
+      if (record.kind !== "download") {
+        continue;
+      }
+      const entry = lookup(record.segmentId);
+      if (!entry) {
+        continue;
+      }
+      if (record.representationId === null) {
+        record.representationId = entry.representationId;
+      }
+      if (record.segmentNumber === null && entry.segmentNumber !== null) {
+        record.segmentNumber = entry.segmentNumber;
+      }
+      if (record.requestedBytesSource !== "index" && entry.bytes > 0) {
+        record.requestedBytes = entry.bytes;
+        record.requestedBytesSource = "index";
+      }
+    }
+  }
+
   setModelVersion(modelVersion: string | null): void {
     this.modelVersion = modelVersion;
   }

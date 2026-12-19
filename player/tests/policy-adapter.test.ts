@@ -419,3 +419,39 @@ describe("dash.js 5.3.0 custom rule integration", () => {
     expect(source).toContain("representation = rep === undefined ? NO_CHANGE : rep;");
   });
 });
+
+describe("deferred segment index loading", () => {
+  it("waits until video playing before fetching segments.json", async () => {
+    const listeners = new Map<string, Set<() => void>>();
+    const video = {
+      currentTime: 0,
+      readyState: 0,
+      paused: true,
+      buffered: { length: 0, start: () => 0, end: () => 0 },
+      addEventListener(type: string, fn: () => void) {
+        if (!listeners.has(type)) listeners.set(type, new Set());
+        listeners.get(type)!.add(fn);
+      },
+      removeEventListener(type: string, fn: () => void) {
+        listeners.get(type)?.delete(fn);
+      },
+    } as unknown as HTMLVideoElement;
+
+    const fetched: string[] = [];
+    new PolicyAdapter({
+      policy: "b",
+      video,
+      segmentIndexUrl: "/media/big-buck-bunny/segments.json",
+      fetchIndex: async (url) => {
+        fetched.push(url);
+        return { representations: [] };
+      },
+    });
+
+    expect(fetched).toEqual([]);
+    for (const fn of [...(listeners.get("playing") ?? [])]) {
+      fn();
+    }
+    expect(fetched).toEqual(["/media/big-buck-bunny/segments.json"]);
+  });
+});
