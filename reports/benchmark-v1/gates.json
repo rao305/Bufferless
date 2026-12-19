@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "frozenAtIso": "2026-12-19T05:00:43.904Z",
+  "frozenFromSplit": "dev",
+  "devRunCount": 48,
+  "unstableScripts": [
+    "gradual-slowdown",
+    "repeated-dips",
+    "outage",
+    "recovery"
+  ],
+  "bootstrapResamples": 2000,
+  "bootstrapSeed": 2026,
+  "gates": {
+    "minStallReductionVsAUnstable": 0.15,
+    "requireStallImprovementVsBUnstable": true,
+    "maxBitrateDropVsA": 0.05,
+    "maxStartupP95RegressionMsVsA": 250,
+    "requireCompletionRateNoRegression": true
+  },
+  "notes": "Frozen from development split (seed 101, 48 runs) before executing holdout (seeds 201, 202). Thresholds match the proposed release gates in docs/SPEC.md and Issue #12."
+}
