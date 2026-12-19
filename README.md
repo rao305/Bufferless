@@ -4,7 +4,7 @@ Bufferless is a browser-native video player research project. The question is wh
 
 The site is meant to work as a normal player if the model is unavailable or does not help. Bufferless does not improve the Wi-Fi itself.
 
-This repository currently has the project layout, CI, docs, and a stock dash.js watch page for one catalog clip. There is no deployed site, trained model, or benchmark result yet.
+This repository currently has the project layout, CI, docs, the media packaging pipeline, and a stock dash.js watch page for one catalog clip. There is no deployed site, trained model, or benchmark result yet.
 
 ## Status
 
@@ -13,7 +13,7 @@ This repository currently has the project layout, CI, docs, and a stock dash.js 
 | Watch page                           | Stock dash.js 5.3.0 player for one clip       |
 | Compare, Results pages               | Not implemented                               |
 | Stock dash.js playback               | Implemented locally, not deployed             |
-| Media packaging                      | Not implemented                               |
+| Media packaging                      | Pipeline implemented; catalog not published   |
 | Network lab                          | Not implemented                               |
 | Model training and browser inference | Not implemented                               |
 | Controlled benchmark                 | Not run                                       |
@@ -50,15 +50,17 @@ pnpm --filter @bufferless/player test:e2e
 
 python3 -m venv .venv
 . .venv/bin/activate
-pip install -e "./ml/[dev]"
+pip install -e "./ml/[dev]" -e "./media/[dev]"
 pytest ml
+pytest media
 ```
 
 ### Watch page
 
+Packaging a catalog title is documented in [media/README.md](media/README.md) and needs FFmpeg.
 The watch page plays packaged media from a local directory served under `/media`.
-Package a title first (see `media/`), or point `BUFFERLESS_MEDIA_DIR` at a directory
-that already contains `big-buck-bunny/manifest.mpd` and `big-buck-bunny/progressive.mp4`.
+Package a title first, or point `BUFFERLESS_MEDIA_DIR` at a directory that already contains
+`big-buck-bunny/manifest.mpd` and `big-buck-bunny/progressive.mp4`.
 
 ```bash
 export BUFFERLESS_MEDIA_DIR=/path/to/packaged-media
@@ -83,7 +85,7 @@ Desktop Chromium is the first target. No browser is labeled ML-supported. Adapti
 
 ## Media rights
 
-The planned catalog is Big Buck Bunny, Sintel, and Tears of Steel, © Blender Foundation, licensed CC BY 3.0. See [docs/MEDIA_CREDITS.md](docs/MEDIA_CREDITS.md). The packaging pipeline is tracked separately. The watch page shows the Big Buck Bunny attribution.
+The planned catalog is Big Buck Bunny, Sintel, and Tears of Steel, © Blender Foundation, licensed CC BY 3.0. See [docs/MEDIA_CREDITS.md](docs/MEDIA_CREDITS.md). The packaged files are not committed to this repository, and the watch page shows the Big Buck Bunny attribution.
 
 ## Documentation
 
