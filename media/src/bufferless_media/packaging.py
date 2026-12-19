@@ -351,15 +351,15 @@ def parse_single_track_mpd(path: Path) -> ParsedTrack:
         raise PackagingError(f"{path} has no SegmentTimeline")
     timescale = int(template.get("timescale", "1"))
     entries: list[tuple[int, int]] = []
-    cursor = 0
+    position = 0
     for s in timeline_el.findall(_q("S")):
-        t = int(s.get("t", str(cursor)))
+        t = int(s.get("t", str(position)))
         d = int(s.attrib["d"])
         repeat = int(s.get("r", "0"))
         for _ in range(repeat + 1):
             entries.append((t, d))
             t += d
-        cursor = t
+        position = t
     template_attrs = {k: v for k, v in template.attrib.items()}
     return ParsedTrack(
         representation=rep,

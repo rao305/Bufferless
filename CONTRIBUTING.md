@@ -26,8 +26,10 @@ Requirements:
 pnpm install
 python3 -m venv .venv
 . .venv/bin/activate
-pip install -e "./ml/[dev]"
+pip install -e "./ml/[dev]" -e "./media/[dev]"
 ```
+
+The media tests also need FFmpeg and ffprobe on `PATH`.
 
 ## Checks
 
@@ -48,6 +50,15 @@ ruff format --check ml
 ruff check ml
 mypy ml
 pytest ml
+```
+
+Media:
+
+```bash
+ruff format --check media
+ruff check media
+mypy media
+pytest media
 ```
 
 CI runs the same commands.
