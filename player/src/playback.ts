@@ -16,6 +16,7 @@ export interface DashPlayerLike {
     autoPlay: boolean,
     startTime?: number,
   ): void;
+  updateSettings?(settings: object): void;
   on(type: string, listener: (event: unknown) => void): void;
   getCurrentRepresentationForType(
     type: "video",
@@ -191,6 +192,20 @@ export class PlaybackController {
     if (this.mode === "auto") {
       const dash = this.createDashPlayer();
       this.dash = dash;
+      dash.updateSettings?.({
+        streaming: {
+          retryAttempts: {
+            MPD: 8,
+            MediaSegment: 8,
+            InitializationSegment: 8,
+          },
+          retryIntervals: {
+            MPD: 1000,
+            MediaSegment: 1000,
+            InitializationSegment: 1000,
+          },
+        },
+      });
       this.onDashPlayerCreated?.(dash);
       dash.on("qualityChangeRendered", () => this.emitChange());
       dash.on("streamInitialized", () => this.emitChange());

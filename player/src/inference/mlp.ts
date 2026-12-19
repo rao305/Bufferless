@@ -32,7 +32,10 @@ function softplus(value: number): number {
   return Math.log1p(Math.exp(value));
 }
 
-/** Z-score normalizes a raw feature vector with the shipped stats. */
+/**
+ * Clamps raw features to training bounds when present, z-score normalizes with
+ * the shipped stats, and clamps standardized z-scores when configured.
+ */
 export function normalizeFeatures(
   weights: ModelWeights,
   rawFeatures: readonly number[],
@@ -42,7 +45,20 @@ export function normalizeFeatures(
       "expected " + weights.mean.length + " features, got " + rawFeatures.length,
     );
   }
-  return rawFeatures.map((x, i) => (x - weights.mean[i]!) / weights.std[i]!);
+  return rawFeatures.map((x, i) => {
+    let val = x;
+    if (weights.clipMin !== null && val < weights.clipMin[i]!) {
+      val = weights.clipMin[i]!;
+    }
+    if (weights.clipMax !== null && val > weights.clipMax[i]!) {
+      val = weights.clipMax[i]!;
+    }
+    let z = (val - weights.mean[i]!) / weights.std[i]!;
+    if (weights.zClamp !== null) {
+      z = clamp(z, -weights.zClamp, weights.zClamp);
+    }
+    return z;
+  });
 }
 
 /**

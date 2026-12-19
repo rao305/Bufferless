@@ -346,16 +346,20 @@ describe("pacing server", () => {
 });
 
 describe("named scripts over HTTP", () => {
-  it("ships the six required scripts", async () => {
+  it("ships the v1 and v2 network scripts", async () => {
     const scripts = await loadScripts(defaultScriptsDir());
     expect(scripts.map((s) => s.name).sort()).toEqual(
       [
+        "bursty-mobile",
+        "deep-congestion",
         "gradual-slowdown",
         "outage",
         "recovery",
         "repeated-dips",
+        "sharp-cliff",
         "steady-constrained",
         "steady-fast",
+        "volatile-cellular",
       ].sort(),
     );
   });
@@ -416,6 +420,21 @@ describe("named scripts over HTTP", () => {
     expect(res.error).not.toBeNull();
     expect(res.bytes).toBeLessThan(BLOB_SIZE);
     expect(res.bytes).toBeGreaterThan(0);
+  });
+
+  it("returns 503 for requests arriving during a drop outage window", async () => {
+    const dir = await writeScript("test-drop-503", {
+      ...steadyScript(4000),
+      name: "test-drop-503",
+      outages: [{ start_ms: 0, duration_ms: 1500, mode: "drop" }],
+    });
+    const { base } = await startLab({ mediaDir: fixtures, scriptsDir: dir });
+    await startRun(base, "test-drop-503");
+    const res = await download(base + "/small.bin");
+    expect(res.error).toBeNull();
+    expect(res.status).toBe(503);
+    expect(res.bytes).toBe(0);
+    expect(res.headers.get("retry-after")).toBe("1");
   });
 });
 

@@ -250,3 +250,58 @@ def test_committed_mlp_v1_artifacts() -> None:
         )[0]
         assert math.isclose(float(ort_out[0]), vec["expected_p50_ms"], rel_tol=1e-5)
         assert math.isclose(float(ort_out[1]), vec["expected_p90_ms"], rel_tol=1e-5)
+
+
+def test_committed_mlp_v2_artifacts() -> None:
+    model_dir = Path(__file__).resolve().parents[1] / "models" / "mlp-v2"
+    weights = json.loads((model_dir / "weights.json").read_text(encoding="utf-8"))
+    parity = json.loads((model_dir / "parity_vectors.json").read_text(encoding="utf-8"))
+    report = json.loads((model_dir / "eval_report.json").read_text(encoding="utf-8"))
+
+    assert weights["model_version"] == "mlp-v2"
+    assert weights["feature_schema_version"] == FEATURE_SCHEMA_VERSION
+    assert weights["feature_names"] == list(FEATURE_NAMES)
+    assert len(weights["normalization"]["clip_min"]) == len(FEATURE_NAMES)
+    assert len(weights["normalization"]["clip_max"]) == len(FEATURE_NAMES)
+    assert weights["normalization"]["z_clamp"] == 5.0
+    assert weights["output_head"]["log_clamp_max"] == 10.0
+    assert report["metrics"]["test"]["non_crossing_violations"] == 0
+    assert parity["count"] == 32
+
+    onnx_path = model_dir / "model.onnx"
+    onnx.checker.check_model(onnx.load(str(onnx_path)))
+    session = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+
+    for vec in parity["vectors"]:
+        ref_p50, ref_p90 = forward_from_weights(weights, vec["raw_features"])
+        assert math.isclose(ref_p50, vec["expected_p50_ms"], rel_tol=1e-5, abs_tol=1e-2)
+        assert math.isclose(ref_p90, vec["expected_p90_ms"], rel_tol=1e-5, abs_tol=1e-2)
+        assert ref_p90 >= ref_p50
+
+        x = np.asarray([vec["normalized_features"]], dtype=np.float32)
+        ort_out = np.asarray(
+            session.run(["quantiles_ms"], {"features": x})[0], dtype=np.float64
+        )[0]
+        assert math.isclose(float(ort_out[0]), vec["expected_p50_ms"], rel_tol=1e-5)
+        assert math.isclose(float(ort_out[1]), vec["expected_p90_ms"], rel_tol=1e-5)
+
+    # Verify OOD steady-state inter-segment age does not explode predictions.
+    from bufferless_ml.features import extract_features
+
+    ood_feats = extract_features(
+        {
+            "requested_bytes": 680_000,
+            "recent_bytes": [680_000] * 5,
+            "recent_durations_ms": [280.0] * 5,
+            "recent_throughput_kbps": 19_400.0,
+            "last_throughput_kbps": 19_400.0,
+            "recent_throughput_std_kbps": 200.0,
+            "history_count": 15,
+            "last_completed_age_ms": 2_000.0,
+            "recent_failure_count": 0,
+        }
+    )
+    p50, p90 = forward_from_weights(weights, ood_feats)
+    assert p50 < 1000.0
+    assert p90 < 1000.0
+    assert p90 >= p50

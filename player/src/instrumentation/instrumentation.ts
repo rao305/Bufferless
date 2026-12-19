@@ -470,25 +470,57 @@ export class PlaybackInstrumentation {
   }
 
   private loadSegmentIndex(options: InstrumentationOptions): void {
-    if (!options.segmentIndexUrl) {
+    const indexUrl = options.segmentIndexUrl;
+    if (!indexUrl) {
       return;
     }
-    const fetcher =
-      options.fetchIndex ??
-      (async (url: string) => {
-        const response = await fetch(url);
-        if (!response.ok) {
-          throw new Error("segments.json request failed: " + response.status);
-        }
-        return response.json() as Promise<unknown>;
-      });
-    fetcher(options.segmentIndexUrl)
-      .then((data) => {
-        this.downloads.setSegmentIndex(SegmentIndex.fromJson(data));
-      })
-      .catch(() => {
-        // Without the index, sizes fall back to the response size.
-      });
+    let started = false;
+    const startLoad = () => {
+      if (started) {
+        return;
+      }
+      started = true;
+      this.video.removeEventListener("playing", onPlaying);
+      this.video.removeEventListener("timeupdate", onTimeUpdate);
+      const fetcher =
+        options.fetchIndex ??
+        (async (url: string) => {
+          const response = await fetch(url);
+          if (!response.ok) {
+            throw new Error("segments.json request failed: " + response.status);
+          }
+          return response.json() as Promise<unknown>;
+        });
+      fetcher(indexUrl)
+        .then((data) => {
+          const index = SegmentIndex.fromJson(data);
+          this.downloads.setSegmentIndex(index);
+          this.recorder.backfillSegmentIndex((segmentId) => index.lookup(segmentId));
+        })
+        .catch(() => {
+          // Without the index, sizes fall back to the response size.
+        });
+    };
+    const onPlaying = () => startLoad();
+    const onTimeUpdate = () => {
+      if (this.video.currentTime > 0) {
+        startLoad();
+      }
+    };
+    if (
+      this.video.readyState >= 2 &&
+      !this.video.paused &&
+      this.video.currentTime > 0
+    ) {
+      startLoad();
+      return;
+    }
+    this.video.addEventListener("playing", onPlaying);
+    this.video.addEventListener("timeupdate", onTimeUpdate);
+    this.detachFns.push(() => {
+      this.video.removeEventListener("playing", onPlaying);
+      this.video.removeEventListener("timeupdate", onTimeUpdate);
+    });
   }
 
   private exposeApi(): void {

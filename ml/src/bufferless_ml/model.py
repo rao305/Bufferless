@@ -27,15 +27,21 @@ class DownloadTimeMLP(nn.Module):
         input_dim: int,
         hidden_dims: Sequence[int] = (64, 32),
         calibration_log_offset: tuple[float, float] = (0.0, 0.0),
+        log_clamp_min: float = LOG_CLAMP_MIN,
+        log_clamp_max: float = LOG_CLAMP_MAX,
     ) -> None:
         super().__init__()
         if input_dim <= 0:
             raise ValueError("input_dim must be positive")
         if not hidden_dims or any(dim <= 0 for dim in hidden_dims):
             raise ValueError("hidden_dims must contain positive integers")
+        if not (log_clamp_min < log_clamp_max):
+            raise ValueError("log_clamp_min must be less than log_clamp_max")
 
         self.input_dim = input_dim
         self.hidden_dims = tuple(int(dim) for dim in hidden_dims)
+        self.log_clamp_min = float(log_clamp_min)
+        self.log_clamp_max = float(log_clamp_max)
 
         layers: list[nn.Linear] = []
         prev_dim = input_dim
@@ -69,21 +75,23 @@ class DownloadTimeMLP(nn.Module):
         self, x: torch.Tensor, *, apply_calibration: bool = False
     ) -> torch.Tensor:
         raw = self.forward_raw(x)
-        log_p50 = torch.clamp(raw[:, 0], min=LOG_CLAMP_MIN, max=LOG_CLAMP_MAX)
+        log_p50 = torch.clamp(raw[:, 0], min=self.log_clamp_min, max=self.log_clamp_max)
         spread = F.softplus(
-            torch.clamp(raw[:, 1], min=LOG_CLAMP_MIN, max=LOG_CLAMP_MAX)
+            torch.clamp(raw[:, 1], min=self.log_clamp_min, max=self.log_clamp_max)
         )
-        log_p90 = torch.clamp(log_p50 + spread, min=LOG_CLAMP_MIN, max=LOG_CLAMP_MAX)
+        log_p90 = torch.clamp(
+            log_p50 + spread, min=self.log_clamp_min, max=self.log_clamp_max
+        )
         if apply_calibration:
             log_p50 = torch.clamp(
                 log_p50 + self.calibration_log_offset[0],
-                min=LOG_CLAMP_MIN,
-                max=LOG_CLAMP_MAX,
+                min=self.log_clamp_min,
+                max=self.log_clamp_max,
             )
             log_p90 = torch.clamp(
                 torch.maximum(log_p50, log_p90 + self.calibration_log_offset[1]),
-                min=LOG_CLAMP_MIN,
-                max=LOG_CLAMP_MAX,
+                min=self.log_clamp_min,
+                max=self.log_clamp_max,
             )
         return torch.stack((log_p50, log_p90), dim=-1)
 
@@ -140,13 +148,24 @@ def forward_from_weights(
     norm = weights["normalization"]
     means: Sequence[float] = norm["mean"]
     stds: Sequence[float] = norm["std"]
+    clip_min: Sequence[float] | None = norm.get("clip_min")
+    clip_max: Sequence[float] | None = norm.get("clip_max")
+    z_clamp_raw = norm.get("z_clamp")
+    z_clamp = float(z_clamp_raw) if z_clamp_raw is not None else None
     if len(raw_features) != len(means):
         raise ValueError(f"expected {len(means)} features, got {len(raw_features)}")
 
-    h = [
-        (float(x) - float(m)) / float(s)
-        for x, m, s in zip(raw_features, means, stds, strict=True)
-    ]
+    h: list[float] = []
+    for idx, (x, m, s) in enumerate(zip(raw_features, means, stds, strict=True)):
+        val = float(x)
+        if clip_min is not None and val < float(clip_min[idx]):
+            val = float(clip_min[idx])
+        if clip_max is not None and val > float(clip_max[idx]):
+            val = float(clip_max[idx])
+        z = (val - float(m)) / float(s)
+        if z_clamp is not None:
+            z = _clamp(z, -z_clamp, z_clamp)
+        h.append(z)
 
     for layer in weights["layers"]:
         w_rows: Sequence[Sequence[float]] = layer["weight"]

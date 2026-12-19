@@ -23,8 +23,6 @@ from bufferless_ml.features import (
     extract_features,
 )
 from bufferless_ml.model import (
-    LOG_CLAMP_MAX,
-    LOG_CLAMP_MIN,
     DownloadTimeMLP,
     forward_from_weights,
 )
@@ -73,8 +71,8 @@ def build_weights_payload(
         "layers": layers_payload,
         "output_head": {
             "type": "log_ms_monotonic_softplus",
-            "log_clamp_min": LOG_CLAMP_MIN,
-            "log_clamp_max": LOG_CLAMP_MAX,
+            "log_clamp_min": model.log_clamp_min,
+            "log_clamp_max": model.log_clamp_max,
             "calibration_log_offset": cal_offset,
             "outputs": ["p50_ms", "p90_ms"],
         },
