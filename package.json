@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
-    "build": "pnpm -r --if-present build"
+    "build": "pnpm -r --if-present build",
+    "scorecard": "pnpm --filter @bufferless/lab scorecard -- --dir ../reports/benchmark-v1"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -1,9 +1,10 @@
 import { STOCK_POLICY_VERSION } from "../instrumentation/types.js";
 
-export type PolicyId = "a" | "b" | "c";
+export type PolicyId = "a" | "b" | "c" | "lowest";
 
 export const POLICY_B_VERSION = "policy-b-throughput-v1";
 export const POLICY_C_VERSION = "policy-c-mlp-v1";
+export const POLICY_LOWEST_VERSION = "policy-lowest-v1";
 
 export const DEFAULT_POLICY: PolicyId = "a";
 
@@ -26,10 +27,15 @@ export const POLICIES: Record<PolicyId, PolicyDefinition> = {
     policyVersion: POLICY_C_VERSION,
     customRuleName: "BufferlessQualityRule",
   },
+  lowest: {
+    id: "lowest",
+    policyVersion: POLICY_LOWEST_VERSION,
+    customRuleName: "BufferlessLowestQualityRule",
+  },
 };
 
 export function isPolicyId(value: unknown): value is PolicyId {
-  return value === "a" || value === "b" || value === "c";
+  return value === "a" || value === "b" || value === "c" || value === "lowest";
 }
 
 export interface PolicySelection {
@@ -39,9 +45,9 @@ export interface PolicySelection {
 }
 
 /**
- * Reads the policy from a query string such as "?policy=b" or "?policy=c".
- * The watch page defaults to policy A (stock dash.js). Unknown values also
- * fall back to A.
+ * Reads the policy from a query string such as "?policy=b", "?policy=c", or
+ * "?policy=lowest". The watch page defaults to policy A (stock dash.js).
+ * Unknown values also fall back to A.
  */
 export function selectPolicy(search: string): PolicySelection {
   const params = new URLSearchParams(search);

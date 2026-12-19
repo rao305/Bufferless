@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "benchmarkId": "benchmark-v1",
+  "split": "holdout",
+  "description": "Frozen holdout split on strictly unseen seeds [201, 202] (excluded lab-v1 training seeds 1..6 and dev seed 101) across both clips and all 6 versioned network scripts.",
+  "createdAtIso": "2026-12-19T05:00:43.904Z",
+  "clips": ["big-buck-bunny", "sintel"],
+  "scripts": [
+    "steady-fast",
+    "steady-constrained",
+    "gradual-slowdown",
+    "repeated-dips",
+    "outage",
+    "recovery"
+  ],
+  "unstableScripts": ["gradual-slowdown", "repeated-dips", "outage", "recovery"],
+  "seeds": [201, 202],
+  "excludedTrainingSeeds": [1, 2, 3, 4, 5, 6],
+  "arms": ["a", "b", "c", "lowest"],
+  "durationMs": 60000,
+  "startupTimeoutMs": 20000,
+  "runTimeoutMs": 95000,
+  "concurrency": 4,
+  "traceStartEvent": "startRun_before_goto",
+  "cachePolicy": "disabled"
+}

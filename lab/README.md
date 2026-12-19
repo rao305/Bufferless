@@ -292,3 +292,23 @@ them. They are left out of regression targets and are never treated as 0 ms.
 
 Collected datasets are not committed. Keep them outside the repository, for
 example under `/workspace/bufferless-data/`.
+
+## Controlled A/B/C benchmark
+
+Run all four arms (`a`, `b`, `c`, and `lowest`) under isolated per-run pacing proxy instances and fresh headless Chromium contexts with cache disabled:
+
+```bash
+pnpm build
+pnpm --filter @bufferless/lab benchmark -- \
+  --manifest ../reports/benchmark-v1/dev-manifest.json \
+  --media-dir /path/to/media \
+  --app-dir ../player/dist \
+  --raw-dir /path/to/raw-output \
+  --out-dir ../reports/benchmark-v1
+```
+
+Regenerate the benchmark scorecard (`scorecard.md` and `scorecard.json`) from saved inputs:
+
+```bash
+pnpm scorecard
+```

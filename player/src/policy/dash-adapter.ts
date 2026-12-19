@@ -264,8 +264,38 @@ export class PolicyAdapter {
     }
     this.configured.add(player);
     this.lastPlayer = player;
-    if (this.policy === "a" || !this.controller) {
+    if (this.policy === "a") {
       // Policy A: stock dash.js, nothing is registered or changed.
+      this.recordConfig(player);
+      return;
+    }
+    if (this.policy === "lowest") {
+      const ruleName = POLICIES.lowest.customRuleName!;
+      player.addABRCustomRule?.(CUSTOM_RULE_TYPE, ruleName, () => ({
+        create: () => ({
+          getClassName: () => ruleName,
+          getSwitchRequest: (rulesContext: RulesContextLike) =>
+            this.getLowestSwitchRequest(player, rulesContext),
+          reset: () => undefined,
+        }),
+      }));
+      player.updateSettings?.({
+        streaming: {
+          abr: {
+            initialBitrate: { video: 1 },
+            rules: {
+              throughputRule: { active: false },
+              bolaRule: { active: false },
+              insufficientBufferRule: { active: false },
+              switchHistoryRule: { active: false },
+            },
+          },
+        },
+      });
+      this.recordConfig(player);
+      return;
+    }
+    if (!this.controller) {
       this.recordConfig(player);
       return;
     }
@@ -410,7 +440,8 @@ export class PolicyAdapter {
       abrRules = null;
     }
     const definition = POLICIES[this.policy];
-    const isCustom = this.policy === "b" || this.policy === "c";
+    const isCustom =
+      this.policy === "b" || this.policy === "c" || this.policy === "lowest";
     const configuredModelVersion =
       this.controller?.estimator.modelVersion ??
       (this.policy === "c" ? DEFAULT_MODEL_VERSION : null);
@@ -425,6 +456,68 @@ export class PolicyAdapter {
       dashjsVersion: DASHJS_VERSION,
     };
     this.log?.setDashPolicy(definition.policyVersion, config);
+  }
+
+  private getLowestSwitchRequest(
+    player: PolicyDashPlayer,
+    rulesContext: RulesContextLike,
+  ): SwitchRequestLike {
+    const ruleName = POLICIES.lowest.customRuleName;
+    const noChange: SwitchRequestLike = {
+      representation: null,
+      reason: null,
+      priority: 0.5,
+      rule: ruleName,
+    };
+    try {
+      const mediaType = rulesContext.getMediaType?.() ?? null;
+      if (mediaType !== null && mediaType !== "video") {
+        return noChange;
+      }
+      const mediaInfo = rulesContext.getMediaInfo?.() ?? null;
+      const abr = rulesContext.getAbrController?.() ?? null;
+      let representations: RepresentationLike[] | null = null;
+      if (mediaInfo && abr) {
+        representations =
+          abr.getPossibleVoRepresentationsFilteredBySettings?.(mediaInfo, true) ??
+          abr.getPossibleVoRepresentations?.(mediaInfo, true) ??
+          null;
+      }
+      if (!representations || representations.length === 0) {
+        representations = player.getRepresentationsByType?.("video") ?? null;
+      }
+      if (!representations || representations.length === 0) {
+        return noChange;
+      }
+      let lowest: RepresentationLike | null = null;
+      let lowestBps = Number.POSITIVE_INFINITY;
+      for (const rep of representations) {
+        const tier = tierFromRepresentation(rep);
+        if (!tier) {
+          continue;
+        }
+        const bps = tier.bitrateBps > 0 ? tier.bitrateBps : Number.POSITIVE_INFINITY;
+        if (lowest === null || bps < lowestBps) {
+          lowest = rep;
+          lowestBps = bps;
+        }
+      }
+      if (!lowest) {
+        return noChange;
+      }
+      return {
+        representation: lowest,
+        reason: {
+          name: ruleName,
+          policyVersion: POLICIES.lowest.policyVersion,
+          reason: "lowest_quality_sanity_check",
+        },
+        priority: 1,
+        rule: ruleName,
+      };
+    } catch {
+      return noChange;
+    }
   }
 
   private getSwitchRequest(

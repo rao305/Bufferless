@@ -47,9 +47,8 @@ export function parseReleaseConfig(raw: unknown): ReleaseConfig {
     typeof record.publicDefaultPolicy === "string"
       ? record.publicDefaultPolicy.trim().toLowerCase()
       : "";
-  let publicDefaultPolicy: PolicyId = isPolicyId(rawDefault)
-    ? rawDefault
-    : DEFAULT_POLICY;
+  let publicDefaultPolicy: PolicyId =
+    isPolicyId(rawDefault) && rawDefault !== "lowest" ? rawDefault : DEFAULT_POLICY;
   if (publicDefaultPolicy === "c" && !mlEnabled) {
     publicDefaultPolicy = DEFAULT_POLICY;
   }

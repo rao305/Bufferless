@@ -28,3 +28,33 @@ export {
   type Outage,
   type RateSegment,
 } from "./scripts.js";
+export {
+  aggregateArmRuns,
+  buildSplitReport,
+  evaluateGates,
+  generateScorecard,
+  pairedBootstrapComparison,
+  pinballLoss,
+  renderScorecardMarkdown,
+  summarizeRunLog,
+} from "./benchmark/metrics.js";
+export { runBenchmarkManifest, type RunBenchmarkOptions } from "./benchmark/runner.js";
+export { BENCHMARK_ARMS } from "./benchmark/types.js";
+export type {
+  ArmAggregate,
+  BenchmarkArm,
+  BenchmarkGatesFile,
+  BenchmarkManifest,
+  BenchmarkRunStatus,
+  BenchmarkRunSummary,
+  BenchmarkRunsFile,
+  BenchmarkSplit,
+  BootstrapCI,
+  GateEvaluation,
+  GateResult,
+  ModelMetricsSummary,
+  PairedComparison,
+  ScorecardReport,
+  SplitReport,
+  SubsetSummary,
+} from "./benchmark/types.js";

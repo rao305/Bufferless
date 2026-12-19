@@ -104,6 +104,12 @@ export interface LabServerOptions {
   logPath?: string;
   /** Directory served without pacing under /__lab/static/, for the player app. */
   staticDir?: string;
+  /**
+   * Directory served without pacing at the server root (everything except
+   * /__lab/ and /media/), so a built SPA and its assets share the same origin
+   * as paced /media/ requests.
+   */
+  appDir?: string;
 }
 
 export interface RunStatus {
@@ -542,6 +548,12 @@ export class LabServer {
       res.statusCode = 405;
       res.setHeader("Allow", "GET, HEAD, OPTIONS");
       res.end();
+      return;
+    }
+
+    if (this.options.appDir && !pathname.startsWith(MEDIA_PREFIX)) {
+      const appPath = pathname.endsWith("/") ? pathname + "index.html" : pathname;
+      await this.serveFile(req, res, appPath, this.options.appDir, false);
       return;
     }
 

@@ -192,6 +192,20 @@ export class DecisionInspectorStore {
       };
     }
 
+    if (this.policy === "lowest") {
+      return {
+        policy: this.policy,
+        mlActive: false,
+        disabledReason: this.disabledReason,
+        mode: this.mode,
+        source: this.source,
+        activeCustomController: false,
+        statusMessage:
+          "Lowest-quality sanity check (policy-lowest-v1) is active. Video is locked to the lowest tier.",
+        decision: null,
+      };
+    }
+
     if (this.policy === "a") {
       const mlNote =
         this.disabledReason === "kill_switch"
