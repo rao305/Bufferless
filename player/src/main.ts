@@ -7,6 +7,8 @@ import { formatClock } from "./format.js";
 import { isPlaybackMode } from "./modes.js";
 import { PlaybackInstrumentation } from "./instrumentation/instrumentation.js";
 import { PlaybackController, type PlaybackSnapshot } from "./playback.js";
+import { PolicyAdapter, type PolicyDashPlayer } from "./policy/dash-adapter.js";
+import { selectPolicy } from "./policy/policies.js";
 
 function requireElement<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -50,17 +52,35 @@ function showError(message: string): void {
   errorEl.hidden = false;
 }
 
+const segmentsUrl = joinMediaUrl(mediaBaseUrl, clip.id + "/segments.json");
+
 const instrumentation = new PlaybackInstrumentation({
   video,
-  segmentIndexUrl: joinMediaUrl(mediaBaseUrl, clip.id + "/segments.json"),
+  segmentIndexUrl: segmentsUrl,
 });
+
+// Policy A (stock dash.js) is the default. Benchmarks and tests select policy B
+// with ?policy=b. The selection is not shown in the player controls.
+const policySelection = selectPolicy(window.location.search);
+const policyAdapter = new PolicyAdapter({
+  policy: policySelection.policy,
+  video,
+  log: instrumentation,
+  segmentIndexUrl: segmentsUrl,
+});
+playerEl.dataset.policy = policySelection.policy;
 
 const controller = new PlaybackController({
   video,
   clip,
   mediaBaseUrl,
   adaptiveSupported,
-  createDashPlayer: () => MediaPlayer().create(),
+  // The adapter configures the policy before PlaybackController calls initialize.
+  createDashPlayer: () => {
+    const player = MediaPlayer().create() as unknown as PolicyDashPlayer;
+    policyAdapter.configure(player);
+    return player as unknown as ReturnType<ReturnType<typeof MediaPlayer>["create"]>;
+  },
   onChange: renderSnapshot,
   onError: showError,
   onDashPlayerCreated: (player) => instrumentation.attachDashPlayer(player),

@@ -2,6 +2,7 @@ import type {
   DownloadRecord,
   DownloadStatus,
   LogRecord,
+  PolicyConfig,
   QualityInfo,
   SessionLog,
   SessionSummary,
@@ -94,6 +95,7 @@ export class SessionRecorder {
   private readonly startedAtIso: string;
   private policyVersion: string;
   private readonly modelVersion: string | null;
+  private policyConfig: PolicyConfig | null = null;
   private readonly sinks: LogSink[];
   private records: LogRecord[] = [];
   private seq = 0;
@@ -111,6 +113,11 @@ export class SessionRecorder {
 
   addSink(sink: LogSink): void {
     this.sinks.push(sink);
+  }
+
+  setPolicyConfig(config: PolicyConfig | null): void {
+    this.policyConfig = config;
+    this.persist();
   }
 
   setPolicyVersion(policyVersion: string): void {
@@ -148,6 +155,7 @@ export class SessionRecorder {
       startedAtIso: this.startedAtIso,
       policyVersion: this.policyVersion,
       modelVersion: this.modelVersion,
+      policyConfig: this.policyConfig ? structuredClone(this.policyConfig) : null,
       records: this.records.map((record) => ({ ...record })),
       summary: this.summarize(),
     };
@@ -165,6 +173,7 @@ export class SessionRecorder {
       startedAtIso: this.startedAtIso,
       policyVersion: this.policyVersion,
       modelVersion: this.modelVersion,
+      policyConfig: this.policyConfig,
     };
     return (
       [header, ...this.records].map((entry) => JSON.stringify(entry)).join("\n") + "\n"
