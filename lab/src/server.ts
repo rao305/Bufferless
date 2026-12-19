@@ -671,13 +671,11 @@ export class LabServer {
     const startedTrace = this.elapsedMs();
     const runAtStart = this.run;
     const requestId = ++this.requestCounter;
-    res.statusCode = source.status;
-    for (const [key, value] of Object.entries(source.headers)) {
-      res.setHeader(key, value);
-    }
-    res.setHeader("Content-Length", String(source.length));
-
-    const record = (stream: PacedResponse | null, outcome: string) => {
+    const record = (
+      stream: PacedResponse | null,
+      outcome: string,
+      statusOverride?: number,
+    ) => {
       if (stream) {
         this.streams.delete(stream);
       }
@@ -689,7 +687,7 @@ export class LabServer {
         method: req.method,
         url: pathname,
         range: rangeHeader ?? null,
-        status: source.status,
+        status: statusOverride ?? source.status,
         bytes: stream?.bytesSent ?? 0,
         started_at: startedAt.toISOString(),
         ended_at: new Date().toISOString(),
@@ -714,6 +712,25 @@ export class LabServer {
         record(null, "aborted");
         return;
       }
+      if (
+        paced &&
+        this.run &&
+        this.run.schedule.outageAt(this.elapsedMs())?.mode === "drop"
+      ) {
+        source.close();
+        res.statusCode = 503;
+        res.setHeader("Content-Type", "text/plain; charset=utf-8");
+        res.setHeader("Content-Length", "0");
+        res.setHeader("Retry-After", "1");
+        res.end();
+        record(null, "dropped", 503);
+        return;
+      }
+      res.statusCode = source.status;
+      for (const [key, value] of Object.entries(source.headers)) {
+        res.setHeader(key, value);
+      }
+      res.setHeader("Content-Length", String(source.length));
       if (req.method === "HEAD" || source.length === 0) {
         source.close();
         res.end();
