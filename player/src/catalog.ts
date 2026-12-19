@@ -18,7 +18,30 @@ export const BIG_BUCK_BUNNY: CatalogClip = {
   license: "CC BY 3.0",
 };
 
+export const SINTEL: CatalogClip = {
+  id: "sintel",
+  title: "Sintel",
+  manifestPath: "sintel/manifest.mpd",
+  progressivePath: "sintel/progressive.mp4",
+  progressiveHeight: 720,
+  attribution: "(c) copyright Blender Foundation | durian.blender.org",
+  license: "CC BY 3.0",
+};
+
+export const CATALOG_CLIPS: Record<string, CatalogClip> = {
+  [BIG_BUCK_BUNNY.id]: BIG_BUCK_BUNNY,
+  [SINTEL.id]: SINTEL,
+};
+
 export const DEFAULT_MEDIA_BASE_URL = "/media";
+
+export function selectClip(search: string): CatalogClip {
+  const raw = new URLSearchParams(search).get("clip");
+  if (!raw) {
+    return BIG_BUCK_BUNNY;
+  }
+  return CATALOG_CLIPS[raw.trim().toLowerCase()] ?? BIG_BUCK_BUNNY;
+}
 
 export function joinMediaUrl(baseUrl: string, path: string): string {
   const base = baseUrl.replace(/\/+$/, "");

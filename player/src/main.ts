@@ -1,7 +1,7 @@
 import { MediaPlayer } from "dashjs";
 
 import "./styles.css";
-import { BIG_BUCK_BUNNY, joinMediaUrl, resolveMediaBaseUrl } from "./catalog.js";
+import { joinMediaUrl, resolveMediaBaseUrl, selectClip } from "./catalog.js";
 import { supportsAdaptivePlayback } from "./capabilities.js";
 import { formatClock } from "./format.js";
 import { isPlaybackMode } from "./modes.js";
@@ -40,7 +40,7 @@ const errorEl = requireElement<HTMLElement>("error");
 const inspectorToggle = requireElement<HTMLButtonElement>("inspector-toggle");
 const inspectorPanel = requireElement<HTMLElement>("inspector-panel");
 
-const clip = BIG_BUCK_BUNNY;
+const clip = selectClip(window.location.search);
 const mediaBaseUrl = resolveMediaBaseUrl(import.meta.env.VITE_MEDIA_BASE_URL);
 const adaptiveSupported = supportsAdaptivePlayback();
 const segmentsUrl = joinMediaUrl(mediaBaseUrl, clip.id + "/segments.json");
