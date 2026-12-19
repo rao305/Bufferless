@@ -3,10 +3,10 @@
 Vite and TypeScript web app for the Bufferless watch page.
 
 The watch page plays Big Buck Bunny with stock dash.js 5.3.0. dash.js is pinned to
-exactly `5.3.0`. Policy A is stock dash.js and is the default. Policy B uses the
-Bufferless quality controller with a recent-throughput estimate. The app also
-includes TypeScript inference for the `mlp-v1` download-time model, which loads
-in the background and is not used for quality selection yet.
+exactly `5.3.0`. Policy A is stock dash.js and is the public default. Policy B
+uses the Bufferless quality controller with a recent-throughput estimate. Policy C
+uses the exact same quality controller backed by `mlp-v1` p90 download-time
+estimates running in a Web Worker, gated behind `/release-config.json`.
 
 ## Features
 
@@ -81,6 +81,10 @@ do not show it.
   `stock-dashjs-5.3.0` and `predictedMs` is null.
 - `/?policy=b`: policy B, the Bufferless controller with the recent-throughput
   estimate. `policyVersion` is `policy-b-throughput-v1`.
+- `/?policy=c` (or `/?policy=c&ml=1` when `mlEnabled: false` in release config):
+  policy C, the exact same Bufferless controller backed by `LearnedDownloadTimeEstimator`
+  using `mlp-v1` conservative `p90Ms` download-time estimates. `policyVersion` is
+  `policy-c-mlp-v1` and `modelVersion` is `mlp-v1` (or `null` on fallback).
 
 Unknown values fall back to policy A. Standard playback (progressive MP4) is
 unchanged and keeps `policyVersion` `progressive-mp4`.
@@ -99,9 +103,15 @@ in this version.
 The controller in `player/src/policy/controller.ts` asks a
 `DownloadTimeEstimator` for the download time of each video tier. Policy B uses
 `RecentThroughputEstimator`, the harmonic mean of the last five completed video
-segment downloads, which needs at least two samples. Policy C will use the same
-controller with a learned estimator passed through the adapter's `estimator`
-option.
+segment downloads, which needs at least two samples. Policy C uses the exact same `QualityController` and dash.js 5.3.0 rule
+configuration as Policy B, passing `LearnedDownloadTimeEstimator` through the
+adapter's `estimator` option. Because dash.js's `getSwitchRequest()` is
+synchronous, `PolicyAdapter.prewarm()` prewarms the Web Worker across candidate
+video tiers and quantized `last_completed_age_ms` buckets (500 ms steps) whenever
+download history or segment sizes update. If the worker is not ready, fails, or
+misses cache, the estimator never blocks the request: it falls back immediately
+to `RecentThroughputEstimator` and records `reason: "model_fallback"` and
+`modelVersion: null`.
 
 Candidate sizes come from `segments.json` for the next segment, estimated from
 the end of the buffered range. If the index is not loaded or has no entry, the
@@ -239,6 +249,38 @@ budget. Results vary slightly between runs; an earlier run measured p95
 
 Only desktop Chromium has been measured. No mobile browser has been checked,
 and no browser is labeled as supported for ML inference.
+
+## Release config and kill switch
+
+`player/public/release-config.json` (served at `/release-config.json` with
+`cache: "no-store"`) controls whether ML is active globally:
+
+- `publicDefaultPolicy`: default policy when `?policy=` is omitted (`"a"` until
+  benchmark gates pass).
+- `mlEnabled`: `false` by default. When `false`, `?policy=c` falls back to
+  Policy A and the page does not load the inference worker or `weights.json`.
+  Local lab and benchmark runs can opt in with `?policy=c&ml=1`.
+- `killSwitch`: when `true`, hard-disables ML globally even if `?ml=1` is passed.
+
+To roll back Policy C in production, set `"killSwitch": true` (or
+`"mlEnabled": false` with `"publicDefaultPolicy": "a"`) in `/release-config.json`.
+Default Policy A and Policy B visits never fetch `weights.json` or start the worker.
+
+## Decision inspector
+
+The watch page includes an optional **Decision inspector** toggle below the
+readout, collapsed by default.
+
+- Under Policy B and Policy C, opening the inspector shows the latest decision:
+  active policy/model, chosen tier, decision reason, playable buffer and safety
+  margin, and per-tier download-time estimates (`p50` and `p90` for Policy C,
+  recent-throughput estimate for Policy B).
+- Once the requested tier's segment download finishes, the inspector displays
+  the observed download time alongside its estimate **only for the tier that was
+  actually requested**. Unrequested tiers are explicitly marked `Not requested`
+  and never display a measured outcome.
+- Under Policy A or Standard playback, the inspector states that stock or
+  standard playback is active and no custom controller decisions are being made.
 
 ## Media URLs
 
