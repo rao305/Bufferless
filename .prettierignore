@@ -1,0 +1,11 @@
+pnpm-lock.yaml
+dist
+coverage
+.venv
+node_modules
+ml/.mypy_cache
+ml/.ruff_cache
+ml/.pytest_cache
+**/*.pyc
+docs/SPEC.md
+AGENTS.md
