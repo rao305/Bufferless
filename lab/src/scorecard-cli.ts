@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { generateScorecard, renderScorecardMarkdown } from "./benchmark/metrics.js";
 import type { BenchmarkGatesFile, BenchmarkRunsFile } from "./benchmark/types.js";
@@ -30,6 +31,45 @@ async function readJsonIfExists<T>(filePath: string): Promise<T | null> {
   return JSON.parse(await readFile(filePath, "utf8")) as T;
 }
 
+/**
+ * Derives the scorecard timestamp from its saved inputs so regenerating from
+ * the same files produces byte-identical output: the latest run execution
+ * time, falling back to the gates freeze time, then to the epoch when no
+ * inputs exist.
+ */
+export function deriveGeneratedAtIso(
+  devRuns: BenchmarkRunsFile | null,
+  holdoutRuns: BenchmarkRunsFile | null,
+  gatesFile: BenchmarkGatesFile | null,
+): string {
+  const candidates = [devRuns?.executedAtIso, holdoutRuns?.executedAtIso].filter(
+    (value): value is string => typeof value === "string" && value.length > 0,
+  );
+  if (candidates.length > 0) {
+    return candidates.reduce((latest, value) =>
+      Date.parse(value) > Date.parse(latest) ? value : latest,
+    );
+  }
+  if (gatesFile?.frozenAtIso) {
+    return gatesFile.frozenAtIso;
+  }
+  return new Date(0).toISOString();
+}
+
+/**
+ * Formats generated files with the repository Prettier configuration when
+ * Prettier is installed, so regeneration leaves no formatting-only diffs.
+ */
+async function formatWithPrettier(filePath: string, contents: string): Promise<string> {
+  try {
+    const prettier = (await import("prettier")) as typeof import("prettier");
+    const config = (await prettier.resolveConfig(filePath)) ?? {};
+    return await prettier.format(contents, { ...config, filepath: filePath });
+  } catch {
+    return contents;
+  }
+}
+
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
   const dir = path.resolve(args["dir"] ?? "reports/benchmark-v1");
@@ -45,20 +85,35 @@ async function main(): Promise<void> {
     path.join(dir, "gates.json"),
   );
 
-  const report = generateScorecard({ devRuns, holdoutRuns, gatesFile });
+  const report = generateScorecard({
+    devRuns,
+    holdoutRuns,
+    gatesFile,
+    generatedAtIso: deriveGeneratedAtIso(devRuns, holdoutRuns, gatesFile),
+  });
   const markdown = renderScorecardMarkdown(report);
 
   const jsonPath = path.join(dir, "scorecard.json");
   const mdPath = path.join(dir, "scorecard.md");
-  await writeFile(jsonPath, JSON.stringify(report, null, 2) + "\n", "utf8");
-  await writeFile(mdPath, markdown, "utf8");
+  await writeFile(
+    jsonPath,
+    await formatWithPrettier(jsonPath, JSON.stringify(report, null, 2) + "\n"),
+    "utf8",
+  );
+  await writeFile(mdPath, await formatWithPrettier(mdPath, markdown), "utf8");
 
   console.log(`Generated scorecard (hasRuns=${report.hasRuns}):`);
   console.log(`  JSON: ${jsonPath}`);
   console.log(`  MD:   ${mdPath}`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+const entry = process.argv[1];
+if (
+  entry !== undefined &&
+  import.meta.url === pathToFileURL(path.resolve(entry)).href
+) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

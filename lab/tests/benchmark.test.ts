@@ -16,6 +16,7 @@ import type {
   BenchmarkRunSummary,
   BenchmarkRunsFile,
 } from "../src/benchmark/types.js";
+import { deriveGeneratedAtIso } from "../src/scorecard-cli.js";
 
 function makeSessionLog(): RawSessionLog {
   return {
@@ -441,5 +442,20 @@ describe("benchmark metrics & scorecard", () => {
     expect(md).toContain("controlled network replay");
     expect(md).not.toContain("| Policy A |");
     expect(md).not.toContain("kbps");
+  });
+
+  it("derives a deterministic scorecard timestamp from the saved inputs", () => {
+    const dev = { executedAtIso: "2026-12-19T05:00:09.472Z" } as BenchmarkRunsFile;
+    const holdout = {
+      executedAtIso: "2026-12-19T05:22:16.899Z",
+    } as BenchmarkRunsFile;
+    const gates = {
+      frozenAtIso: "2026-12-19T05:00:43.904Z",
+    } as BenchmarkGatesFile;
+
+    expect(deriveGeneratedAtIso(dev, holdout, gates)).toBe("2026-12-19T05:22:16.899Z");
+    expect(deriveGeneratedAtIso(dev, null, gates)).toBe("2026-12-19T05:00:09.472Z");
+    expect(deriveGeneratedAtIso(null, null, gates)).toBe("2026-12-19T05:00:43.904Z");
+    expect(deriveGeneratedAtIso(null, null, null)).toBe("1970-01-01T00:00:00.000Z");
   });
 });

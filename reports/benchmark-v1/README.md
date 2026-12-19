@@ -21,6 +21,11 @@ pnpm scorecard
 pnpm --filter @bufferless/lab scorecard -- --dir ../reports/benchmark-v1
 ```
 
+The command is deterministic: the scorecard timestamp is taken from the saved
+inputs (the latest run `executedAtIso`, or the gates `frozenAtIso` when no runs
+exist) and the output is formatted with the repository Prettier configuration,
+so regenerating from unchanged inputs leaves no diff.
+
 ## Re-run Benchmark Splits
 
 Build the player and run a manifest against packaged media:

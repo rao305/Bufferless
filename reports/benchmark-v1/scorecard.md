@@ -2,7 +2,7 @@
 
 > **Evidence Scope — Controlled Network Replay**: All numbers in this report come from controlled network replay (local userspace pacing proxy + desktop Chromium). They are not real-network shadow testing or live viewer A/B evidence.
 
-Generated at: `2026-12-19T05:24:11.543Z`
+Generated at: `2026-12-19T05:22:16.899Z`
 
 ## Frozen Gate Verdict (Holdout)
 
