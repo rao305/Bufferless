@@ -375,8 +375,12 @@ export async function collectSession(
       performance.now() - clockZero < options.sessionDurationMs &&
       !signal.aborted
     ) {
-      const videoSegment = segmentAt(video, index % video.segments.length);
-      const audioSegment = segmentAt(audio, index % audio.segments.length);
+      // Wrap both representations together so audio stays paired with the
+      // video segment for the same media window, even when the audio track
+      // has one segment fewer than the video.
+      const cycle = Math.min(video.segments.length, audio.segments.length);
+      const videoSegment = segmentAt(video, index % cycle);
+      const audioSegment = segmentAt(audio, index % cycle);
       if (!videoSegment || !audioSegment) {
         break;
       }

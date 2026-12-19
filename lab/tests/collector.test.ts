@@ -26,15 +26,20 @@ function segmentBytes(tier: string, n: number): number {
   return base + ((n * 7919) % 2000);
 }
 
-async function writeClip(clipId: string): Promise<void> {
+async function writeClip(
+  clipId: string,
+  audioSegments = SEGMENTS,
+  bytesScale = 1,
+): Promise<void> {
   const dir = path.join(mediaDir, clipId);
   await mkdir(dir, { recursive: true });
   const representations = [];
   for (const tier of [...TIERS, "audio"]) {
     const segments = [];
-    for (let n = 1; n <= SEGMENTS; n++) {
+    const count = tier === "audio" ? audioSegments : SEGMENTS;
+    for (let n = 1; n <= count; n++) {
       const name = `chunk-${tier}-${String(n).padStart(5, "0")}.m4s`;
-      const bytes = segmentBytes(tier, n);
+      const bytes = Math.round(segmentBytes(tier, n) * bytesScale);
       await writeFile(path.join(dir, name), Buffer.alloc(bytes, n));
       segments.push({
         number: n,
@@ -89,6 +94,9 @@ beforeAll(async () => {
   await mkdir(scriptsDir);
   await writeClip("clip-a");
   await writeClip("clip-b");
+  // Small segments and one audio segment fewer than video, so a short
+  // session wraps around to the start of the clip.
+  await writeClip("clip-short", SEGMENTS - 1, 0.2);
   await writeFile(
     path.join(scriptsDir, "test-fast.json"),
     JSON.stringify(script("test-fast", 4000)),
@@ -245,6 +253,28 @@ describe("collection", () => {
         expect(row.duration_ms).toBeNull();
       }
     }
+  });
+
+  it("keeps audio paired with video after wrapping to the start of the clip", async () => {
+    const { rows } = await collect("wrap", {
+      clips: ["clip-short"],
+      tiers: ["360p"],
+      seeds: [1],
+      sessionDurationMs: 6000,
+    });
+    const windows = new Map<number, DownloadRow[]>();
+    for (const row of rows) {
+      windows.set(row.window, [...(windows.get(row.window) ?? []), row]);
+    }
+    expect(Math.max(...windows.keys())).toBeGreaterThan(SEGMENTS);
+    for (const windowRows of windows.values()) {
+      const video = windowRows.find((row) => row.media_type === "video");
+      const audio = windowRows.find((row) => row.media_type === "audio");
+      expect(video).toBeDefined();
+      expect(audio).toBeDefined();
+      expect(audio!.segment_index).toBe(video!.segment_index);
+    }
+    expect(rows.some((row) => row.window > 1 && row.segment_index === 1)).toBe(true);
   });
 
   it("computes history features only from downloads completed before the request", async () => {

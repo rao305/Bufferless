@@ -199,7 +199,9 @@ Each session is one clip, one video tier, one script, and one seed. The
 collector starts a run on its own `LabServer` on a free loopback port and then
 acts like a player filling its buffer: for every 2 s media window it requests
 the tier's video segment and the audio segment with the same number at the
-same time, so both share the run's token bucket. It waits for both to finish
+same time, so both share the run's token bucket. If a session reaches the end
+of the clip, it starts the clip again, wrapping video and audio together so
+the pairing holds. It waits for both to finish
 before starting the next window. A request that fails, for example because a
 `drop` outage closed it, is requested again after `--retry-delay-ms`, and every
 attempt is kept as its own row.
