@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Results - Bufferless</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">Bufferless</a>
+      <nav class="site-nav" aria-label="Pages">
+        <a href="/" data-testid="nav-watch">Watch</a>
+        <a href="/compare.html" data-testid="nav-compare">Compare</a>
+        <a href="/results.html" aria-current="page" data-testid="nav-results"
+          >Results</a
+        >
+      </nav>
+    </header>
+
+    <main class="results">
+      <div class="results-head">
+        <h1>Experiment results</h1>
+        <p class="results-intro">
+          Bufferless is evaluated in three stages, and each stage produces a different
+          kind of evidence. They are reported separately below. Every number on this
+          page is read from the committed experiment artifacts in
+          <code>reports/benchmark-v1/</code>.
+        </p>
+        <nav class="tier-index" aria-label="Evidence tiers">
+          <a href="#controlled"><span>1</span> Controlled Network Replay</a>
+          <a href="#shadow"><span>2</span> Real-Network Shadow Testing</a>
+          <a href="#ab"><span>3</span> Live Viewer A/B Pilot</a>
+        </nav>
+      </div>
+
+      <p
+        class="error"
+        id="results-error"
+        role="alert"
+        data-testid="results-error"
+        hidden
+      ></p>
+
+      <section
+        class="tier tier-controlled"
+        id="controlled"
+        aria-labelledby="controlled-title"
+        data-testid="tier-controlled"
+        data-evidence="controlled-network-replay"
+      >
+        <div class="tier-head">
+          <p class="tier-kicker">Evidence tier 1 of 3</p>
+          <h2 id="controlled-title">Controlled Network Replay</h2>
+          <p class="tier-desc">
+            Each policy runs in desktop Chromium while a local pacing proxy replays a
+            scripted network trace. This measures how the policies behave under the same
+            repeatable network conditions. It is a lab proxy, not a measurement on real
+            viewer connections.
+          </p>
+        </div>
+        <div id="controlled-body" data-testid="controlled-body">
+          <p class="notice">Loading benchmark artifacts&hellip;</p>
+        </div>
+      </section>
+
+      <section
+        class="tier tier-shadow"
+        id="shadow"
+        aria-labelledby="shadow-title"
+        data-testid="tier-shadow"
+        data-evidence="real-network-shadow"
+      >
+        <div class="tier-head">
+          <p class="tier-kicker">Evidence tier 2 of 3</p>
+          <h2 id="shadow-title">Real-Network Shadow Testing</h2>
+          <p class="tier-desc">
+            The model predicts download times alongside stock playback on ordinary
+            connections, without choosing quality.
+          </p>
+        </div>
+        <div id="shadow-body" data-testid="shadow-body"></div>
+      </section>
+
+      <section
+        class="tier tier-ab"
+        id="ab"
+        aria-labelledby="ab-title"
+        data-testid="tier-ab"
+        data-evidence="live-ab-pilot"
+      >
+        <div class="tier-head">
+          <p class="tier-kicker">Evidence tier 3 of 3</p>
+          <h2 id="ab-title">Live Viewer A/B Pilot</h2>
+          <p class="tier-desc">
+            Opted-in viewers are assigned to stock playback or Bufferless so playback
+            outcomes can be compared on real connections.
+          </p>
+        </div>
+        <div id="ab-body" data-testid="ab-body"></div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/results.ts"></script>
+  </body>
+</html>

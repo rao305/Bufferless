@@ -309,6 +309,32 @@ the picker, and each recorded scenario has one trace file with:
 Scenarios listed without recorded runs show a "Not run yet" message and no
 numbers.
 
+## Results page
+
+`/results.html` reports the published experiments, split into three separate
+evidence tiers:
+
+1. **Controlled Network Replay**: the benchmark-v1 results. It shows the holdout
+   gate verdict, provenance (benchmark commit, model version and weights hash,
+   Chromium version, gate freeze time, and sample sizes), the frozen gate
+   results, aggregate metrics for arms A, B, C, and lowest, paired differences
+   with 95% bootstrap confidence intervals, and model accuracy. The holdout
+   split is shown first, with the development split available as a secondary
+   view, and each can be narrowed to the unstable scripts. The individual runs
+   and failures explorer lists every run in the selected split with filters for
+   status, arm, script, and clip. Runs whose scenario has a recorded replay link
+   to `/compare.html`.
+2. **Real-Network Shadow Testing**: shows "Not run yet" because no shadow runs
+   have been executed.
+3. **Live Viewer A/B Pilot**: shows "Not run yet" because no pilot has been run.
+
+The page reads `reports/benchmark-v1/experiments.json`, which declares the
+status of each tier, together with `scorecard.json`, `holdout-runs.json`,
+`dev-runs.json`, and `gates.json`. The Vite config serves these files at
+`/results-data/` in dev and preview and copies them to `dist/results-data/` on
+build, so the page always shows the committed artifacts and the repository
+keeps a single copy of them. A tier marked `unrun` shows no numbers.
+
 Regenerate the replay files from the saved raw benchmark logs:
 
 ```bash
