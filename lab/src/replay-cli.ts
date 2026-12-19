@@ -15,8 +15,8 @@ import {
  *
  * Usage:
  *   pnpm --filter @bufferless/lab replays -- \
- *     --raw-dir /workspace/bufferless-data/benchmark-v1/raw \
- *     --runs ../reports/benchmark-v1/holdout-runs.json \
+ *     --raw-dir /workspace/bufferless-data/benchmark-v2/raw/raw \
+ *     --runs ../reports/benchmark-v2/holdout-runs.json \
  *     --media-dir /workspace/bufferless-media-out \
  *     --out-dir ../player/public/replays
  */
@@ -50,6 +50,10 @@ const SCRIPT_LABELS: Record<string, string> = {
   "repeated-dips": "Repeated dips",
   outage: "Brief outage",
   recovery: "Recovery after outage",
+  "sharp-cliff": "Sharp cliff",
+  "volatile-cellular": "Volatile cellular",
+  "deep-congestion": "Deep congestion",
+  "bursty-mobile": "Bursty mobile",
 };
 
 function scenario(
@@ -68,24 +72,27 @@ function scenario(
   };
 }
 
-/** Recorded holdout scenarios published on the Compare page. */
+/** Recorded benchmark-v2 holdout scenarios published on the Compare page. */
 export const RECORDED_SCENARIOS: ScenarioSpec[] = [
-  scenario("big-buck-bunny", "repeated-dips", 201),
-  scenario("big-buck-bunny", "outage", 201),
-  scenario("big-buck-bunny", "steady-constrained", 201),
-  scenario("big-buck-bunny", "gradual-slowdown", 201),
-  scenario("big-buck-bunny", "recovery", 201),
-  scenario("sintel", "repeated-dips", 201),
-  scenario("sintel", "outage", 202),
+  scenario("big-buck-bunny", "sharp-cliff", 203),
+  scenario("big-buck-bunny", "bursty-mobile", 203),
+  scenario("big-buck-bunny", "volatile-cellular", 203),
+  scenario("big-buck-bunny", "deep-congestion", 203),
+  scenario("big-buck-bunny", "recovery", 203),
+  scenario("big-buck-bunny", "outage", 203),
+  scenario("big-buck-bunny", "steady-constrained", 203),
+  scenario("big-buck-bunny", "steady-fast", 203),
+  scenario("sintel", "sharp-cliff", 203),
+  scenario("sintel", "bursty-mobile", 203),
 ];
 
 /**
  * Scenarios listed in the picker that have no recorded benchmark runs, so the
  * page can show its "not run yet" state. Oscillating bandwidth is named in the
- * product spec but is not one of the versioned benchmark-v1 network scripts.
+ * product spec but is not one of the versioned benchmark-v2 network scripts.
  */
 export const UNRUN_SCENARIOS: ScenarioSpec[] = [
-  scenario("big-buck-bunny", "oscillating-bandwidth", 201, "Oscillating bandwidth"),
+  scenario("big-buck-bunny", "oscillating-bandwidth", 203, "Oscillating bandwidth"),
 ];
 
 function parseArgs(argv: string[]): Record<string, string> {
@@ -237,9 +244,9 @@ async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
   const written = await exportReplays({
     rawDir: path.resolve(
-      args["raw-dir"] ?? "/workspace/bufferless-data/benchmark-v1/raw",
+      args["raw-dir"] ?? "/workspace/bufferless-data/benchmark-v2/raw/raw",
     ),
-    runsFile: path.resolve(args["runs"] ?? "../reports/benchmark-v1/holdout-runs.json"),
+    runsFile: path.resolve(args["runs"] ?? "../reports/benchmark-v2/holdout-runs.json"),
     mediaDir: path.resolve(args["media-dir"] ?? "/workspace/bufferless-media-out"),
     outDir: path.resolve(args["out-dir"] ?? "../player/public/replays"),
   });

@@ -30,7 +30,7 @@ const DASH = "\u2014";
 const ARM_LABELS: Record<ArmName, string> = {
   a: "A \u00b7 Stock dash.js",
   b: "B \u00b7 Throughput heuristic",
-  c: "C \u00b7 Learned (mlp-v1)",
+  c: "C \u00b7 Learned (mlp-v2)",
   lowest: "Lowest \u00b7 Fixed lowest tier",
 };
 
@@ -181,7 +181,7 @@ function renderProvenance(data: ControlledData): string {
   const holdout = sc.splits.holdout;
   const dev = sc.splits.dev;
   const gates = sc.gateChecks.holdout;
-  const benchmark = data.entry.benchmarkId ?? "benchmark-v1";
+  const benchmark = data.entry.benchmarkId ?? "benchmark-v2";
   const items: [string, string, string][] = [
     ["Benchmark", benchmark, "prov-benchmark"],
     ["Holdout commit", holdout.gitCommit.slice(0, 12), "prov-commit"],

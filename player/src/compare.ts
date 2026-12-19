@@ -196,7 +196,9 @@ function renderSummary(t: ReplayTrace): void {
       summaryCell(
         key === "stock"
           ? "Stock (dash.js 5.3.0)"
-          : "Bufferless (Policy C \u00b7 mlp-v1)",
+          : "Bufferless (Policy C \u00b7 " +
+              (t.arms.bufferless.modelVersion ?? "model unknown") +
+              ")",
         "th",
       ),
       summaryCell(

@@ -89,10 +89,10 @@ test.describe("Results page", () => {
       "Holdout gate verdict: FAIL",
     );
     await expect(page.getByTestId("prov-holdout-sample")).toContainText(
-      "24 traces / 96 runs",
+      "32 traces / 128 runs",
     );
     await expect(page.getByTestId("prov-dev-sample")).toContainText(
-      "12 traces / 48 runs",
+      "16 traces / 64 runs",
     );
     await expect(page.getByTestId("gates-table").locator("tbody tr")).toHaveCount(5);
     await expect(page.getByTestId("arms-table").locator("tbody tr")).toHaveCount(4);
@@ -132,9 +132,9 @@ test.describe("Results page", () => {
       "Development split",
     );
     await expect(page.getByTestId("gates-table")).toBeVisible();
-    await expect(page.getByTestId("runs-split-summary")).toContainText("48 runs");
+    await expect(page.getByTestId("runs-split-summary")).toContainText("64 runs");
     await expect(page.getByTestId("runs-count")).toHaveText(
-      "Showing 48 of 48 runs in this split.",
+      "Showing 64 of 64 runs in this split.",
     );
     await expect(
       page.getByTestId("runs-table").getByTestId("run-compare-link"),
@@ -145,31 +145,29 @@ test.describe("Results page", () => {
     page,
   }) => {
     await openResults(page);
-    await expect(page.getByTestId("runs-table").locator("tbody tr")).toHaveCount(96);
+    await expect(page.getByTestId("runs-table").locator("tbody tr")).toHaveCount(128);
 
     await page.getByTestId("show-failures").click();
     await expect(page.getByTestId("run-filter-status")).toHaveValue("failures");
     const rows = page.getByTestId("runs-table").locator("tbody tr");
-    await expect(rows).toHaveCount(16);
+    // Every benchmark-v2 holdout run completed, so the failures filter is empty.
+    // The empty state is rendered as a single placeholder row.
+    await expect(page.getByTestId("runs-empty")).toBeVisible();
+    await expect(rows).toHaveCount(1);
     await expect(page.getByTestId("runs-count")).toHaveText(
-      "Showing 16 of 96 runs in this split.",
+      "Showing 0 of 128 runs in this split.",
     );
-    for (const text of await rows.allInnerTexts()) {
-      expect(text).toContain("recovery");
-      expect(text).toContain("Playback failure");
-      expect(text).toContain("MEDIA_ELEMENT_ERROR: Format error");
-    }
 
     await page.getByTestId("run-filter-arm").selectOption("c");
     await page.getByTestId("run-filter-clip").selectOption("big-buck-bunny");
-    await expect(rows).toHaveCount(2);
+    await expect(page.getByTestId("runs-empty")).toBeVisible();
+    await expect(rows).toHaveCount(1);
 
     await page.getByTestId("run-filter-status").selectOption("completed");
-    await expect(rows).toHaveCount(10);
+    await expect(rows).toHaveCount(16);
 
     await page.getByTestId("run-filter-script").selectOption("recovery");
-    await expect(rows).toHaveCount(1);
-    await expect(page.getByTestId("runs-empty")).toBeVisible();
+    await expect(rows).toHaveCount(2);
     await page.getByTestId("run-filter-script").selectOption("all");
 
     await page.getByTestId("run-filter-status").selectOption("all");
@@ -181,27 +179,27 @@ test.describe("Results page", () => {
 
   test("deep-links recorded runs to the Compare page", async ({ page }) => {
     await openResults(page);
-    await page.getByTestId("run-filter-status").selectOption("failures");
+    await page.getByTestId("run-filter-script").selectOption("recovery");
     const row = page.locator(
-      'tr[data-run-key="big-buck-bunny__recovery__seed-201__c"]',
+      'tr[data-run-key="big-buck-bunny__recovery__seed-203__c"]',
     );
     const link = row.getByTestId("run-compare-link");
     await expect(link).toHaveAttribute(
       "href",
-      "/compare.html?scenario=big-buck-bunny__recovery__seed-201",
+      "/compare.html?scenario=big-buck-bunny__recovery__seed-203",
     );
     await expect(
       page
-        .locator('tr[data-run-key="sintel__recovery__seed-201__c"]')
+        .locator('tr[data-run-key="sintel__recovery__seed-203__c"]')
         .getByTestId("run-compare-link"),
     ).toHaveCount(0);
 
     await link.click();
     await expect(page).toHaveURL(
-      /\/compare\.html\?scenario=big-buck-bunny__recovery__seed-201$/,
+      /\/compare\.html\?scenario=big-buck-bunny__recovery__seed-203$/,
     );
     await expect(page.getByTestId("scenario-select")).toHaveValue(
-      "big-buck-bunny__recovery__seed-201",
+      "big-buck-bunny__recovery__seed-203",
     );
     await expect(page.getByTestId("replay")).toBeVisible();
   });

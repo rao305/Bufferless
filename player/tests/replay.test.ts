@@ -85,7 +85,8 @@ describe("replay artifacts", () => {
     const recorded = index.scenarios.filter((s) => s.recorded);
     expect(recorded.length).toBeGreaterThanOrEqual(6);
     expect(recorded.some((s) => s.clip === "sintel")).toBe(true);
-    expect(recorded.some((s) => s.hasFailure)).toBe(true);
+    expect(index.benchmarkId).toBe("benchmark-v2");
+    expect(recorded.some((s) => s.script === "sharp-cliff")).toBe(true);
     expect(index.scenarios.some((s) => !s.recorded && s.file === null)).toBe(true);
   });
 
@@ -98,8 +99,9 @@ describe("replay artifacts", () => {
       expect(trace.split).toBe("holdout");
       expect(trace.gitCommit).toMatch(/^[0-9a-f]{40}$/);
       expect(trace.arms.stock.policyVersion).toBe("stock-dashjs-5.3.0");
-      expect(trace.arms.bufferless.policyVersion).toBe("policy-c-mlp-v1");
-      expect(trace.arms.bufferless.modelVersion).toBe("mlp-v1");
+      expect(trace.benchmarkId).toBe("benchmark-v2");
+      expect(trace.arms.bufferless.policyVersion).toBe("policy-c-mlp-v2");
+      expect(trace.arms.bufferless.modelVersion).toBe("mlp-v2");
       for (const key of ["stock", "bufferless"] as const) {
         const a = trace.arms[key];
         expect(a.buffer.length).toBeGreaterThan(10);
@@ -118,11 +120,17 @@ describe("replay artifacts", () => {
     }
   });
 
-  it("records the recovery failure honestly", () => {
-    const trace = loadTrace("big-buck-bunny__recovery__seed-201");
-    expect(trace.arms.stock.status).toBe("playback_failure");
-    expect(trace.arms.bufferless.status).toBe("playback_failure");
-    expect(trace.arms.bufferless.failureMs).toBe(trace.arms.bufferless.endMs);
+  it("records stalls on the stall-inducing v2 scenarios", () => {
+    for (const id of [
+      "big-buck-bunny__sharp-cliff__seed-203",
+      "big-buck-bunny__bursty-mobile__seed-203",
+    ]) {
+      const trace = loadTrace(id);
+      expect(trace.arms.stock.status).toBe("completed");
+      expect(trace.arms.bufferless.status).toBe("completed");
+      expect(trace.arms.stock.stalls.length).toBeGreaterThan(0);
+      expect(trace.arms.bufferless.stalls.length).toBeGreaterThan(0);
+    }
   });
 
   it("rejects malformed traces", () => {
@@ -130,7 +138,7 @@ describe("replay artifacts", () => {
     expect(() => parseReplayTrace({ schemaVersion: 2 })).toThrow(ReplayFormatError);
     const good = JSON.parse(
       readFileSync(
-        path.join(replaysDir, "big-buck-bunny__outage__seed-201.json"),
+        path.join(replaysDir, "big-buck-bunny__outage__seed-203.json"),
         "utf8",
       ),
     ) as Record<string, unknown>;
@@ -235,7 +243,7 @@ describe("timeline synchronization", () => {
   });
 
   it("keeps both recorded arms on the same clock with their own startup", () => {
-    const trace = loadTrace("big-buck-bunny__steady-constrained__seed-201");
+    const trace = loadTrace("big-buck-bunny__bursty-mobile__seed-203");
     const stock = trace.arms.stock;
     const bufferless = trace.arms.bufferless;
     expect(stock.firstFrameMs!).toBeLessThan(bufferless.firstFrameMs!);
@@ -245,21 +253,15 @@ describe("timeline synchronization", () => {
     expect(armStateAt(bufferless, t).mediaTimeS).toBe(0);
   });
 
-  it("shows the recorded failure on both panes of the recovery scenario", () => {
-    const trace = loadTrace("big-buck-bunny__recovery__seed-201");
-    for (const key of ["stock", "bufferless"] as const) {
-      const a = trace.arms[key];
-      expect(armStateAt(a, trace.durationMs).phase).toBe("failed");
-      expect(mediaTimeAt(a, trace.durationMs)).toBeCloseTo(
-        mediaTimeAt(a, a.failureMs!),
-        6,
-      );
-    }
+  it("shows a recorded failure on a pane and holds its media time", () => {
+    const a = arm({ status: "playback_failure", failureMs: 12000, endMs: 12000 });
+    expect(armStateAt(a, 12000).phase).toBe("failed");
+    expect(mediaTimeAt(a, 15000)).toBeCloseTo(mediaTimeAt(a, a.failureMs!), 6);
   });
 });
 
 describe("chart data", () => {
-  const trace = loadTrace("big-buck-bunny__repeated-dips__seed-201");
+  const trace = loadTrace("big-buck-bunny__sharp-cliff__seed-203");
 
   it("builds buffer series for both arms and shades startup", () => {
     const data = bufferChartData(trace);
