@@ -4,8 +4,9 @@ Vite and TypeScript web app for the Bufferless watch page.
 
 The watch page plays Big Buck Bunny with stock dash.js 5.3.0. dash.js is pinned to
 exactly `5.3.0`. Policy A is stock dash.js and is the default. Policy B uses the
-Bufferless quality controller with a recent-throughput estimate. There is no
-model code in this app yet.
+Bufferless quality controller with a recent-throughput estimate. The app also
+includes TypeScript inference for the `mlp-v1` download-time model, which loads
+in the background and is not used for quality selection yet.
 
 ## Features
 
@@ -143,6 +144,101 @@ Video download records carry the `predictedMs` the controller estimated for
 that representation in its latest decision. Downloads during the conservative
 start, and audio and init downloads, have `predictedMs` null. `modelVersion`
 stays null for policies A and B.
+
+## Model inference
+
+`player/src/inference/` runs the `mlp-v1` download-time model in the browser
+with plain TypeScript. There is no ONNX Runtime or WASM.
+
+- `weights.ts` parses `ml/models/mlp-v1/weights.json` and checks the weights
+  schema version, `model_version`, and `feature_schema_version` together. It
+  also checks the feature names and their order, the normalization stats
+  (`std > 0`), layer shapes and activations, and the output head. Callers can
+  pass `expectedModelVersion`, `expectedFeatureSchemaVersion`, and
+  `maxModelAgeMs`. Rejections return `schema_mismatch`, `stale_model`, or
+  `invalid_weights`; the client reports `invalid_weights` as
+  `schema_mismatch`.
+- `features.ts` is a port of `ml/src/bufferless_ml/features.py`: feature schema
+  v1 with 23 features, the last five completed downloads aligned newest first,
+  and the same `log1p` transforms. NaN, infinite, negative, or missing inputs
+  return an error instead of a vector. `buildDecisionTimeInputs()` builds the
+  inputs from download history the same way `expected_features()` does in
+  `ml/src/bufferless_ml/dataset.py`.
+- `mlp.ts` runs z-score normalization, the dense layers with ReLU, and the
+  monotonic log-ms head with calibration offsets, so `p90Ms >= p50Ms > 0`.
+- `worker.ts` holds the model and answers prediction requests inside a
+  dedicated module worker.
+- `client.ts` is the `InferenceClient`. `start()` fetches the weights and
+  starts the worker in the background. `predict(input, { deadlineMs })` waits
+  at most the deadline (20 ms by default). `predictNow(input)` is synchronous:
+  it returns the cached prediction for the same inputs, or a fallback, and
+  schedules the worker request on a miss. `prewarm()` schedules predictions
+  ahead of time. Neither call throws or waits on loading.
+
+Fallback reasons are `not_ready`, `stale_model`, `schema_mismatch`,
+`invalid_input`, `worker_error`, and `deadline_exceeded`. A prediction that
+misses its deadline still finishes in the worker and is cached for later
+calls. After a worker crash, in-flight requests fall back with
+`worker_error` and the client starts a new worker, up to three times.
+`getStats()` reports prediction and cache hit counts, fallback counts by
+reason, worker restarts, and decision latency (p50, p95, max).
+
+The watch page calls `schedulePageInference()` in `page.ts`. After the
+page's `load` event it loads the client chunk, which starts the worker and
+fetches `/models/mlp-v1/weights.json`. Playback does not wait for any of
+this. The client is available as `window.__bufferlessInference` for tests.
+`?modelUrl=` overrides the weights URL for testing load failures. The Vite
+plugin in `vite.config.ts` serves `ml/models` under `/models` in dev and
+preview and copies `weights.json` to `dist/models/mlp-v1/` in the build.
+
+### Python parity
+
+`tests/inference-parity.test.ts` loads `ml/models/mlp-v1/weights.json` and the
+32 held-out rows in `parity_vectors.json`. The tolerance is relative 1e-5 or
+absolute 1e-3 ms, whichever is met. Results:
+
+- Raw features and normalized features match Python exactly (max absolute
+  difference 0).
+- p50 and p90: max relative difference 8.5e-7, max absolute difference
+  0.0021 ms. The relative difference is well inside 1e-5. The largest absolute
+  difference is on the largest prediction and matches the pure-Python
+  reference difference against PyTorch in `ml/models/mlp-v1/README.md`.
+- The Playwright test gets the same differences from the real worker in
+  desktop Chromium.
+
+### Bundle size and latency
+
+Measured on the production build in desktop Chromium (Playwright, headless)
+on this Linux machine. Gzip sizes use Node's `zlib.gzipSync` at level 9, the
+same as the Playwright bundle test:
+
+| File                          |     Raw | Gzip (level 9) |
+| ----------------------------- | ------: | -------------: |
+| Main entry before this change | 896,380 |        271,794 |
+| Main entry after this change  | 898,123 |        272,580 |
+| Inference client chunk        |   8,334 |          2,890 |
+| Inference worker chunk        |   8,041 |          2,781 |
+| `models/mlp-v1/weights.json`  | 102,147 |         38,291 |
+
+The main entry grows by 1,743 bytes raw and 786 bytes gzipped for the
+background loader. The client and worker chunks together are 5,671 bytes
+gzipped, and with `weights.json` the total is about 44 KB gzipped, compared
+with about 3.8 MB gzipped for the ONNX Runtime Web WASM build.
+
+Decision latency over 200 calls on the 32 parity inputs, after 20 warm-up
+calls:
+
+| Path                                       | p50 ms | p95 ms | max ms |
+| ------------------------------------------ | -----: | -----: | -----: |
+| `predict()`, round trip through the worker |    0.1 |    0.6 |    4.9 |
+| `predictNow()`, cached, synchronous        |    0.0 |    0.0 |    0.1 |
+
+The async round trip p95 of 0.6 ms is well under the provisional 20 ms
+budget. Results vary slightly between runs; an earlier run measured p95
+0.7 ms and max 3.3 ms. Timings use `performance.now()` in the page, which rounds to 0.1 ms.
+
+Only desktop Chromium has been measured. No mobile browser has been checked,
+and no browser is labeled as supported for ML inference.
 
 ## Media URLs
 
