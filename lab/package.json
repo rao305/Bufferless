@@ -1,0 +1,27 @@
+{
+  "name": "@bufferless/lab",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Userspace pacing proxy and versioned network scripts for the Bufferless lab.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "bufferless-lab": "./dist/cli.js"
+  },
+  "scripts": {
+    "start": "node dist/cli.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json",
+    "verify": "tsc -p tsconfig.build.json && node dist/verify.js"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

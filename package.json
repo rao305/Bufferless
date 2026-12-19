@@ -10,9 +10,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
-    "typecheck": "pnpm --filter @bufferless/player typecheck",
-    "test": "pnpm --filter @bufferless/player test",
-    "build": "pnpm --filter @bufferless/player build"
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "build": "pnpm -r --if-present build"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

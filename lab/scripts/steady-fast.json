@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "name": "steady-fast",
+  "version": "1.0.0",
+  "description": "Fast home connection, about 20 Mbps with small jitter.",
+  "default_seed": 1,
+  "latency_ms": 20,
+  "latency_jitter_ms": 0,
+  "burst_ms": 50,
+  "jitter": {
+    "amplitude": 0.05,
+    "step_ms": 500
+  },
+  "segments": [
+    {
+      "duration_ms": 120000,
+      "from_kbps": 20000,
+      "to_kbps": 20000
+    }
+  ],
+  "after_end": "hold",
+  "outages": []
+}

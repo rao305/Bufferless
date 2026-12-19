@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "name": "gradual-slowdown",
+  "version": "1.0.0",
+  "description": "Starts near 6 Mbps, holds, then drops in steps to about 800 kbps.",
+  "default_seed": 1,
+  "latency_ms": 40,
+  "latency_jitter_ms": 0,
+  "burst_ms": 50,
+  "jitter": {
+    "amplitude": 0.05,
+    "step_ms": 500
+  },
+  "segments": [
+    {
+      "duration_ms": 15000,
+      "from_kbps": 6000,
+      "to_kbps": 6000
+    },
+    {
+      "duration_ms": 15000,
+      "to_kbps": 3000
+    },
+    {
+      "duration_ms": 10000,
+      "to_kbps": 3000
+    },
+    {
+      "duration_ms": 15000,
+      "to_kbps": 800
+    },
+    {
+      "duration_ms": 65000,
+      "to_kbps": 800
+    }
+  ],
+  "after_end": "hold",
+  "outages": []
+}
