@@ -64,14 +64,80 @@ export function modelAssetsPlugin(): Plugin {
   };
 }
 
+const RESULTS_ROUTE = "/results-data/";
+const RESULTS_FILES = [
+  "experiments.json",
+  "scorecard.json",
+  "holdout-runs.json",
+  "dev-runs.json",
+  "gates.json",
+];
+const benchmarkDir = path.resolve(here, "..", "reports", "benchmark-v1");
+
+function resolveResultsFile(url: string): string | null {
+  const name = decodeURIComponent(url.slice(RESULTS_ROUTE.length)).split("?")[0]!;
+  if (!RESULTS_FILES.includes(name)) {
+    return null;
+  }
+  const file = path.join(benchmarkDir, name);
+  return existsSync(file) && statSync(file).isFile() ? file : null;
+}
+
+const serveResults: Connect.NextHandleFunction = (req, res, next) => {
+  if (!req.url?.startsWith(RESULTS_ROUTE)) {
+    next();
+    return;
+  }
+  const file = resolveResultsFile(req.url);
+  if (!file) {
+    res.statusCode = 404;
+    res.end();
+    return;
+  }
+  res.setHeader("Content-Type", "application/json");
+  createReadStream(file).pipe(res);
+};
+
+/**
+ * Serves the committed benchmark-v1 artifacts from reports/benchmark-v1 under
+ * /results-data and copies them into the production build, so the Results page
+ * reads the same files that are in version control without a second copy.
+ */
+export function resultsDataPlugin(): Plugin {
+  return {
+    name: "bufferless-results-data",
+    configureServer(server) {
+      server.middlewares.use(serveResults);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(serveResults);
+    },
+    generateBundle() {
+      for (const name of RESULTS_FILES) {
+        const file = path.join(benchmarkDir, name);
+        if (!existsSync(file)) {
+          this.warn("reports/benchmark-v1/" + name + " not found; not bundled");
+          continue;
+        }
+        this.emitFile({
+          type: "asset",
+          fileName: "results-data/" + name,
+          source: readFileSync(file),
+        });
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [mediaServerPlugin(), modelAssetsPlugin()],
+  plugins: [mediaServerPlugin(), modelAssetsPlugin(), resultsDataPlugin()],
   build: {
     target: "es2022",
     rollupOptions: {
       input: {
         index: path.resolve(here, "index.html"),
         compare: path.resolve(here, "compare.html"),
+        results: path.resolve(here, "results.html"),
       },
     },
     sourcemap: false,
