@@ -4,10 +4,7 @@
   "split": "dev",
   "description": "Development split on unseen seed 101 across both clips and all 6 versioned network scripts, used to verify harness stability and freeze benchmark gates before touching holdout.",
   "createdAtIso": "2026-12-19T04:48:49.295Z",
-  "clips": [
-    "big-buck-bunny",
-    "sintel"
-  ],
+  "clips": ["big-buck-bunny", "sintel"],
   "scripts": [
     "steady-fast",
     "steady-constrained",
@@ -16,29 +13,10 @@
     "outage",
     "recovery"
   ],
-  "unstableScripts": [
-    "gradual-slowdown",
-    "repeated-dips",
-    "outage",
-    "recovery"
-  ],
-  "seeds": [
-    101
-  ],
-  "excludedTrainingSeeds": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6
-  ],
-  "arms": [
-    "a",
-    "b",
-    "c",
-    "lowest"
-  ],
+  "unstableScripts": ["gradual-slowdown", "repeated-dips", "outage", "recovery"],
+  "seeds": [101],
+  "excludedTrainingSeeds": [1, 2, 3, 4, 5, 6],
+  "arms": ["a", "b", "c", "lowest"],
   "durationMs": 60000,
   "startupTimeoutMs": 20000,
   "runTimeoutMs": 95000,

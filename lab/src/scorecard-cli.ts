@@ -2,14 +2,8 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import {
-  generateScorecard,
-  renderScorecardMarkdown,
-} from "./benchmark/metrics.js";
-import type {
-  BenchmarkGatesFile,
-  BenchmarkRunsFile,
-} from "./benchmark/types.js";
+import { generateScorecard, renderScorecardMarkdown } from "./benchmark/metrics.js";
+import type { BenchmarkGatesFile, BenchmarkRunsFile } from "./benchmark/types.js";
 
 function parseArgs(argv: string[]): Record<string, string> {
   const out: Record<string, string> = {};

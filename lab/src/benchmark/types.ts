@@ -4,10 +4,7 @@ export type BenchmarkArm = (typeof BENCHMARK_ARMS)[number];
 export type BenchmarkSplit = "dev" | "holdout";
 
 export type BenchmarkRunStatus =
-  | "completed"
-  | "startup_failure"
-  | "playback_failure"
-  | "timeout";
+  "completed" | "startup_failure" | "playback_failure" | "timeout";
 
 export interface BenchmarkManifest {
   schemaVersion: 1;

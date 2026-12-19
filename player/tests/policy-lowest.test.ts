@@ -112,10 +112,10 @@ describe("lowest-quality sanity-check policy", () => {
 
   it("disables the same built-in rules and always picks the lowest video tier", () => {
     const video = new FakeVideo();
-    let recordedConfig: PolicyConfigRecord | null = null;
+    const recordedConfigs: Array<PolicyConfigRecord | null> = [];
     const sink: PolicyLogSink = {
       setDashPolicy: (_version, config) => {
-        recordedConfig = config;
+        recordedConfigs.push(config);
       },
       setDownloadPredictionProvider: () => undefined,
       recordQualityDecision: () => undefined,
@@ -129,6 +129,7 @@ describe("lowest-quality sanity-check policy", () => {
     adapter.configure(player);
 
     expect(adapter.policyVersion).toBe(POLICY_LOWEST_VERSION);
+    const recordedConfig = recordedConfigs[0];
     expect(recordedConfig?.policy).toBe("lowest");
     expect(recordedConfig?.disabledBuiltinRules).toEqual([...DISABLED_BUILTIN_RULES]);
     expect(player.customRules).toHaveLength(1);

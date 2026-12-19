@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   aggregateArmRuns,
-  evaluateGates,
   generateScorecard,
   pairedBootstrapComparison,
   pinballLoss,
@@ -149,7 +148,9 @@ function makeSessionLog(): RawSessionLog {
   };
 }
 
-function makeSyntheticRun(overrides: Partial<BenchmarkRunSummary>): BenchmarkRunSummary {
+function makeSyntheticRun(
+  overrides: Partial<BenchmarkRunSummary>,
+): BenchmarkRunSummary {
   return {
     runKey: "big-buck-bunny__gradual-slowdown__seed-201__a",
     traceKey: "big-buck-bunny:gradual-slowdown:seed-201",
@@ -274,8 +275,14 @@ describe("benchmark metrics & scorecard", () => {
       );
     }
 
-    const cmp1 = pairedBootstrapComparison(runs, "a", "c", { resamples: 500, seed: 77 });
-    const cmp2 = pairedBootstrapComparison(runs, "a", "c", { resamples: 500, seed: 77 });
+    const cmp1 = pairedBootstrapComparison(runs, "a", "c", {
+      resamples: 500,
+      seed: 77,
+    });
+    const cmp2 = pairedBootstrapComparison(runs, "a", "c", {
+      resamples: 500,
+      seed: 77,
+    });
     expect(cmp1).toEqual(cmp2);
     expect(cmp1.nTraces).toBe(4);
     expect(cmp1.stallReductionFraction.estimate).toBeCloseTo(0.5, 4);
@@ -324,8 +331,16 @@ describe("benchmark metrics & scorecard", () => {
       notes: "frozen test gates",
     };
 
-    const makeRunsFile = (cStallMs: number, cBitrateKbps: number): BenchmarkRunsFile => {
-      const arms: Array<{ arm: BenchmarkArm; stall: number; kbps: number; startup: number }> = [
+    const makeRunsFile = (
+      cStallMs: number,
+      cBitrateKbps: number,
+    ): BenchmarkRunsFile => {
+      const arms: Array<{
+        arm: BenchmarkArm;
+        stall: number;
+        kbps: number;
+        startup: number;
+      }> = [
         { arm: "a", stall: 4000, kbps: 1800, startup: 600 },
         { arm: "b", stall: 3200, kbps: 1760, startup: 620 },
         { arm: "c", stall: cStallMs, kbps: cBitrateKbps, startup: 680 },

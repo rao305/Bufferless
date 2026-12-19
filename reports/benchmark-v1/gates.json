@@ -3,12 +3,7 @@
   "frozenAtIso": "2026-12-19T05:00:43.904Z",
   "frozenFromSplit": "dev",
   "devRunCount": 48,
-  "unstableScripts": [
-    "gradual-slowdown",
-    "repeated-dips",
-    "outage",
-    "recovery"
-  ],
+  "unstableScripts": ["gradual-slowdown", "repeated-dips", "outage", "recovery"],
   "bootstrapResamples": 2000,
   "bootstrapSeed": 2026,
   "gates": {

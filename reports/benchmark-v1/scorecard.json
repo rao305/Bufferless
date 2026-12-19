@@ -1,0 +1,5746 @@
+{
+  "schemaVersion": 1,
+  "generatedAtIso": "2026-12-19T05:24:11.543Z",
+  "evidenceType": "controlled_network_replay",
+  "disclaimer": "All numbers in this report come from controlled network replay (local userspace pacing proxy + desktop Chromium). They are not real-network shadow testing or live viewer A/B evidence.",
+  "hasRuns": true,
+  "dev": {
+    "split": "dev",
+    "executedAtIso": "2026-12-19T05:00:09.472Z",
+    "gitCommit": "7105bba06c6d8b6bfd0ecd43c4e73ce120647042",
+    "chromiumVersion": "157.0.8103.78",
+    "modelVersion": "mlp-v1",
+    "weightsSha256": "841d97f7a98ccc2fd92ac8e57d6100ca3a89dce8c2a88b599aff2577d192e12f",
+    "mediaSegmentsSha256": {
+      "big-buck-bunny": "ae4c986f68f5e98b7244264c5b9cbee9ae776e73b0f652be2cc2a8e5af5471cd",
+      "sintel": "0b6ed289fd5cf2c8394ceb96f5b9ef1f08f615f668758492a731403e30e35a9e"
+    },
+    "scriptVersions": {
+      "steady-fast": {
+        "version": "1.0.0",
+        "sha256": "1998c2fc854d7879ad0a656d50ef9b4c531a78166032277332a7fc687cc5ba64"
+      },
+      "steady-constrained": {
+        "version": "1.0.0",
+        "sha256": "ec25e6a2b17def6368f1d41cf9cec4cadb7ab22d904ee27cc87a20339d2f5afd"
+      },
+      "gradual-slowdown": {
+        "version": "1.0.0",
+        "sha256": "6ad438e2230f82bb4a3dc9a8b4b341318f322f161086749c24d58e9a39908e87"
+      },
+      "repeated-dips": {
+        "version": "1.0.0",
+        "sha256": "7b8eeebdd3660e901626feaeab6d4e40b1a8eaa428a15b2fe19444a1c58c11dc"
+      },
+      "outage": {
+        "version": "1.0.0",
+        "sha256": "48607fa6609e291d0732c17e180fdedc0664a7871f3bd09db18779a9de546fc7"
+      },
+      "recovery": {
+        "version": "1.0.0",
+        "sha256": "211c4169ad3b66ebb00a102a5e16f83cdc6cc02e0675ae4bda28912e149deaca"
+      }
+    },
+    "clips": ["big-buck-bunny", "sintel"],
+    "seeds": [101],
+    "excludedTrainingSeeds": [1, 2, 3, 4, 5, 6],
+    "traceCount": 12,
+    "runCount": 48,
+    "all": {
+      "label": "all",
+      "scripts": [
+        "steady-fast",
+        "steady-constrained",
+        "gradual-slowdown",
+        "repeated-dips",
+        "outage",
+        "recovery"
+      ],
+      "traceCount": 12,
+      "arms": {
+        "a": {
+          "arm": "a",
+          "runCount": 12,
+          "completedCount": 10,
+          "failedCount": 2,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 2,
+            "timeout": 0
+          },
+          "completionRate": 0.8333333333333334,
+          "totalPlayedMs": 626370,
+          "totalPlayedMinutes": 10.44,
+          "totalRebufferMs": 0,
+          "meanRebufferMs": 0,
+          "totalRebufferCount": 0,
+          "rebufferRatio": 0,
+          "rebufferPercent": 0,
+          "stalledSecondsPerPlayedMinute": 0,
+          "startupMedianMs": 427.5,
+          "startupP95Ms": 1835.399999999999,
+          "timeWeightedBitrateKbps": 2032.14,
+          "minutesPerTier": {
+            "360p": 2.2442,
+            "720p": 6.2168,
+            "480p": 1.9785
+          },
+          "totalQualitySwitches": 48,
+          "qualitySwitchesPerMinute": 4.5979,
+          "totalDeliveredBytes": 252216103,
+          "model": {
+            "predictionCount": 0,
+            "p50MaeMs": null,
+            "p50MedAeMs": null,
+            "p90PinballLossMs": null,
+            "p90EmpiricalCoverage": null,
+            "decisionCount": 0,
+            "fallbackCount": 0,
+            "fallbackRate": null,
+            "inferenceLatency": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          }
+        },
+        "b": {
+          "arm": "b",
+          "runCount": 12,
+          "completedCount": 10,
+          "failedCount": 2,
+          "failureBreakdown": {
+            "startup_failure": 1,
+            "playback_failure": 1,
+            "timeout": 0
+          },
+          "completionRate": 0.8333333333333334,
+          "totalPlayedMs": 605001,
+          "totalPlayedMinutes": 10.083,
+          "totalRebufferMs": 44,
+          "meanRebufferMs": 3.6666666666666665,
+          "totalRebufferCount": 1,
+          "rebufferRatio": 0.000073,
+          "rebufferPercent": 0.007,
+          "stalledSecondsPerPlayedMinute": 0.0044,
+          "startupMedianMs": 849,
+          "startupP95Ms": 2850.5,
+          "timeWeightedBitrateKbps": 1993.7,
+          "minutesPerTier": {
+            "360p": 2.7362,
+            "720p": 5.9567,
+            "480p": 1.3907
+          },
+          "totalQualitySwitches": 49,
+          "qualitySwitchesPerMinute": 4.8595,
+          "totalDeliveredBytes": 241326121,
+          "model": {
+            "predictionCount": 464,
+            "p50MaeMs": 204.29,
+            "p50MedAeMs": 94.71,
+            "p90PinballLossMs": null,
+            "p90EmpiricalCoverage": null,
+            "decisionCount": 500,
+            "fallbackCount": 0,
+            "fallbackRate": 0,
+            "inferenceLatency": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          }
+        },
+        "c": {
+          "arm": "c",
+          "runCount": 12,
+          "completedCount": 10,
+          "failedCount": 2,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 2,
+            "timeout": 0
+          },
+          "completionRate": 0.8333333333333334,
+          "totalPlayedMs": 622608,
+          "totalPlayedMinutes": 10.377,
+          "totalRebufferMs": 0,
+          "meanRebufferMs": 0,
+          "totalRebufferCount": 0,
+          "rebufferRatio": 0,
+          "rebufferPercent": 0,
+          "stalledSecondsPerPlayedMinute": 0,
+          "startupMedianMs": 600.5,
+          "startupP95Ms": 2751.0999999999985,
+          "timeWeightedBitrateKbps": 1847.62,
+          "minutesPerTier": {
+            "360p": 3.9188,
+            "480p": 0.9604,
+            "720p": 5.4975
+          },
+          "totalQualitySwitches": 56,
+          "qualitySwitchesPerMinute": 5.3967,
+          "totalDeliveredBytes": 208648149,
+          "model": {
+            "predictionCount": 428,
+            "p50MaeMs": 7181.05,
+            "p50MedAeMs": 117.83,
+            "p90PinballLossMs": 879.97,
+            "p90EmpiricalCoverage": 0.7871,
+            "decisionCount": 460,
+            "fallbackCount": 17,
+            "fallbackRate": 0.037,
+            "inferenceLatency": {
+              "count": 1380,
+              "p50Ms": 0,
+              "p95Ms": 0.145,
+              "maxMs": 0.4
+            }
+          }
+        },
+        "lowest": {
+          "arm": "lowest",
+          "runCount": 12,
+          "completedCount": 11,
+          "failedCount": 1,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 1,
+            "timeout": 0
+          },
+          "completionRate": 0.9166666666666666,
+          "totalPlayedMs": 668008,
+          "totalPlayedMinutes": 11.133,
+          "totalRebufferMs": 0,
+          "meanRebufferMs": 0,
+          "totalRebufferCount": 0,
+          "rebufferRatio": 0,
+          "rebufferPercent": 0,
+          "stalledSecondsPerPlayedMinute": 0,
+          "startupMedianMs": 447.5,
+          "startupP95Ms": 1862.249999999999,
+          "timeWeightedBitrateKbps": 777.88,
+          "minutesPerTier": {
+            "360p": 11.1334
+          },
+          "totalQualitySwitches": 0,
+          "qualitySwitchesPerMinute": 0,
+          "totalDeliveredBytes": 95463382,
+          "model": {
+            "predictionCount": 0,
+            "p50MaeMs": null,
+            "p50MedAeMs": null,
+            "p90PinballLossMs": null,
+            "p90EmpiricalCoverage": null,
+            "decisionCount": 0,
+            "fallbackCount": 0,
+            "fallbackRate": null,
+            "inferenceLatency": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          }
+        }
+      },
+      "comparisons": {
+        "aVsC": {
+          "baseline": "a",
+          "candidate": "c",
+          "nTraces": 12,
+          "stallDeltaMs": {
+            "estimate": 0,
+            "ciLow": 0,
+            "ciHigh": 0,
+            "nTraces": 12
+          },
+          "stallReductionFraction": {
+            "estimate": null,
+            "ciLow": null,
+            "ciHigh": null,
+            "nTraces": 12
+          },
+          "bitrateDeltaKbps": {
+            "estimate": -122.16416666666662,
+            "ciLow": -359.06237499999986,
+            "ciHigh": 97.35654166666636,
+            "nTraces": 12
+          },
+          "bitrateRelativeChange": {
+            "estimate": -0.06311874100937777,
+            "ciLow": -0.1698708489830784,
+            "ciHigh": 0.04859268227570464,
+            "nTraces": 12
+          },
+          "startupDeltaMs": {
+            "estimate": 302,
+            "ciLow": 139.8875,
+            "ciHigh": 517.01875,
+            "nTraces": 12
+          }
+        },
+        "bVsC": {
+          "baseline": "b",
+          "candidate": "c",
+          "nTraces": 12,
+          "stallDeltaMs": {
+            "estimate": -3.6666666666666665,
+            "ciLow": -11,
+            "ciHigh": 0,
+            "nTraces": 12
+          },
+          "stallReductionFraction": {
+            "estimate": 1,
+            "ciLow": 1,
+            "ciHigh": 1,
+            "nTraces": 12
+          },
+          "bitrateDeltaKbps": {
+            "estimate": -140.52818181818174,
+            "ciLow": -352.77120454545445,
+            "ciHigh": 52.34693181818186,
+            "nTraces": 11
+          },
+          "bitrateRelativeChange": {
+            "estimate": -0.07083739079229864,
+            "ciLow": -0.1718544835940164,
+            "ciHigh": 0.028542720204634716,
+            "nTraces": 11
+          },
+          "startupDeltaMs": {
+            "estimate": -11.818181818181818,
+            "ciLow": -32.18181818181818,
+            "ciHigh": 7.454545454545454,
+            "nTraces": 11
+          }
+        },
+        "aVsLowest": {
+          "baseline": "a",
+          "candidate": "lowest",
+          "nTraces": 12,
+          "stallDeltaMs": {
+            "estimate": 0,
+            "ciLow": 0,
+            "ciHigh": 0,
+            "nTraces": 12
+          },
+          "stallReductionFraction": {
+            "estimate": null,
+            "ciLow": null,
+            "ciHigh": null,
+            "nTraces": 12
+          },
+          "bitrateDeltaKbps": {
+            "estimate": -1157.8908333333331,
+            "ciLow": -1495.2613125,
+            "ciHigh": -752.7521875000003,
+            "nTraces": 12
+          },
+          "bitrateRelativeChange": {
+            "estimate": -0.5982491725721499,
+            "ciLow": -0.6619942756192522,
+            "ciHigh": -0.4983460800169044,
+            "nTraces": 12
+          },
+          "startupDeltaMs": {
+            "estimate": 13.916666666666666,
+            "ciLow": 0.7479166666666668,
+            "ciHigh": 28,
+            "nTraces": 12
+          }
+        }
+      }
+    },
+    "unstable": {
+      "label": "unstable",
+      "scripts": ["gradual-slowdown", "repeated-dips", "outage", "recovery"],
+      "traceCount": 8,
+      "arms": {
+        "a": {
+          "arm": "a",
+          "runCount": 8,
+          "completedCount": 6,
+          "failedCount": 2,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 2,
+            "timeout": 0
+          },
+          "completionRate": 0.75,
+          "totalPlayedMs": 390544,
+          "totalPlayedMinutes": 6.509,
+          "totalRebufferMs": 0,
+          "meanRebufferMs": 0,
+          "totalRebufferCount": 0,
+          "rebufferRatio": 0,
+          "rebufferPercent": 0,
+          "stalledSecondsPerPlayedMinute": 0,
+          "startupMedianMs": 427.5,
+          "startupP95Ms": 1078.5499999999997,
+          "timeWeightedBitrateKbps": 2185.07,
+          "minutesPerTier": {
+            "360p": 0.6481,
+            "720p": 4.2936,
+            "480p": 1.5673
+          },
+          "totalQualitySwitches": 38,
+          "qualitySwitchesPerMinute": 5.838,
+          "totalDeliveredBytes": 161795015,
+          "model": {
+            "predictionCount": 0,
+            "p50MaeMs": null,
+            "p50MedAeMs": null,
+            "p90PinballLossMs": null,
+            "p90EmpiricalCoverage": null,
+            "decisionCount": 0,
+            "fallbackCount": 0,
+            "fallbackRate": null,
+            "inferenceLatency": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          }
+        },
+        "b": {
+          "arm": "b",
+          "runCount": 8,
+          "completedCount": 6,
+          "failedCount": 2,
+          "failureBreakdown": {
+            "startup_failure": 1,
+            "playback_failure": 1,
+            "timeout": 0
+          },
+          "completionRate": 0.75,
+          "totalPlayedMs": 370724,
+          "totalPlayedMinutes": 6.179,
+          "totalRebufferMs": 44,
+          "meanRebufferMs": 5.5,
+          "totalRebufferCount": 1,
+          "rebufferRatio": 0.000119,
+          "rebufferPercent": 0.012,
+          "stalledSecondsPerPlayedMinute": 0.0071,
+          "startupMedianMs": 849,
+          "startupP95Ms": 1704.2999999999997,
+          "timeWeightedBitrateKbps": 2140.12,
+          "minutesPerTier": {
+            "360p": 1.0332,
+            "720p": 4.0424,
+            "480p": 1.1033
+          },
+          "totalQualitySwitches": 31,
+          "qualitySwitchesPerMinute": 5.0172,
+          "totalDeliveredBytes": 147294517,
+          "model": {
+            "predictionCount": 273,
+            "p50MaeMs": 269.97,
+            "p50MedAeMs": 96.04,
+            "p90PinballLossMs": null,
+            "p90EmpiricalCoverage": null,
+            "decisionCount": 298,
+            "fallbackCount": 0,
+            "fallbackRate": 0,
+            "inferenceLatency": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          }
+        },
+        "c": {
+          "arm": "c",
+          "runCount": 8,
+          "completedCount": 6,
+          "failedCount": 2,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 2,
+            "timeout": 0
+          },
+          "completionRate": 0.75,
+          "totalPlayedMs": 388313,
+          "totalPlayedMinutes": 6.472,
+          "totalRebufferMs": 0,
+          "meanRebufferMs": 0,
+          "totalRebufferCount": 0,
+          "rebufferRatio": 0,
+          "rebufferPercent": 0,
+          "stalledSecondsPerPlayedMinute": 0,
+          "startupMedianMs": 600.5,
+          "startupP95Ms": 1666.1499999999996,
+          "timeWeightedBitrateKbps": 2010.96,
+          "minutesPerTier": {
+            "360p": 1.9057,
+            "720p": 3.9819,
+            "480p": 0.5842
+          },
+          "totalQualitySwitches": 24,
+          "qualitySwitchesPerMinute": 3.7083,
+          "totalDeliveredBytes": 128485191,
+          "model": {
+            "predictionCount": 246,
+            "p50MaeMs": 7577.57,
+            "p50MedAeMs": 117.21,
+            "p90PinballLossMs": 844.17,
+            "p90EmpiricalCoverage": 0.7789,
+            "decisionCount": 269,
+            "fallbackCount": 12,
+            "fallbackRate": 0.0446,
+            "inferenceLatency": {
+              "count": 807,
+              "p50Ms": 0,
+              "p95Ms": 0.165,
+              "maxMs": 0.4
+            }
+          }
+        },
+        "lowest": {
+          "arm": "lowest",
+          "runCount": 8,
+          "completedCount": 7,
+          "failedCount": 1,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 1,
+            "timeout": 0
+          },
+          "completionRate": 0.875,
+          "totalPlayedMs": 432187,
+          "totalPlayedMinutes": 7.203,
+          "totalRebufferMs": 0,
+          "meanRebufferMs": 0,
+          "totalRebufferCount": 0,
+          "rebufferRatio": 0,
+          "rebufferPercent": 0,
+          "stalledSecondsPerPlayedMinute": 0,
+          "startupMedianMs": 447.5,
+          "startupP95Ms": 1111.2499999999998,
+          "timeWeightedBitrateKbps": 778.07,
+          "minutesPerTier": {
+            "360p": 7.2031
+          },
+          "totalQualitySwitches": 0,
+          "qualitySwitchesPerMinute": 0,
+          "totalDeliveredBytes": 61881342,
+          "model": {
+            "predictionCount": 0,
+            "p50MaeMs": null,
+            "p50MedAeMs": null,
+            "p90PinballLossMs": null,
+            "p90EmpiricalCoverage": null,
+            "decisionCount": 0,
+            "fallbackCount": 0,
+            "fallbackRate": null,
+            "inferenceLatency": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          }
+        }
+      },
+      "comparisons": {
+        "aVsC": {
+          "baseline": "a",
+          "candidate": "c",
+          "nTraces": 8,
+          "stallDeltaMs": {
+            "estimate": 0,
+            "ciLow": 0,
+            "ciHigh": 0,
+            "nTraces": 8
+          },
+          "stallReductionFraction": {
+            "estimate": null,
+            "ciLow": null,
+            "ciHigh": null,
+            "nTraces": 8
+          },
+          "bitrateDeltaKbps": {
+            "estimate": -81.64124999999993,
+            "ciLow": -389.2149999999999,
+            "ciHigh": 178.8474999999998,
+            "nTraces": 8
+          },
+          "bitrateRelativeChange": {
+            "estimate": -0.040424665402383604,
+            "ciLow": -0.17888063987747035,
+            "ciHigh": 0.1005108883431853,
+            "nTraces": 8
+          },
+          "startupDeltaMs": {
+            "estimate": 260.75,
+            "ciLow": 125.234375,
+            "ciHigh": 412.5,
+            "nTraces": 8
+          }
+        },
+        "bVsC": {
+          "baseline": "b",
+          "candidate": "c",
+          "nTraces": 8,
+          "stallDeltaMs": {
+            "estimate": -5.5,
+            "ciLow": -16.5,
+            "ciHigh": 0,
+            "nTraces": 8
+          },
+          "stallReductionFraction": {
+            "estimate": 1,
+            "ciLow": 1,
+            "ciHigh": 1,
+            "nTraces": 8
+          },
+          "bitrateDeltaKbps": {
+            "estimate": -117.7914285714285,
+            "ciLow": -375.15414285714286,
+            "ciHigh": 114.8179285714287,
+            "nTraces": 7
+          },
+          "bitrateRelativeChange": {
+            "estimate": -0.055544590138534695,
+            "ciLow": -0.1755240671442087,
+            "ciHigh": 0.05599416940203,
+            "nTraces": 7
+          },
+          "startupDeltaMs": {
+            "estimate": -6.857142857142857,
+            "ciLow": -29.428571428571427,
+            "ciHigh": 16.428571428571427,
+            "nTraces": 7
+          }
+        },
+        "aVsLowest": {
+          "baseline": "a",
+          "candidate": "lowest",
+          "nTraces": 8,
+          "stallDeltaMs": {
+            "estimate": 0,
+            "ciLow": 0,
+            "ciHigh": 0,
+            "nTraces": 8
+          },
+          "stallReductionFraction": {
+            "estimate": null,
+            "ciLow": null,
+            "ciHigh": null,
+            "nTraces": 8
+          },
+          "bitrateDeltaKbps": {
+            "estimate": -1242.015,
+            "ciLow": -1592.841875,
+            "ciHigh": -848.3049687500002,
+            "nTraces": 8
+          },
+          "bitrateRelativeChange": {
+            "estimate": -0.6149837343223129,
+            "ciLow": -0.6733308397920786,
+            "ciHigh": -0.5221900332021406,
+            "nTraces": 8
+          },
+          "startupDeltaMs": {
+            "estimate": 22.75,
+            "ciLow": 6,
+            "ciHigh": 39.75312499999998,
+            "nTraces": 8
+          }
+        }
+      }
+    },
+    "steady": {
+      "label": "steady",
+      "scripts": ["steady-fast", "steady-constrained"],
+      "traceCount": 4,
+      "arms": {
+        "a": {
+          "arm": "a",
+          "runCount": 4,
+          "completedCount": 4,
+          "failedCount": 0,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 0,
+            "timeout": 0
+          },
+          "completionRate": 1,
+          "totalPlayedMs": 235826,
+          "totalPlayedMinutes": 3.93,
+          "totalRebufferMs": 0,
+          "meanRebufferMs": 0,
+          "totalRebufferCount": 0,
+          "rebufferRatio": 0,
+          "rebufferPercent": 0,
+          "stalledSecondsPerPlayedMinute": 0,
+          "startupMedianMs": 327.5,
+          "startupP95Ms": 2315.2999999999993,
+          "timeWeightedBitrateKbps": 1778.87,
+          "minutesPerTier": {
+            "360p": 1.5961,
+            "720p": 1.9232,
+            "480p": 0.4112
+          },
+          "totalQualitySwitches": 10,
+          "qualitySwitchesPerMinute": 2.5442,
+          "totalDeliveredBytes": 90421088,
+          "model": {
+            "predictionCount": 0,
+            "p50MaeMs": null,
+            "p50MedAeMs": null,
+            "p90PinballLossMs": null,
+            "p90EmpiricalCoverage": null,
+            "decisionCount": 0,
+            "fallbackCount": 0,
+            "fallbackRate": null,
+            "inferenceLatency": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          }
+        },
+        "b": {
+          "arm": "b",
+          "runCount": 4,
+          "completedCount": 4,
+          "failedCount": 0,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 0,
+            "timeout": 0
+          },
+          "completionRate": 1,
+          "totalPlayedMs": 234277,
+          "totalPlayedMinutes": 3.905,
+          "totalRebufferMs": 0,
+          "meanRebufferMs": 0,
+          "totalRebufferCount": 0,
+          "rebufferRatio": 0,
+          "rebufferPercent": 0,
+          "stalledSecondsPerPlayedMinute": 0,
+          "startupMedianMs": 484.5,
+          "startupP95Ms": 3394.449999999999,
+          "timeWeightedBitrateKbps": 1762,
+          "minutesPerTier": {
+            "360p": 1.703,
+            "720p": 1.9143,
+            "480p": 0.2874
+          },
+          "totalQualitySwitches": 18,
+          "qualitySwitchesPerMinute": 4.6099,
+          "totalDeliveredBytes": 94031604,
+          "model": {
+            "predictionCount": 191,
+            "p50MaeMs": 110.41,
+            "p50MedAeMs": 54.08,
+            "p90PinballLossMs": null,
+            "p90EmpiricalCoverage": null,
+            "decisionCount": 202,
+            "fallbackCount": 0,
+            "fallbackRate": 0,
+            "inferenceLatency": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          }
+        },
+        "c": {
+          "arm": "c",
+          "runCount": 4,
+          "completedCount": 4,
+          "failedCount": 0,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 0,
+            "timeout": 0
+          },
+          "completionRate": 1,
+          "totalPlayedMs": 234295,
+          "totalPlayedMinutes": 3.905,
+          "totalRebufferMs": 0,
+          "meanRebufferMs": 0,
+          "totalRebufferCount": 0,
+          "rebufferRatio": 0,
+          "rebufferPercent": 0,
+          "stalledSecondsPerPlayedMinute": 0,
+          "startupMedianMs": 474,
+          "startupP95Ms": 3400.749999999999,
+          "timeWeightedBitrateKbps": 1576.9,
+          "minutesPerTier": {
+            "360p": 2.0131,
+            "480p": 0.3762,
+            "720p": 1.5156
+          },
+          "totalQualitySwitches": 32,
+          "qualitySwitchesPerMinute": 8.1948,
+          "totalDeliveredBytes": 80162958,
+          "model": {
+            "predictionCount": 182,
+            "p50MaeMs": 6645.08,
+            "p50MedAeMs": 119.27,
+            "p90PinballLossMs": 928.35,
+            "p90EmpiricalCoverage": 0.7981,
+            "decisionCount": 191,
+            "fallbackCount": 5,
+            "fallbackRate": 0.0262,
+            "inferenceLatency": {
+              "count": 573,
+              "p50Ms": 0,
+              "p95Ms": 0.1,
+              "maxMs": 0.4
+            }
+          }
+        },
+        "lowest": {
+          "arm": "lowest",
+          "runCount": 4,
+          "completedCount": 4,
+          "failedCount": 0,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 0,
+            "timeout": 0
+          },
+          "completionRate": 1,
+          "totalPlayedMs": 235821,
+          "totalPlayedMinutes": 3.93,
+          "totalRebufferMs": 0,
+          "meanRebufferMs": 0,
+          "totalRebufferCount": 0,
+          "rebufferRatio": 0,
+          "rebufferPercent": 0,
+          "stalledSecondsPerPlayedMinute": 0,
+          "startupMedianMs": 313,
+          "startupP95Ms": 2322.4999999999995,
+          "timeWeightedBitrateKbps": 777.53,
+          "minutesPerTier": {
+            "360p": 3.9303
+          },
+          "totalQualitySwitches": 0,
+          "qualitySwitchesPerMinute": 0,
+          "totalDeliveredBytes": 33582040,
+          "model": {
+            "predictionCount": 0,
+            "p50MaeMs": null,
+            "p50MedAeMs": null,
+            "p90PinballLossMs": null,
+            "p90EmpiricalCoverage": null,
+            "decisionCount": 0,
+            "fallbackCount": 0,
+            "fallbackRate": null,
+            "inferenceLatency": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          }
+        }
+      },
+      "comparisons": {
+        "aVsC": {
+          "baseline": "a",
+          "candidate": "c",
+          "nTraces": 4,
+          "stallDeltaMs": {
+            "estimate": 0,
+            "ciLow": 0,
+            "ciHigh": 0,
+            "nTraces": 4
+          },
+          "stallReductionFraction": {
+            "estimate": null,
+            "ciLow": null,
+            "ciHigh": null,
+            "nTraces": 4
+          },
+          "bitrateDeltaKbps": {
+            "estimate": -203.20999999999998,
+            "ciLow": -612.3599999999999,
+            "ciHigh": 12.55499999999995,
+            "nTraces": 4
+          },
+          "bitrateRelativeChange": {
+            "estimate": -0.11498867570064229,
+            "ciLow": -0.27356023597995466,
+            "ciHigh": 0.007153051272591092,
+            "nTraces": 4
+          },
+          "startupDeltaMs": {
+            "estimate": 384.5,
+            "ciLow": 39.5,
+            "ciHigh": 950.75,
+            "nTraces": 4
+          }
+        },
+        "bVsC": {
+          "baseline": "b",
+          "candidate": "c",
+          "nTraces": 4,
+          "stallDeltaMs": {
+            "estimate": 0,
+            "ciLow": 0,
+            "ciHigh": 0,
+            "nTraces": 4
+          },
+          "stallReductionFraction": {
+            "estimate": null,
+            "ciLow": null,
+            "ciHigh": null,
+            "nTraces": 4
+          },
+          "bitrateDeltaKbps": {
+            "estimate": -180.31749999999988,
+            "ciLow": -606.4999999999998,
+            "ciHigh": 74.37250000000006,
+            "nTraces": 4
+          },
+          "bitrateRelativeChange": {
+            "estimate": -0.10337379788743478,
+            "ciLow": -0.2658907737554336,
+            "ciHigh": 0.06683907465400539,
+            "nTraces": 4
+          },
+          "startupDeltaMs": {
+            "estimate": -20.5,
+            "ciLow": -53.5,
+            "ciHigh": 8.5,
+            "nTraces": 4
+          }
+        },
+        "aVsLowest": {
+          "baseline": "a",
+          "candidate": "lowest",
+          "nTraces": 4,
+          "stallDeltaMs": {
+            "estimate": 0,
+            "ciLow": 0,
+            "ciHigh": 0,
+            "nTraces": 4
+          },
+          "stallReductionFraction": {
+            "estimate": null,
+            "ciLow": null,
+            "ciHigh": null,
+            "nTraces": 4
+          },
+          "bitrateDeltaKbps": {
+            "estimate": -989.6425,
+            "ciLow": -1856.3200000000002,
+            "ciHigh": -122.96500000000003,
+            "nTraces": 4
+          },
+          "bitrateRelativeChange": {
+            "estimate": -0.5600003961029132,
+            "ciLow": -0.7047813219585444,
+            "ciHigh": -0.13654585026761712,
+            "nTraces": 4
+          },
+          "startupDeltaMs": {
+            "estimate": -3.75,
+            "ciLow": -14.5,
+            "ciHigh": 7,
+            "nTraces": 4
+          }
+        }
+      }
+    },
+    "byScript": {
+      "steady-fast": {
+        "label": "steady-fast",
+        "scripts": ["steady-fast"],
+        "traceCount": 2,
+        "arms": {
+          "a": {
+            "arm": "a",
+            "runCount": 2,
+            "completedCount": 2,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 119512,
+            "totalPlayedMinutes": 1.992,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 12.5,
+            "startupP95Ms": 20.15,
+            "timeWeightedBitrateKbps": 2633.89,
+            "minutesPerTier": {
+              "360p": 0.0687,
+              "720p": 1.9232
+            },
+            "totalQualitySwitches": 2,
+            "qualitySwitchesPerMinute": 1.0041,
+            "totalDeliveredBytes": 71531354,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "b": {
+            "arm": "b",
+            "runCount": 2,
+            "completedCount": 2,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 119350,
+            "totalPlayedMinutes": 1.989,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 86,
+            "startupP95Ms": 87.8,
+            "timeWeightedBitrateKbps": 2627.78,
+            "minutesPerTier": {
+              "360p": 0.0749,
+              "720p": 1.9143
+            },
+            "totalQualitySwitches": 2,
+            "qualitySwitchesPerMinute": 1.0054,
+            "totalDeliveredBytes": 73335627,
+            "model": {
+              "predictionCount": 108,
+              "p50MaeMs": 30.46,
+              "p50MedAeMs": 12.34,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 112,
+              "fallbackCount": 0,
+              "fallbackRate": 0,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "c": {
+            "arm": "c",
+            "runCount": 2,
+            "completedCount": 2,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 119370,
+            "totalPlayedMinutes": 1.99,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 52,
+            "startupP95Ms": 88.89999999999999,
+            "timeWeightedBitrateKbps": 2226.46,
+            "minutesPerTier": {
+              "360p": 0.4606,
+              "480p": 0.0354,
+              "720p": 1.4935
+            },
+            "totalQualitySwitches": 4,
+            "qualitySwitchesPerMinute": 2.0106,
+            "totalDeliveredBytes": 59624966,
+            "model": {
+              "predictionCount": 103,
+              "p50MaeMs": 11582.99,
+              "p50MedAeMs": 117.32,
+              "p90PinballLossMs": 1569.35,
+              "p90EmpiricalCoverage": 0.9603,
+              "decisionCount": 106,
+              "fallbackCount": 2,
+              "fallbackRate": 0.0189,
+              "inferenceLatency": {
+                "count": 318,
+                "p50Ms": 0,
+                "p95Ms": 0.1,
+                "maxMs": 0.3
+              }
+            }
+          },
+          "lowest": {
+            "arm": "lowest",
+            "runCount": 2,
+            "completedCount": 2,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 119458,
+            "totalPlayedMinutes": 1.991,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 9,
+            "startupP95Ms": 11.7,
+            "timeWeightedBitrateKbps": 777.57,
+            "minutesPerTier": {
+              "360p": 1.9909
+            },
+            "totalQualitySwitches": 0,
+            "qualitySwitchesPerMinute": 0,
+            "totalDeliveredBytes": 17121144,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          }
+        },
+        "comparisons": {
+          "aVsC": {
+            "baseline": "a",
+            "candidate": "c",
+            "nTraces": 2,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 2
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 2
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -407.80999999999995,
+              "ciLow": -816.9099999999999,
+              "ciHigh": 1.2899999999999636,
+              "nTraces": 2
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.15483153276801084,
+              "ciLow": -0.30701322519664914,
+              "ciHigh": 0.0004948292263786033,
+              "nTraces": 2
+            },
+            "startupDeltaMs": {
+              "estimate": 39.5,
+              "ciLow": -10,
+              "ciHigh": 89,
+              "nTraces": 2
+            }
+          },
+          "bVsC": {
+            "baseline": "b",
+            "candidate": "c",
+            "nTraces": 2,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 2
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 2
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -401.7199999999998,
+              "ciLow": -811.2799999999997,
+              "ciHigh": 7.8400000000001455,
+              "nTraces": 2
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.15287283493257675,
+              "ciLow": -0.3055438385055739,
+              "ciHigh": 0.003014909187397428,
+              "nTraces": 2
+            },
+            "startupDeltaMs": {
+              "estimate": -34,
+              "ciLow": -73,
+              "ciHigh": 5,
+              "nTraces": 2
+            }
+          },
+          "aVsLowest": {
+            "baseline": "a",
+            "candidate": "lowest",
+            "nTraces": 2,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 2
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 2
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -1856.3200000000002,
+              "ciLow": -1877.8,
+              "ciHigh": -1834.8400000000001,
+              "nTraces": 2
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.7047813219585443,
+              "ciLow": -0.7057196438705216,
+              "ciHigh": -0.7038236106422807,
+              "nTraces": 2
+            },
+            "startupDeltaMs": {
+              "estimate": -3.5,
+              "ciLow": -9,
+              "ciHigh": 2,
+              "nTraces": 2
+            }
+          }
+        }
+      },
+      "steady-constrained": {
+        "label": "steady-constrained",
+        "scripts": ["steady-constrained"],
+        "traceCount": 2,
+        "arms": {
+          "a": {
+            "arm": "a",
+            "runCount": 2,
+            "completedCount": 2,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 116314,
+            "totalPlayedMinutes": 1.939,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 1623,
+            "startupP95Ms": 2513.1,
+            "timeWeightedBitrateKbps": 900.35,
+            "minutesPerTier": {
+              "360p": 1.5274,
+              "480p": 0.4112
+            },
+            "totalQualitySwitches": 8,
+            "qualitySwitchesPerMinute": 4.1268,
+            "totalDeliveredBytes": 18889734,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "b": {
+            "arm": "b",
+            "runCount": 2,
+            "completedCount": 2,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 114927,
+            "totalPlayedMinutes": 1.915,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 2359.5,
+            "startupP95Ms": 3690.15,
+            "timeWeightedBitrateKbps": 862.9,
+            "minutesPerTier": {
+              "360p": 1.6281,
+              "480p": 0.2874
+            },
+            "totalQualitySwitches": 16,
+            "qualitySwitchesPerMinute": 8.3531,
+            "totalDeliveredBytes": 20695977,
+            "model": {
+              "predictionCount": 83,
+              "p50MaeMs": 214.44,
+              "p50MedAeMs": 106.45,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 90,
+              "fallbackCount": 0,
+              "fallbackRate": 0,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "c": {
+            "arm": "c",
+            "runCount": 2,
+            "completedCount": 2,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 114925,
+            "totalPlayedMinutes": 1.915,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 2352.5,
+            "startupP95Ms": 3700.25,
+            "timeWeightedBitrateKbps": 902.23,
+            "minutesPerTier": {
+              "360p": 1.5525,
+              "480p": 0.3408,
+              "720p": 0.0221
+            },
+            "totalQualitySwitches": 28,
+            "qualitySwitchesPerMinute": 14.6182,
+            "totalDeliveredBytes": 20537992,
+            "model": {
+              "predictionCount": 79,
+              "p50MaeMs": 207.05,
+              "p50MedAeMs": 138.76,
+              "p90PinballLossMs": 92.63,
+              "p90EmpiricalCoverage": 0.5867,
+              "decisionCount": 85,
+              "fallbackCount": 3,
+              "fallbackRate": 0.0353,
+              "inferenceLatency": {
+                "count": 255,
+                "p50Ms": 0,
+                "p95Ms": 0.1,
+                "maxMs": 0.4
+              }
+            }
+          },
+          "lowest": {
+            "arm": "lowest",
+            "runCount": 2,
+            "completedCount": 2,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 116363,
+            "totalPlayedMinutes": 1.939,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 1619,
+            "startupP95Ms": 2523.4999999999995,
+            "timeWeightedBitrateKbps": 777.48,
+            "minutesPerTier": {
+              "360p": 1.9394
+            },
+            "totalQualitySwitches": 0,
+            "qualitySwitchesPerMinute": 0,
+            "totalDeliveredBytes": 16460896,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          }
+        },
+        "comparisons": {
+          "aVsC": {
+            "baseline": "a",
+            "candidate": "c",
+            "nTraces": 2,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 2
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 2
+            },
+            "bitrateDeltaKbps": {
+              "estimate": 1.3899999999999864,
+              "ciLow": -20.93999999999994,
+              "ciHigh": 23.719999999999914,
+              "nTraces": 2
+            },
+            "bitrateRelativeChange": {
+              "estimate": 0.001543518333444489,
+              "ciLow": -0.022969845222294068,
+              "ciHigh": 0.026668165720388905,
+              "nTraces": 2
+            },
+            "startupDeltaMs": {
+              "estimate": 729.5,
+              "ciLow": 221,
+              "ciHigh": 1238,
+              "nTraces": 2
+            }
+          },
+          "bVsC": {
+            "baseline": "b",
+            "candidate": "c",
+            "nTraces": 2,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 2
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 2
+            },
+            "bitrateDeltaKbps": {
+              "estimate": 41.085000000000036,
+              "ciLow": -25.49000000000001,
+              "ciHigh": 107.66000000000008,
+              "nTraces": 2
+            },
+            "bitrateRelativeChange": {
+              "estimate": 0.047726361888609486,
+              "ciLow": -0.027155732640146604,
+              "ciHigh": 0.1374915392769116,
+              "nTraces": 2
+            },
+            "startupDeltaMs": {
+              "estimate": -7,
+              "ciLow": -26,
+              "ciHigh": 12,
+              "nTraces": 2
+            }
+          },
+          "aVsLowest": {
+            "baseline": "a",
+            "candidate": "lowest",
+            "nTraces": 2,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 2
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 2
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -122.96500000000003,
+              "ciLow": -128.60000000000002,
+              "ciHigh": -117.33000000000004,
+              "nTraces": 2
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.13654585026761712,
+              "ciLow": -0.14106600265458577,
+              "ciHigh": -0.13191297993141834,
+              "nTraces": 2
+            },
+            "startupDeltaMs": {
+              "estimate": -4,
+              "ciLow": -20,
+              "ciHigh": 12,
+              "nTraces": 2
+            }
+          }
+        }
+      },
+      "gradual-slowdown": {
+        "label": "gradual-slowdown",
+        "scripts": ["gradual-slowdown"],
+        "traceCount": 2,
+        "arms": {
+          "a": {
+            "arm": "a",
+            "runCount": 2,
+            "completedCount": 2,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 118879,
+            "totalPlayedMinutes": 1.981,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 361,
+            "startupP95Ms": 532.9,
+            "timeWeightedBitrateKbps": 2630.29,
+            "minutesPerTier": {
+              "360p": 0.0719,
+              "720p": 1.9093
+            },
+            "totalQualitySwitches": 2,
+            "qualitySwitchesPerMinute": 1.0094,
+            "totalDeliveredBytes": 52154264,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "b": {
+            "arm": "b",
+            "runCount": 2,
+            "completedCount": 2,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 118548,
+            "totalPlayedMinutes": 1.976,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 545.5,
+            "startupP95Ms": 818.65,
+            "timeWeightedBitrateKbps": 2601.86,
+            "minutesPerTier": {
+              "360p": 0.1013,
+              "720p": 1.8745
+            },
+            "totalQualitySwitches": 2,
+            "qualitySwitchesPerMinute": 1.0122,
+            "totalDeliveredBytes": 52496166,
+            "model": {
+              "predictionCount": 75,
+              "p50MaeMs": 296.92,
+              "p50MedAeMs": 133.26,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 82,
+              "fallbackCount": 0,
+              "fallbackRate": 0,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "c": {
+            "arm": "c",
+            "runCount": 2,
+            "completedCount": 2,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 118528,
+            "totalPlayedMinutes": 1.975,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 534,
+            "startupP95Ms": 810.3,
+            "timeWeightedBitrateKbps": 2601.53,
+            "minutesPerTier": {
+              "360p": 0.1016,
+              "720p": 1.8739
+            },
+            "totalQualitySwitches": 2,
+            "qualitySwitchesPerMinute": 1.0124,
+            "totalDeliveredBytes": 49388011,
+            "model": {
+              "predictionCount": 74,
+              "p50MaeMs": 622.51,
+              "p50MedAeMs": 37,
+              "p90PinballLossMs": 106.72,
+              "p90EmpiricalCoverage": 0.7905,
+              "decisionCount": 80,
+              "fallbackCount": 3,
+              "fallbackRate": 0.0375,
+              "inferenceLatency": {
+                "count": 240,
+                "p50Ms": 0,
+                "p95Ms": 0.1,
+                "maxMs": 0.3
+              }
+            }
+          },
+          "lowest": {
+            "arm": "lowest",
+            "runCount": 2,
+            "completedCount": 2,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 118845,
+            "totalPlayedMinutes": 1.981,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 367,
+            "startupP95Ms": 526.3,
+            "timeWeightedBitrateKbps": 777.56,
+            "minutesPerTier": {
+              "360p": 1.9807
+            },
+            "totalQualitySwitches": 0,
+            "qualitySwitchesPerMinute": 0,
+            "totalDeliveredBytes": 16630156,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          }
+        },
+        "comparisons": {
+          "aVsC": {
+            "baseline": "a",
+            "candidate": "c",
+            "nTraces": 2,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 2
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 2
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -28.549999999999955,
+              "ciLow": -57.26000000000022,
+              "ciHigh": 0.16000000000030923,
+              "nTraces": 2
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.010853924425511923,
+              "ciLow": -0.02200978639821347,
+              "ciHigh": 0.00006016847172093458,
+              "nTraces": 2
+            },
+            "startupDeltaMs": {
+              "estimate": 173,
+              "ciLow": 57,
+              "ciHigh": 289,
+              "nTraces": 2
+            }
+          },
+          "bVsC": {
+            "baseline": "b",
+            "candidate": "c",
+            "nTraces": 2,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 2
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 2
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -0.32999999999992724,
+              "ciLow": -0.6399999999998727,
+              "ciHigh": -0.01999999999998181,
+              "nTraces": 2
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.0001268174769854822,
+              "ciLow": -0.00024060150375935062,
+              "ciHigh": -0.00000786061556479773,
+              "nTraces": 2
+            },
+            "startupDeltaMs": {
+              "estimate": -11.5,
+              "ciLow": -15,
+              "ciHigh": -8,
+              "nTraces": 2
+            }
+          },
+          "aVsLowest": {
+            "baseline": "a",
+            "candidate": "lowest",
+            "nTraces": 2,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 2
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 2
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -1852.81,
+              "ciLow": -1876.1699999999998,
+              "ciHigh": -1829.4500000000003,
+              "nTraces": 2
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.7043873805545576,
+              "ciLow": -0.7055392599277979,
+              "ciHigh": -0.703209984739984,
+              "nTraces": 2
+            },
+            "startupDeltaMs": {
+              "estimate": 6,
+              "ciLow": -8,
+              "ciHigh": 20,
+              "nTraces": 2
+            }
+          }
+        }
+      },
+      "repeated-dips": {
+        "label": "repeated-dips",
+        "scripts": ["repeated-dips"],
+        "traceCount": 2,
+        "arms": {
+          "a": {
+            "arm": "a",
+            "runCount": 2,
+            "completedCount": 2,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 118662,
+            "totalPlayedMinutes": 1.978,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 458.5,
+            "startupP95Ms": 668.65,
+            "timeWeightedBitrateKbps": 1857.99,
+            "minutesPerTier": {
+              "360p": 0.4005,
+              "480p": 0.6641,
+              "720p": 0.9132
+            },
+            "totalQualitySwitches": 16,
+            "qualitySwitchesPerMinute": 8.0902,
+            "totalDeliveredBytes": 43985272,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "b": {
+            "arm": "b",
+            "runCount": 2,
+            "completedCount": 2,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 118250,
+            "totalPlayedMinutes": 1.971,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 657.5,
+            "startupP95Ms": 1013.4499999999999,
+            "timeWeightedBitrateKbps": 1606.16,
+            "minutesPerTier": {
+              "360p": 0.4154,
+              "480p": 1.0104,
+              "720p": 0.5452
+            },
+            "totalQualitySwitches": 14,
+            "qualitySwitchesPerMinute": 7.1036,
+            "totalDeliveredBytes": 42426372,
+            "model": {
+              "predictionCount": 104,
+              "p50MaeMs": 292.2,
+              "p50MedAeMs": 174.13,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 111,
+              "fallbackCount": 0,
+              "fallbackRate": 0,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "c": {
+            "arm": "c",
+            "runCount": 2,
+            "completedCount": 2,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 118225,
+            "totalPlayedMinutes": 1.97,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 687.5,
+            "startupP95Ms": 1026.35,
+            "timeWeightedBitrateKbps": 1498.28,
+            "minutesPerTier": {
+              "360p": 0.9743,
+              "720p": 0.6286,
+              "480p": 0.3674
+            },
+            "totalQualitySwitches": 5,
+            "qualitySwitchesPerMinute": 2.5375,
+            "totalDeliveredBytes": 28394349,
+            "model": {
+              "predictionCount": 75,
+              "p50MaeMs": 16749.9,
+              "p50MedAeMs": 5639.67,
+              "p90PinballLossMs": 1797.22,
+              "p90EmpiricalCoverage": 0.7667,
+              "decisionCount": 80,
+              "fallbackCount": 3,
+              "fallbackRate": 0.0375,
+              "inferenceLatency": {
+                "count": 240,
+                "p50Ms": 0,
+                "p95Ms": 0.1,
+                "maxMs": 0.3
+              }
+            }
+          },
+          "lowest": {
+            "arm": "lowest",
+            "runCount": 2,
+            "completedCount": 2,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 118666,
+            "totalPlayedMinutes": 1.978,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 457,
+            "startupP95Ms": 663.0999999999999,
+            "timeWeightedBitrateKbps": 777.55,
+            "minutesPerTier": {
+              "360p": 1.9778
+            },
+            "totalQualitySwitches": 0,
+            "qualitySwitchesPerMinute": 0,
+            "totalDeliveredBytes": 16861635,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          }
+        },
+        "comparisons": {
+          "aVsC": {
+            "baseline": "a",
+            "candidate": "c",
+            "nTraces": 2,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 2
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 2
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -359.28999999999996,
+              "ciLow": -458.8799999999999,
+              "ciHigh": -259.70000000000005,
+              "nTraces": 2
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.19341467419244568,
+              "ciLow": -0.23523139699399204,
+              "ciHigh": -0.14718300679524166,
+              "nTraces": 2
+            },
+            "startupDeltaMs": {
+              "estimate": 229,
+              "ciLow": 86,
+              "ciHigh": 372,
+              "nTraces": 2
+            }
+          },
+          "bVsC": {
+            "baseline": "b",
+            "candidate": "c",
+            "nTraces": 2,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 2
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 2
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -108.34999999999991,
+              "ciLow": -175.81999999999994,
+              "ciHigh": -40.87999999999988,
+              "nTraces": 2
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.06743740955700432,
+              "ciLow": -0.10461802105213047,
+              "ciHigh": -0.026670842140974378,
+              "nTraces": 2
+            },
+            "startupDeltaMs": {
+              "estimate": 30,
+              "ciLow": 11,
+              "ciHigh": 49,
+              "nTraces": 2
+            }
+          },
+          "aVsLowest": {
+            "baseline": "a",
+            "candidate": "lowest",
+            "nTraces": 2,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 2
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 2
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -1080.04,
+              "ciLow": -1178.6399999999999,
+              "ciHigh": -981.44,
+              "nTraces": 2
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.5814121871324252,
+              "ciLow": -0.6041952879903216,
+              "ciHigh": -0.5562236818988139,
+              "nTraces": 2
+            },
+            "startupDeltaMs": {
+              "estimate": -1.5,
+              "ciLow": -6,
+              "ciHigh": 3,
+              "nTraces": 2
+            }
+          }
+        }
+      },
+      "outage": {
+        "label": "outage",
+        "scripts": ["outage"],
+        "traceCount": 2,
+        "arms": {
+          "a": {
+            "arm": "a",
+            "runCount": 2,
+            "completedCount": 2,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 118448,
+            "totalPlayedMinutes": 1.974,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 537,
+            "startupP95Ms": 821.3999999999999,
+            "timeWeightedBitrateKbps": 2338.74,
+            "minutesPerTier": {
+              "360p": 0.0692,
+              "480p": 0.4338,
+              "720p": 1.4711
+            },
+            "totalQualitySwitches": 18,
+            "qualitySwitchesPerMinute": 9.1179,
+            "totalDeliveredBytes": 55271958,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "b": {
+            "arm": "b",
+            "runCount": 2,
+            "completedCount": 2,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 117905,
+            "totalPlayedMinutes": 1.965,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 860.5,
+            "startupP95Ms": 1286.6499999999999,
+            "timeWeightedBitrateKbps": 2237.24,
+            "minutesPerTier": {
+              "360p": 0.4498,
+              "720p": 1.4799,
+              "480p": 0.0354
+            },
+            "totalQualitySwitches": 10,
+            "qualitySwitchesPerMinute": 5.0888,
+            "totalDeliveredBytes": 47414143,
+            "model": {
+              "predictionCount": 85,
+              "p50MaeMs": 192.15,
+              "p50MedAeMs": 44.7,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 92,
+              "fallbackCount": 0,
+              "fallbackRate": 0,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "c": {
+            "arm": "c",
+            "runCount": 2,
+            "completedCount": 2,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 117927,
+            "totalPlayedMinutes": 1.965,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 823.5,
+            "startupP95Ms": 1271.25,
+            "timeWeightedBitrateKbps": 2047.99,
+            "minutesPerTier": {
+              "360p": 0.6145,
+              "480p": 0.0664,
+              "720p": 1.2845
+            },
+            "totalQualitySwitches": 7,
+            "qualitySwitchesPerMinute": 3.5615,
+            "totalDeliveredBytes": 41313933,
+            "model": {
+              "predictionCount": 78,
+              "p50MaeMs": 7132.56,
+              "p50MedAeMs": 183.03,
+              "p90PinballLossMs": 806.98,
+              "p90EmpiricalCoverage": 0.8413,
+              "decisionCount": 84,
+              "fallbackCount": 3,
+              "fallbackRate": 0.0357,
+              "inferenceLatency": {
+                "count": 252,
+                "p50Ms": 0,
+                "p95Ms": 0.1,
+                "maxMs": 0.4
+              }
+            }
+          },
+          "lowest": {
+            "arm": "lowest",
+            "runCount": 2,
+            "completedCount": 2,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 118418,
+            "totalPlayedMinutes": 1.974,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 580,
+            "startupP95Ms": 844.6,
+            "timeWeightedBitrateKbps": 777.55,
+            "minutesPerTier": {
+              "360p": 1.9736
+            },
+            "totalQualitySwitches": 0,
+            "qualitySwitchesPerMinute": 0,
+            "totalDeliveredBytes": 16861635,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          }
+        },
+        "comparisons": {
+          "aVsC": {
+            "baseline": "a",
+            "candidate": "c",
+            "nTraces": 2,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 2
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 2
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -295.5849999999998,
+              "ciLow": -910.9499999999998,
+              "ciHigh": 319.7800000000002,
+              "nTraces": 2
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.1263378126549383,
+              "ciLow": -0.3640712675651047,
+              "ciHigh": 0.14687942089694841,
+              "nTraces": 2
+            },
+            "startupDeltaMs": {
+              "estimate": 286.5,
+              "ciLow": 105,
+              "ciHigh": 468,
+              "nTraces": 2
+            }
+          },
+          "bVsC": {
+            "baseline": "b",
+            "candidate": "c",
+            "nTraces": 2,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 2
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 2
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -194.51,
+              "ciLow": -802.0900000000001,
+              "ciHigh": 413.07000000000016,
+              "nTraces": 2
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.08689048564593835,
+              "ciLow": -0.3351453665711206,
+              "ciHigh": 0.19822253787424368,
+              "nTraces": 2
+            },
+            "startupDeltaMs": {
+              "estimate": -37,
+              "ciLow": -61,
+              "ciHigh": -13,
+              "nTraces": 2
+            }
+          },
+          "aVsLowest": {
+            "baseline": "a",
+            "candidate": "lowest",
+            "nTraces": 2,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 2
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 2
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -1562.065,
+              "ciLow": -1719.09,
+              "ciHigh": -1405.04,
+              "nTraces": 2
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.6676518609700637,
+              "ciLow": -0.6870533787348329,
+              "ciHigh": -0.645354498521009,
+              "nTraces": 2
+            },
+            "startupDeltaMs": {
+              "estimate": 43,
+              "ciLow": 21,
+              "ciHigh": 65,
+              "nTraces": 2
+            }
+          }
+        }
+      },
+      "recovery": {
+        "label": "recovery",
+        "scripts": ["recovery"],
+        "traceCount": 2,
+        "arms": {
+          "a": {
+            "arm": "a",
+            "runCount": 2,
+            "completedCount": 0,
+            "failedCount": 2,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 2,
+              "timeout": 0
+            },
+            "completionRate": 0,
+            "totalPlayedMs": 34555,
+            "totalPlayedMinutes": 0.576,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 751.5,
+            "startupP95Ms": 1155.15,
+            "timeWeightedBitrateKbps": 1249.82,
+            "minutesPerTier": {
+              "360p": 0.1065,
+              "480p": 0.4694
+            },
+            "totalQualitySwitches": 2,
+            "qualitySwitchesPerMinute": 3.4727,
+            "totalDeliveredBytes": 10383521,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "b": {
+            "arm": "b",
+            "runCount": 2,
+            "completedCount": 0,
+            "failedCount": 2,
+            "failureBreakdown": {
+              "startup_failure": 1,
+              "playback_failure": 1,
+              "timeout": 0
+            },
+            "completionRate": 0,
+            "totalPlayedMs": 16021,
+            "totalPlayedMinutes": 0.267,
+            "totalRebufferMs": 44,
+            "meanRebufferMs": 22,
+            "totalRebufferCount": 1,
+            "rebufferRatio": 0.002739,
+            "rebufferPercent": 0.274,
+            "stalledSecondsPerPlayedMinute": 0.1648,
+            "startupMedianMs": 1863,
+            "startupP95Ms": 1863,
+            "timeWeightedBitrateKbps": 1949.84,
+            "minutesPerTier": {
+              "360p": 0.0667,
+              "480p": 0.0575,
+              "720p": 0.1428
+            },
+            "totalQualitySwitches": 5,
+            "qualitySwitchesPerMinute": 18.7254,
+            "totalDeliveredBytes": 4957836,
+            "model": {
+              "predictionCount": 9,
+              "p50MaeMs": 523.64,
+              "p50MedAeMs": 88.81,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 13,
+              "fallbackCount": 0,
+              "fallbackRate": 0,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "c": {
+            "arm": "c",
+            "runCount": 2,
+            "completedCount": 0,
+            "failedCount": 2,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 2,
+              "timeout": 0
+            },
+            "completionRate": 0,
+            "totalPlayedMs": 33633,
+            "totalPlayedMinutes": 0.561,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 1106,
+            "startupP95Ms": 1777.3999999999999,
+            "timeWeightedBitrateKbps": 1602,
+            "minutesPerTier": {
+              "360p": 0.2153,
+              "480p": 0.1504,
+              "720p": 0.1949
+            },
+            "totalQualitySwitches": 10,
+            "qualitySwitchesPerMinute": 17.8396,
+            "totalDeliveredBytes": 9388898,
+            "model": {
+              "predictionCount": 19,
+              "p50MaeMs": 286.02,
+              "p50MedAeMs": 117.21,
+              "p90PinballLossMs": 106.99,
+              "p90EmpiricalCoverage": 0.5263,
+              "decisionCount": 25,
+              "fallbackCount": 3,
+              "fallbackRate": 0.12,
+              "inferenceLatency": {
+                "count": 75,
+                "p50Ms": 0,
+                "p95Ms": 0.195,
+                "maxMs": 0.4
+              }
+            }
+          },
+          "lowest": {
+            "arm": "lowest",
+            "runCount": 2,
+            "completedCount": 1,
+            "failedCount": 1,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 1,
+              "timeout": 0
+            },
+            "completionRate": 0.5,
+            "totalPlayedMs": 76258,
+            "totalPlayedMinutes": 1.271,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 795,
+            "startupP95Ms": 1194.6,
+            "timeWeightedBitrateKbps": 780.5,
+            "minutesPerTier": {
+              "360p": 1.271
+            },
+            "totalQualitySwitches": 0,
+            "qualitySwitchesPerMinute": 0,
+            "totalDeliveredBytes": 11527916,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          }
+        },
+        "comparisons": {
+          "aVsC": {
+            "baseline": "a",
+            "candidate": "c",
+            "nTraces": 2,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 2
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 2
+            },
+            "bitrateDeltaKbps": {
+              "estimate": 356.86,
+              "ciLow": 276.76,
+              "ciHigh": 436.96000000000004,
+              "nTraces": 2
+            },
+            "bitrateRelativeChange": {
+              "estimate": 0.2853236535755404,
+              "ciLow": 0.2293489790506497,
+              "ciHigh": 0.33749382105783493,
+              "nTraces": 2
+            },
+            "startupDeltaMs": {
+              "estimate": 354.5,
+              "ciLow": 57,
+              "ciHigh": 652,
+              "nTraces": 2
+            }
+          },
+          "bVsC": {
+            "baseline": "b",
+            "candidate": "c",
+            "nTraces": 2,
+            "stallDeltaMs": {
+              "estimate": -22,
+              "ciLow": -44,
+              "ciHigh": 0,
+              "nTraces": 2
+            },
+            "stallReductionFraction": {
+              "estimate": 1,
+              "ciLow": 1,
+              "ciHigh": 1,
+              "nTraces": 2
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -218.15999999999985,
+              "ciLow": -218.15999999999985,
+              "ciHigh": -218.15999999999985,
+              "nTraces": 1
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.11188610347515687,
+              "ciLow": -0.11188610347515687,
+              "ciHigh": -0.11188610347515687,
+              "nTraces": 1
+            },
+            "startupDeltaMs": {
+              "estimate": -11,
+              "ciLow": -11,
+              "ciHigh": -11,
+              "nTraces": 1
+            }
+          },
+          "aVsLowest": {
+            "baseline": "a",
+            "candidate": "lowest",
+            "nTraces": 2,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 2
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 2
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -473.14500000000004,
+              "ciLow": -511.69000000000005,
+              "ciHigh": -434.6,
+              "nTraces": 2
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.3782981002942305,
+              "ciLow": -0.39521286455758775,
+              "ciHigh": -0.3601498276319279,
+              "nTraces": 2
+            },
+            "startupDeltaMs": {
+              "estimate": 43.5,
+              "ciLow": 39,
+              "ciHigh": 48,
+              "nTraces": 2
+            }
+          }
+        }
+      }
+    },
+    "failures": [
+      {
+        "runKey": "big-buck-bunny__recovery__seed-101__a",
+        "traceKey": "big-buck-bunny:recovery:seed-101",
+        "arm": "a",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      },
+      {
+        "runKey": "big-buck-bunny__recovery__seed-101__b",
+        "traceKey": "big-buck-bunny:recovery:seed-101",
+        "arm": "b",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      },
+      {
+        "runKey": "big-buck-bunny__recovery__seed-101__c",
+        "traceKey": "big-buck-bunny:recovery:seed-101",
+        "arm": "c",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      },
+      {
+        "runKey": "sintel__recovery__seed-101__a",
+        "traceKey": "sintel:recovery:seed-101",
+        "arm": "a",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      },
+      {
+        "runKey": "sintel__recovery__seed-101__b",
+        "traceKey": "sintel:recovery:seed-101",
+        "arm": "b",
+        "status": "startup_failure",
+        "errorMessage": "Playback could not start."
+      },
+      {
+        "runKey": "sintel__recovery__seed-101__c",
+        "traceKey": "sintel:recovery:seed-101",
+        "arm": "c",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      },
+      {
+        "runKey": "sintel__recovery__seed-101__lowest",
+        "traceKey": "sintel:recovery:seed-101",
+        "arm": "lowest",
+        "status": "playback_failure",
+        "errorMessage": "Adaptive playback failed, so the video switched to standard playback."
+      }
+    ]
+  },
+  "holdout": {
+    "split": "holdout",
+    "executedAtIso": "2026-12-19T05:22:16.899Z",
+    "gitCommit": "41878fa1ce1da15ee1d0fe02802a1bcd2dd3a93c",
+    "chromiumVersion": "157.0.8103.78",
+    "modelVersion": "mlp-v1",
+    "weightsSha256": "841d97f7a98ccc2fd92ac8e57d6100ca3a89dce8c2a88b599aff2577d192e12f",
+    "mediaSegmentsSha256": {
+      "big-buck-bunny": "ae4c986f68f5e98b7244264c5b9cbee9ae776e73b0f652be2cc2a8e5af5471cd",
+      "sintel": "0b6ed289fd5cf2c8394ceb96f5b9ef1f08f615f668758492a731403e30e35a9e"
+    },
+    "scriptVersions": {
+      "steady-fast": {
+        "version": "1.0.0",
+        "sha256": "1998c2fc854d7879ad0a656d50ef9b4c531a78166032277332a7fc687cc5ba64"
+      },
+      "steady-constrained": {
+        "version": "1.0.0",
+        "sha256": "ec25e6a2b17def6368f1d41cf9cec4cadb7ab22d904ee27cc87a20339d2f5afd"
+      },
+      "gradual-slowdown": {
+        "version": "1.0.0",
+        "sha256": "6ad438e2230f82bb4a3dc9a8b4b341318f322f161086749c24d58e9a39908e87"
+      },
+      "repeated-dips": {
+        "version": "1.0.0",
+        "sha256": "7b8eeebdd3660e901626feaeab6d4e40b1a8eaa428a15b2fe19444a1c58c11dc"
+      },
+      "outage": {
+        "version": "1.0.0",
+        "sha256": "48607fa6609e291d0732c17e180fdedc0664a7871f3bd09db18779a9de546fc7"
+      },
+      "recovery": {
+        "version": "1.0.0",
+        "sha256": "211c4169ad3b66ebb00a102a5e16f83cdc6cc02e0675ae4bda28912e149deaca"
+      }
+    },
+    "clips": ["big-buck-bunny", "sintel"],
+    "seeds": [201, 202],
+    "excludedTrainingSeeds": [1, 2, 3, 4, 5, 6],
+    "traceCount": 24,
+    "runCount": 96,
+    "all": {
+      "label": "all",
+      "scripts": [
+        "steady-fast",
+        "steady-constrained",
+        "gradual-slowdown",
+        "repeated-dips",
+        "outage",
+        "recovery"
+      ],
+      "traceCount": 24,
+      "arms": {
+        "a": {
+          "arm": "a",
+          "runCount": 24,
+          "completedCount": 20,
+          "failedCount": 4,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 4,
+            "timeout": 0
+          },
+          "completionRate": 0.8333333333333334,
+          "totalPlayedMs": 1252733,
+          "totalPlayedMinutes": 20.879,
+          "totalRebufferMs": 0,
+          "meanRebufferMs": 0,
+          "totalRebufferCount": 0,
+          "rebufferRatio": 0,
+          "rebufferPercent": 0,
+          "stalledSecondsPerPlayedMinute": 0,
+          "startupMedianMs": 446,
+          "startupP95Ms": 2328.4999999999973,
+          "timeWeightedBitrateKbps": 2046.48,
+          "minutesPerTier": {
+            "360p": 4.8747,
+            "720p": 12.8189,
+            "480p": 3.1854
+          },
+          "totalQualitySwitches": 99,
+          "qualitySwitchesPerMinute": 4.7416,
+          "totalDeliveredBytes": 496176441,
+          "model": {
+            "predictionCount": 0,
+            "p50MaeMs": null,
+            "p50MedAeMs": null,
+            "p90PinballLossMs": null,
+            "p90EmpiricalCoverage": null,
+            "decisionCount": 0,
+            "fallbackCount": 0,
+            "fallbackRate": null,
+            "inferenceLatency": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          }
+        },
+        "b": {
+          "arm": "b",
+          "runCount": 24,
+          "completedCount": 20,
+          "failedCount": 4,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 4,
+            "timeout": 0
+          },
+          "completionRate": 0.8333333333333334,
+          "totalPlayedMs": 1244741,
+          "totalPlayedMinutes": 20.746,
+          "totalRebufferMs": 43,
+          "meanRebufferMs": 1.7916666666666667,
+          "totalRebufferCount": 1,
+          "rebufferRatio": 0.000035,
+          "rebufferPercent": 0.003,
+          "stalledSecondsPerPlayedMinute": 0.0021,
+          "startupMedianMs": 623,
+          "startupP95Ms": 3482.2999999999956,
+          "timeWeightedBitrateKbps": 2002.34,
+          "minutesPerTier": {
+            "360p": 5.7911,
+            "720p": 12.4666,
+            "480p": 2.4882
+          },
+          "totalQualitySwitches": 107,
+          "qualitySwitchesPerMinute": 5.1577,
+          "totalDeliveredBytes": 496739347,
+          "model": {
+            "predictionCount": 939,
+            "p50MaeMs": 234.59,
+            "p50MedAeMs": 101.06,
+            "p90PinballLossMs": null,
+            "p90EmpiricalCoverage": null,
+            "decisionCount": 1017,
+            "fallbackCount": 0,
+            "fallbackRate": 0,
+            "inferenceLatency": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          }
+        },
+        "c": {
+          "arm": "c",
+          "runCount": 24,
+          "completedCount": 20,
+          "failedCount": 4,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 4,
+            "timeout": 0
+          },
+          "completionRate": 0.8333333333333334,
+          "totalPlayedMs": 1244784,
+          "totalPlayedMinutes": 20.746,
+          "totalRebufferMs": 0,
+          "meanRebufferMs": 0,
+          "totalRebufferCount": 0,
+          "rebufferRatio": 0,
+          "rebufferPercent": 0,
+          "stalledSecondsPerPlayedMinute": 0,
+          "startupMedianMs": 625.5,
+          "startupP95Ms": 3481.899999999996,
+          "timeWeightedBitrateKbps": 1874.71,
+          "minutesPerTier": {
+            "360p": 6.8962,
+            "480p": 2.8535,
+            "720p": 10.9964
+          },
+          "totalQualitySwitches": 112,
+          "qualitySwitchesPerMinute": 5.3985,
+          "totalDeliveredBytes": 414919667,
+          "model": {
+            "predictionCount": 844,
+            "p50MaeMs": 7310.55,
+            "p50MedAeMs": 125.15,
+            "p90PinballLossMs": 900.1,
+            "p90EmpiricalCoverage": 0.7865,
+            "decisionCount": 907,
+            "fallbackCount": 36,
+            "fallbackRate": 0.0397,
+            "inferenceLatency": {
+              "count": 2721,
+              "p50Ms": 0,
+              "p95Ms": 0.1,
+              "maxMs": 0.6
+            }
+          }
+        },
+        "lowest": {
+          "arm": "lowest",
+          "runCount": 24,
+          "completedCount": 20,
+          "failedCount": 4,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 4,
+            "timeout": 0
+          },
+          "completionRate": 0.8333333333333334,
+          "totalPlayedMs": 1252430,
+          "totalPlayedMinutes": 20.874,
+          "totalRebufferMs": 0,
+          "meanRebufferMs": 0,
+          "totalRebufferCount": 0,
+          "rebufferRatio": 0,
+          "rebufferPercent": 0,
+          "stalledSecondsPerPlayedMinute": 0,
+          "startupMedianMs": 451,
+          "startupP95Ms": 2328.849999999997,
+          "timeWeightedBitrateKbps": 777.53,
+          "minutesPerTier": {
+            "360p": 20.8737
+          },
+          "totalQualitySwitches": 0,
+          "qualitySwitchesPerMinute": 0,
+          "totalDeliveredBytes": 181640654,
+          "model": {
+            "predictionCount": 0,
+            "p50MaeMs": null,
+            "p50MedAeMs": null,
+            "p90PinballLossMs": null,
+            "p90EmpiricalCoverage": null,
+            "decisionCount": 0,
+            "fallbackCount": 0,
+            "fallbackRate": null,
+            "inferenceLatency": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          }
+        }
+      },
+      "comparisons": {
+        "aVsC": {
+          "baseline": "a",
+          "candidate": "c",
+          "nTraces": 24,
+          "stallDeltaMs": {
+            "estimate": 0,
+            "ciLow": 0,
+            "ciHigh": 0,
+            "nTraces": 24
+          },
+          "stallReductionFraction": {
+            "estimate": null,
+            "ciLow": null,
+            "ciHigh": null,
+            "nTraces": 24
+          },
+          "bitrateDeltaKbps": {
+            "estimate": -116.16166666666669,
+            "ciLow": -291.51905208333335,
+            "ciHigh": 50.079416666666475,
+            "nTraces": 24
+          },
+          "bitrateRelativeChange": {
+            "estimate": -0.05960109586932526,
+            "ciLow": -0.13754478901049463,
+            "ciHigh": 0.022701143151294637,
+            "nTraces": 24
+          },
+          "startupDeltaMs": {
+            "estimate": 310.2083333333333,
+            "ciLow": 190.37083333333334,
+            "ciHigh": 456.7968749999995,
+            "nTraces": 24
+          }
+        },
+        "bVsC": {
+          "baseline": "b",
+          "candidate": "c",
+          "nTraces": 24,
+          "stallDeltaMs": {
+            "estimate": -1.7916666666666667,
+            "ciLow": -5.375,
+            "ciHigh": 0,
+            "nTraces": 24
+          },
+          "stallReductionFraction": {
+            "estimate": 1,
+            "ciLow": 1,
+            "ciHigh": 1,
+            "nTraces": 24
+          },
+          "bitrateDeltaKbps": {
+            "estimate": -108.47416666666669,
+            "ciLow": -253.94725000000008,
+            "ciHigh": 25.094864583333262,
+            "nTraces": 24
+          },
+          "bitrateRelativeChange": {
+            "estimate": -0.055877135464567636,
+            "ciLow": -0.12210572046211383,
+            "ciHigh": 0.012956753938909805,
+            "nTraces": 24
+          },
+          "startupDeltaMs": {
+            "estimate": -2.25,
+            "ciLow": -11.833333333333334,
+            "ciHigh": 6.876041666666661,
+            "nTraces": 24
+          }
+        },
+        "aVsLowest": {
+          "baseline": "a",
+          "candidate": "lowest",
+          "nTraces": 24,
+          "stallDeltaMs": {
+            "estimate": 0,
+            "ciLow": 0,
+            "ciHigh": 0,
+            "nTraces": 24
+          },
+          "stallReductionFraction": {
+            "estimate": null,
+            "ciLow": null,
+            "ciHigh": null,
+            "nTraces": 24
+          },
+          "bitrateDeltaKbps": {
+            "estimate": -1171.4104166666666,
+            "ciLow": -1447.3459270833332,
+            "ciHigh": -889.7184270833332,
+            "nTraces": 24
+          },
+          "bitrateRelativeChange": {
+            "estimate": -0.6010360091201298,
+            "ciLow": -0.6498553695560774,
+            "ciHigh": -0.5331387843992186,
+            "nTraces": 24
+          },
+          "startupDeltaMs": {
+            "estimate": 20.416666666666668,
+            "ciLow": 4.458333333333333,
+            "ciHigh": 36.33645833333332,
+            "nTraces": 24
+          }
+        }
+      }
+    },
+    "unstable": {
+      "label": "unstable",
+      "scripts": ["gradual-slowdown", "repeated-dips", "outage", "recovery"],
+      "traceCount": 16,
+      "arms": {
+        "a": {
+          "arm": "a",
+          "runCount": 16,
+          "completedCount": 12,
+          "failedCount": 4,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 4,
+            "timeout": 0
+          },
+          "completionRate": 0.75,
+          "totalPlayedMs": 781077,
+          "totalPlayedMinutes": 13.018,
+          "totalRebufferMs": 0,
+          "meanRebufferMs": 0,
+          "totalRebufferCount": 0,
+          "rebufferRatio": 0,
+          "rebufferPercent": 0,
+          "stalledSecondsPerPlayedMinute": 0,
+          "startupMedianMs": 446,
+          "startupP95Ms": 1218.5,
+          "timeWeightedBitrateKbps": 2228.07,
+          "minutesPerTier": {
+            "360p": 1.2446,
+            "720p": 8.9774,
+            "480p": 2.796
+          },
+          "totalQualitySwitches": 67,
+          "qualitySwitchesPerMinute": 5.1467,
+          "totalDeliveredBytes": 317331101,
+          "model": {
+            "predictionCount": 0,
+            "p50MaeMs": null,
+            "p50MedAeMs": null,
+            "p90PinballLossMs": null,
+            "p90EmpiricalCoverage": null,
+            "decisionCount": 0,
+            "fallbackCount": 0,
+            "fallbackRate": null,
+            "inferenceLatency": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          }
+        },
+        "b": {
+          "arm": "b",
+          "runCount": 16,
+          "completedCount": 12,
+          "failedCount": 4,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 4,
+            "timeout": 0
+          },
+          "completionRate": 0.75,
+          "totalPlayedMs": 776126,
+          "totalPlayedMinutes": 12.935,
+          "totalRebufferMs": 43,
+          "meanRebufferMs": 2.6875,
+          "totalRebufferCount": 1,
+          "rebufferRatio": 0.000055,
+          "rebufferPercent": 0.006,
+          "stalledSecondsPerPlayedMinute": 0.0033,
+          "startupMedianMs": 678.5,
+          "startupP95Ms": 1819.75,
+          "timeWeightedBitrateKbps": 2146.89,
+          "minutesPerTier": {
+            "360p": 2.3796,
+            "720p": 8.6299,
+            "480p": 1.9261
+          },
+          "totalQualitySwitches": 70,
+          "qualitySwitchesPerMinute": 5.4115,
+          "totalDeliveredBytes": 308795251,
+          "model": {
+            "predictionCount": 557,
+            "p50MaeMs": 323.47,
+            "p50MedAeMs": 110.97,
+            "p90PinballLossMs": null,
+            "p90EmpiricalCoverage": null,
+            "decisionCount": 613,
+            "fallbackCount": 0,
+            "fallbackRate": 0,
+            "inferenceLatency": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          }
+        },
+        "c": {
+          "arm": "c",
+          "runCount": 16,
+          "completedCount": 12,
+          "failedCount": 4,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 4,
+            "timeout": 0
+          },
+          "completionRate": 0.75,
+          "totalPlayedMs": 776197,
+          "totalPlayedMinutes": 12.937,
+          "totalRebufferMs": 0,
+          "meanRebufferMs": 0,
+          "totalRebufferCount": 0,
+          "rebufferRatio": 0,
+          "rebufferPercent": 0,
+          "stalledSecondsPerPlayedMinute": 0,
+          "startupMedianMs": 657.5,
+          "startupP95Ms": 1835,
+          "timeWeightedBitrateKbps": 2006.33,
+          "minutesPerTier": {
+            "360p": 3.8795,
+            "720p": 7.9441,
+            "480p": 1.1129
+          },
+          "totalQualitySwitches": 48,
+          "qualitySwitchesPerMinute": 3.7104,
+          "totalDeliveredBytes": 255990764,
+          "model": {
+            "predictionCount": 491,
+            "p50MaeMs": 7803.5,
+            "p50MedAeMs": 101.33,
+            "p90PinballLossMs": 865.26,
+            "p90EmpiricalCoverage": 0.7899,
+            "decisionCount": 535,
+            "fallbackCount": 24,
+            "fallbackRate": 0.0449,
+            "inferenceLatency": {
+              "count": 1605,
+              "p50Ms": 0,
+              "p95Ms": 0.125,
+              "maxMs": 0.5
+            }
+          }
+        },
+        "lowest": {
+          "arm": "lowest",
+          "runCount": 16,
+          "completedCount": 12,
+          "failedCount": 4,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 4,
+            "timeout": 0
+          },
+          "completionRate": 0.75,
+          "totalPlayedMs": 780606,
+          "totalPlayedMinutes": 13.01,
+          "totalRebufferMs": 0,
+          "meanRebufferMs": 0,
+          "totalRebufferCount": 0,
+          "rebufferRatio": 0,
+          "rebufferPercent": 0,
+          "stalledSecondsPerPlayedMinute": 0,
+          "startupMedianMs": 451,
+          "startupP95Ms": 1210,
+          "timeWeightedBitrateKbps": 777.54,
+          "minutesPerTier": {
+            "360p": 13.0102
+          },
+          "totalQualitySwitches": 0,
+          "qualitySwitchesPerMinute": 0,
+          "totalDeliveredBytes": 114311483,
+          "model": {
+            "predictionCount": 0,
+            "p50MaeMs": null,
+            "p50MedAeMs": null,
+            "p90PinballLossMs": null,
+            "p90EmpiricalCoverage": null,
+            "decisionCount": 0,
+            "fallbackCount": 0,
+            "fallbackRate": null,
+            "inferenceLatency": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          }
+        }
+      },
+      "comparisons": {
+        "aVsC": {
+          "baseline": "a",
+          "candidate": "c",
+          "nTraces": 16,
+          "stallDeltaMs": {
+            "estimate": 0,
+            "ciLow": 0,
+            "ciHigh": 0,
+            "nTraces": 16
+          },
+          "stallReductionFraction": {
+            "estimate": null,
+            "ciLow": null,
+            "ciHigh": null,
+            "nTraces": 16
+          },
+          "bitrateDeltaKbps": {
+            "estimate": -130.26687500000003,
+            "ciLow": -336.331328125,
+            "ciHigh": 72.54543749999993,
+            "nTraces": 16
+          },
+          "bitrateRelativeChange": {
+            "estimate": -0.06334953440780548,
+            "ciLow": -0.1600258696880495,
+            "ciHigh": 0.03382011145297227,
+            "nTraces": 16
+          },
+          "startupDeltaMs": {
+            "estimate": 279,
+            "ciLow": 195.3703125,
+            "ciHigh": 367.2062499999999,
+            "nTraces": 16
+          }
+        },
+        "bVsC": {
+          "baseline": "b",
+          "candidate": "c",
+          "nTraces": 16,
+          "stallDeltaMs": {
+            "estimate": -2.6875,
+            "ciLow": -8.0625,
+            "ciHigh": 0,
+            "nTraces": 16
+          },
+          "stallReductionFraction": {
+            "estimate": 1,
+            "ciLow": 1,
+            "ciHigh": 1,
+            "nTraces": 16
+          },
+          "bitrateDeltaKbps": {
+            "estimate": -113.06687500000007,
+            "ciLow": -272.97517187500006,
+            "ciHigh": 29.52085937499986,
+            "nTraces": 16
+          },
+          "bitrateRelativeChange": {
+            "estimate": -0.055448874835981356,
+            "ciLow": -0.13168548045631892,
+            "ciHigh": 0.017619787952392572,
+            "nTraces": 16
+          },
+          "startupDeltaMs": {
+            "estimate": -0.0625,
+            "ciLow": -9.6890625,
+            "ciHigh": 9.753124999999983,
+            "nTraces": 16
+          }
+        },
+        "aVsLowest": {
+          "baseline": "a",
+          "candidate": "lowest",
+          "nTraces": 16,
+          "stallDeltaMs": {
+            "estimate": 0,
+            "ciLow": 0,
+            "ciHigh": 0,
+            "nTraces": 16
+          },
+          "stallReductionFraction": {
+            "estimate": null,
+            "ciLow": null,
+            "ciHigh": null,
+            "nTraces": 16
+          },
+          "bitrateDeltaKbps": {
+            "estimate": -1278.744375,
+            "ciLow": -1524.3874843749993,
+            "ciHigh": -1016.9921093750003,
+            "nTraces": 16
+          },
+          "bitrateRelativeChange": {
+            "estimate": -0.6218607822046124,
+            "ciLow": -0.6611845660524003,
+            "ciHigh": -0.5631385173854534,
+            "nTraces": 16
+          },
+          "startupDeltaMs": {
+            "estimate": 30,
+            "ciLow": 12.434375000000001,
+            "ciHigh": 49.6875,
+            "nTraces": 16
+          }
+        }
+      }
+    },
+    "steady": {
+      "label": "steady",
+      "scripts": ["steady-fast", "steady-constrained"],
+      "traceCount": 8,
+      "arms": {
+        "a": {
+          "arm": "a",
+          "runCount": 8,
+          "completedCount": 8,
+          "failedCount": 0,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 0,
+            "timeout": 0
+          },
+          "completionRate": 1,
+          "totalPlayedMs": 471656,
+          "totalPlayedMinutes": 7.861,
+          "totalRebufferMs": 0,
+          "meanRebufferMs": 0,
+          "totalRebufferCount": 0,
+          "rebufferRatio": 0,
+          "rebufferPercent": 0,
+          "stalledSecondsPerPlayedMinute": 0,
+          "startupMedianMs": 326.5,
+          "startupP95Ms": 2523.95,
+          "timeWeightedBitrateKbps": 1745.76,
+          "minutesPerTier": {
+            "360p": 3.6301,
+            "720p": 3.8415,
+            "480p": 0.3894
+          },
+          "totalQualitySwitches": 32,
+          "qualitySwitchesPerMinute": 4.0708,
+          "totalDeliveredBytes": 178845340,
+          "model": {
+            "predictionCount": 0,
+            "p50MaeMs": null,
+            "p50MedAeMs": null,
+            "p90PinballLossMs": null,
+            "p90EmpiricalCoverage": null,
+            "decisionCount": 0,
+            "fallbackCount": 0,
+            "fallbackRate": null,
+            "inferenceLatency": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          }
+        },
+        "b": {
+          "arm": "b",
+          "runCount": 8,
+          "completedCount": 8,
+          "failedCount": 0,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 0,
+            "timeout": 0
+          },
+          "completionRate": 1,
+          "totalPlayedMs": 468615,
+          "totalPlayedMinutes": 7.81,
+          "totalRebufferMs": 0,
+          "meanRebufferMs": 0,
+          "totalRebufferCount": 0,
+          "rebufferRatio": 0,
+          "rebufferPercent": 0,
+          "stalledSecondsPerPlayedMinute": 0,
+          "startupMedianMs": 445,
+          "startupP95Ms": 3772.6000000000004,
+          "timeWeightedBitrateKbps": 1762.93,
+          "minutesPerTier": {
+            "360p": 3.4115,
+            "720p": 3.8367,
+            "480p": 0.5621
+          },
+          "totalQualitySwitches": 37,
+          "qualitySwitchesPerMinute": 4.7374,
+          "totalDeliveredBytes": 187944096,
+          "model": {
+            "predictionCount": 382,
+            "p50MaeMs": 104.98,
+            "p50MedAeMs": 50.07,
+            "p90PinballLossMs": null,
+            "p90EmpiricalCoverage": null,
+            "decisionCount": 404,
+            "fallbackCount": 0,
+            "fallbackRate": 0,
+            "inferenceLatency": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          }
+        },
+        "c": {
+          "arm": "c",
+          "runCount": 8,
+          "completedCount": 8,
+          "failedCount": 0,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 0,
+            "timeout": 0
+          },
+          "completionRate": 1,
+          "totalPlayedMs": 468587,
+          "totalPlayedMinutes": 7.81,
+          "totalRebufferMs": 0,
+          "meanRebufferMs": 0,
+          "totalRebufferCount": 0,
+          "rebufferRatio": 0,
+          "rebufferPercent": 0,
+          "stalledSecondsPerPlayedMinute": 0,
+          "startupMedianMs": 428,
+          "startupP95Ms": 3777.2000000000003,
+          "timeWeightedBitrateKbps": 1656.67,
+          "minutesPerTier": {
+            "360p": 3.0167,
+            "480p": 1.7406,
+            "720p": 3.0523
+          },
+          "totalQualitySwitches": 64,
+          "qualitySwitchesPerMinute": 8.1948,
+          "totalDeliveredBytes": 158928903,
+          "model": {
+            "predictionCount": 353,
+            "p50MaeMs": 6624.9,
+            "p50MedAeMs": 154.6,
+            "p90PinballLossMs": 948.56,
+            "p90EmpiricalCoverage": 0.7818,
+            "decisionCount": 372,
+            "fallbackCount": 12,
+            "fallbackRate": 0.0323,
+            "inferenceLatency": {
+              "count": 1116,
+              "p50Ms": 0,
+              "p95Ms": 0.1,
+              "maxMs": 0.6
+            }
+          }
+        },
+        "lowest": {
+          "arm": "lowest",
+          "runCount": 8,
+          "completedCount": 8,
+          "failedCount": 0,
+          "failureBreakdown": {
+            "startup_failure": 0,
+            "playback_failure": 0,
+            "timeout": 0
+          },
+          "completionRate": 1,
+          "totalPlayedMs": 471824,
+          "totalPlayedMinutes": 7.864,
+          "totalRebufferMs": 0,
+          "meanRebufferMs": 0,
+          "totalRebufferCount": 0,
+          "rebufferRatio": 0,
+          "rebufferPercent": 0,
+          "stalledSecondsPerPlayedMinute": 0,
+          "startupMedianMs": 329.5,
+          "startupP95Ms": 2530.1,
+          "timeWeightedBitrateKbps": 777.53,
+          "minutesPerTier": {
+            "360p": 7.8635
+          },
+          "totalQualitySwitches": 0,
+          "qualitySwitchesPerMinute": 0,
+          "totalDeliveredBytes": 67329171,
+          "model": {
+            "predictionCount": 0,
+            "p50MaeMs": null,
+            "p50MedAeMs": null,
+            "p90PinballLossMs": null,
+            "p90EmpiricalCoverage": null,
+            "decisionCount": 0,
+            "fallbackCount": 0,
+            "fallbackRate": null,
+            "inferenceLatency": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          }
+        }
+      },
+      "comparisons": {
+        "aVsC": {
+          "baseline": "a",
+          "candidate": "c",
+          "nTraces": 8,
+          "stallDeltaMs": {
+            "estimate": 0,
+            "ciLow": 0,
+            "ciHigh": 0,
+            "nTraces": 8
+          },
+          "stallReductionFraction": {
+            "estimate": null,
+            "ciLow": null,
+            "ciHigh": null,
+            "nTraces": 8
+          },
+          "bitrateDeltaKbps": {
+            "estimate": -87.95125000000006,
+            "ciLow": -353.93840625000007,
+            "ciHigh": 155.76874999999998,
+            "nTraces": 8
+          },
+          "bitrateRelativeChange": {
+            "estimate": -0.0507123119036741,
+            "ciLow": -0.17873021393273833,
+            "ciHigh": 0.12580434234660431,
+            "nTraces": 8
+          },
+          "startupDeltaMs": {
+            "estimate": 372.625,
+            "ciLow": 66.7375,
+            "ciHigh": 791.0062499999999,
+            "nTraces": 8
+          }
+        },
+        "bVsC": {
+          "baseline": "b",
+          "candidate": "c",
+          "nTraces": 8,
+          "stallDeltaMs": {
+            "estimate": 0,
+            "ciLow": 0,
+            "ciHigh": 0,
+            "nTraces": 8
+          },
+          "stallReductionFraction": {
+            "estimate": null,
+            "ciLow": null,
+            "ciHigh": null,
+            "nTraces": 8
+          },
+          "bitrateDeltaKbps": {
+            "estimate": -99.28875,
+            "ciLow": -371.488125,
+            "ciHigh": 166.81121875,
+            "nTraces": 8
+          },
+          "bitrateRelativeChange": {
+            "estimate": -0.056877647645153344,
+            "ciLow": -0.18365486949940524,
+            "ciHigh": 0.11926451961272104,
+            "nTraces": 8
+          },
+          "startupDeltaMs": {
+            "estimate": -6.625,
+            "ciLow": -25.253124999999997,
+            "ciHigh": 12.628124999999983,
+            "nTraces": 8
+          }
+        },
+        "aVsLowest": {
+          "baseline": "a",
+          "candidate": "lowest",
+          "nTraces": 8,
+          "stallDeltaMs": {
+            "estimate": 0,
+            "ciLow": 0,
+            "ciHigh": 0,
+            "nTraces": 8
+          },
+          "stallReductionFraction": {
+            "estimate": null,
+            "ciLow": null,
+            "ciHigh": null,
+            "nTraces": 8
+          },
+          "bitrateDeltaKbps": {
+            "estimate": -956.7425000000001,
+            "ciLow": -1628.2472500000001,
+            "ciHigh": -285.41528124999996,
+            "nTraces": 8
+          },
+          "bitrateRelativeChange": {
+            "estimate": -0.5516536043717486,
+            "ciLow": -0.6770652261188482,
+            "ciHigh": -0.26709883758744785,
+            "nTraces": 8
+          },
+          "startupDeltaMs": {
+            "estimate": 1.25,
+            "ciLow": -21.75,
+            "ciHigh": 21.628124999999983,
+            "nTraces": 8
+          }
+        }
+      }
+    },
+    "byScript": {
+      "steady-fast": {
+        "label": "steady-fast",
+        "scripts": ["steady-fast"],
+        "traceCount": 4,
+        "arms": {
+          "a": {
+            "arm": "a",
+            "runCount": 4,
+            "completedCount": 4,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 238852,
+            "totalPlayedMinutes": 3.981,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 30.5,
+            "startupP95Ms": 39.55,
+            "timeWeightedBitrateKbps": 2632.86,
+            "minutesPerTier": {
+              "360p": 0.1394,
+              "720p": 3.8415
+            },
+            "totalQualitySwitches": 4,
+            "qualitySwitchesPerMinute": 1.0048,
+            "totalDeliveredBytes": 143062708,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "b": {
+            "arm": "b",
+            "runCount": 4,
+            "completedCount": 4,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 238620,
+            "totalPlayedMinutes": 3.977,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 86.5,
+            "startupP95Ms": 129.5,
+            "timeWeightedBitrateKbps": 2632.31,
+            "minutesPerTier": {
+              "360p": 0.1404,
+              "720p": 3.8367
+            },
+            "totalQualitySwitches": 4,
+            "qualitySwitchesPerMinute": 1.0058,
+            "totalDeliveredBytes": 146671254,
+            "model": {
+              "predictionCount": 216,
+              "p50MaeMs": 28.51,
+              "p50MedAeMs": 13.65,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 224,
+              "fallbackCount": 0,
+              "fallbackRate": 0,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "c": {
+            "arm": "c",
+            "runCount": 4,
+            "completedCount": 4,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 238647,
+            "totalPlayedMinutes": 3.977,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 73,
+            "startupP95Ms": 87.9,
+            "timeWeightedBitrateKbps": 2269.24,
+            "minutesPerTier": {
+              "360p": 0.632,
+              "480p": 0.3594,
+              "720p": 2.9859
+            },
+            "totalQualitySwitches": 11,
+            "qualitySwitchesPerMinute": 2.7656,
+            "totalDeliveredBytes": 117456344,
+            "model": {
+              "predictionCount": 207,
+              "p50MaeMs": 11153.66,
+              "p50MedAeMs": 100.86,
+              "p90PinballLossMs": 1555.46,
+              "p90EmpiricalCoverage": 0.9522,
+              "decisionCount": 214,
+              "fallbackCount": 6,
+              "fallbackRate": 0.028,
+              "inferenceLatency": {
+                "count": 642,
+                "p50Ms": 0,
+                "p95Ms": 0.1,
+                "maxMs": 0.4
+              }
+            }
+          },
+          "lowest": {
+            "arm": "lowest",
+            "runCount": 4,
+            "completedCount": 4,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 238905,
+            "totalPlayedMinutes": 3.982,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 35,
+            "startupP95Ms": 67.99999999999999,
+            "timeWeightedBitrateKbps": 777.57,
+            "minutesPerTier": {
+              "360p": 3.9816
+            },
+            "totalQualitySwitches": 0,
+            "qualitySwitchesPerMinute": 0,
+            "totalDeliveredBytes": 34242288,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          }
+        },
+        "comparisons": {
+          "aVsC": {
+            "baseline": "a",
+            "candidate": "c",
+            "nTraces": 4,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 4
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 4
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -363.96000000000015,
+              "ciLow": -729.1300000000001,
+              "ciHigh": 1.254999999999768,
+              "nTraces": 4
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.13823645589620492,
+              "ciLow": -0.2742559453842754,
+              "ciHigh": 0.00046410208711678745,
+              "nTraces": 4
+            },
+            "startupDeltaMs": {
+              "estimate": 34,
+              "ciLow": -3.75,
+              "ciHigh": 64.5,
+              "nTraces": 4
+            }
+          },
+          "bVsC": {
+            "baseline": "b",
+            "candidate": "c",
+            "nTraces": 4,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 4
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 4
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -363.4125,
+              "ciLow": -727.135,
+              "ciHigh": 0.30999999999994543,
+              "nTraces": 4
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.13805721731582157,
+              "ciLow": -0.2737109366177567,
+              "ciHigh": 0.0001188611567490881,
+              "nTraces": 4
+            },
+            "startupDeltaMs": {
+              "estimate": -28,
+              "ciLow": -43.25,
+              "ciHigh": -9.5,
+              "nTraces": 4
+            }
+          },
+          "aVsLowest": {
+            "baseline": "a",
+            "candidate": "lowest",
+            "nTraces": 4,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 4
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 4
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -1855.305,
+              "ciLow": -1875.545,
+              "ciHigh": -1835.065,
+              "nTraces": 4
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.7046675123818785,
+              "ciLow": -0.7054700356393933,
+              "ciHigh": -0.7038491706572415,
+              "nTraces": 4
+            },
+            "startupDeltaMs": {
+              "estimate": 11.25,
+              "ciLow": -11.531249999999998,
+              "ciHigh": 36.75,
+              "nTraces": 4
+            }
+          }
+        }
+      },
+      "steady-constrained": {
+        "label": "steady-constrained",
+        "scripts": ["steady-constrained"],
+        "traceCount": 4,
+        "arms": {
+          "a": {
+            "arm": "a",
+            "runCount": 4,
+            "completedCount": 4,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 232804,
+            "totalPlayedMinutes": 3.88,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 1590,
+            "startupP95Ms": 2524.55,
+            "timeWeightedBitrateKbps": 835.61,
+            "minutesPerTier": {
+              "360p": 3.4907,
+              "480p": 0.3894
+            },
+            "totalQualitySwitches": 28,
+            "qualitySwitchesPerMinute": 7.2164,
+            "totalDeliveredBytes": 35782632,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "b": {
+            "arm": "b",
+            "runCount": 4,
+            "completedCount": 4,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 229995,
+            "totalPlayedMinutes": 3.833,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 2287,
+            "startupP95Ms": 3773.4,
+            "timeWeightedBitrateKbps": 860.95,
+            "minutesPerTier": {
+              "360p": 3.2711,
+              "480p": 0.5621
+            },
+            "totalQualitySwitches": 33,
+            "qualitySwitchesPerMinute": 8.6089,
+            "totalDeliveredBytes": 41272842,
+            "model": {
+              "predictionCount": 166,
+              "p50MaeMs": 204.49,
+              "p50MedAeMs": 101.06,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 180,
+              "fallbackCount": 0,
+              "fallbackRate": 0,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "c": {
+            "arm": "c",
+            "runCount": 4,
+            "completedCount": 4,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 229940,
+            "totalPlayedMinutes": 3.832,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 2308.5,
+            "startupP95Ms": 3778.8,
+            "timeWeightedBitrateKbps": 1020.91,
+            "minutesPerTier": {
+              "360p": 2.3847,
+              "480p": 1.3812,
+              "720p": 0.0664
+            },
+            "totalQualitySwitches": 53,
+            "qualitySwitchesPerMinute": 13.8297,
+            "totalDeliveredBytes": 41472559,
+            "model": {
+              "predictionCount": 146,
+              "p50MaeMs": 203.98,
+              "p50MedAeMs": 171.7,
+              "p90PinballLossMs": 88.08,
+              "p90EmpiricalCoverage": 0.5402,
+              "decisionCount": 158,
+              "fallbackCount": 6,
+              "fallbackRate": 0.038,
+              "inferenceLatency": {
+                "count": 474,
+                "p50Ms": 0,
+                "p95Ms": 0.1,
+                "maxMs": 0.6
+              }
+            }
+          },
+          "lowest": {
+            "arm": "lowest",
+            "runCount": 4,
+            "completedCount": 4,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 232919,
+            "totalPlayedMinutes": 3.882,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 1580,
+            "startupP95Ms": 2532.9,
+            "timeWeightedBitrateKbps": 777.48,
+            "minutesPerTier": {
+              "360p": 3.8819
+            },
+            "totalQualitySwitches": 0,
+            "qualitySwitchesPerMinute": 0,
+            "totalDeliveredBytes": 33086883,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          }
+        },
+        "comparisons": {
+          "aVsC": {
+            "baseline": "a",
+            "candidate": "c",
+            "nTraces": 4,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 4
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 4
+            },
+            "bitrateDeltaKbps": {
+              "estimate": 188.05750000000003,
+              "ciLow": 83.54500000000002,
+              "ciHigh": 326.1550000000001,
+              "nTraces": 4
+            },
+            "bitrateRelativeChange": {
+              "estimate": 0.2250151061016684,
+              "ciLow": 0.10100771960368277,
+              "ciHigh": 0.3850537904165991,
+              "nTraces": 4
+            },
+            "startupDeltaMs": {
+              "estimate": 711.25,
+              "ciLow": 170,
+              "ciHigh": 1252.5,
+              "nTraces": 4
+            }
+          },
+          "bVsC": {
+            "baseline": "b",
+            "candidate": "c",
+            "nTraces": 4,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 4
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 4
+            },
+            "bitrateDeltaKbps": {
+              "estimate": 164.83500000000004,
+              "ciLow": -24.264999999999986,
+              "ciHigh": 354.42750000000007,
+              "nTraces": 4
+            },
+            "bitrateRelativeChange": {
+              "estimate": 0.19189676097453082,
+              "ciLow": -0.025953953525683745,
+              "ciHigh": 0.4520069473711099,
+              "nTraces": 4
+            },
+            "startupDeltaMs": {
+              "estimate": 14.75,
+              "ciLow": 1,
+              "ciHigh": 33.25,
+              "nTraces": 4
+            }
+          },
+          "aVsLowest": {
+            "baseline": "a",
+            "candidate": "lowest",
+            "nTraces": 4,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 4
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 4
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -58.18000000000001,
+              "ciLow": -66.73500000000001,
+              "ciHigh": -52.63499999999999,
+              "nTraces": 4
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.06961370258030185,
+              "ciLow": -0.07878635833714566,
+              "ciHigh": -0.06338879803147827,
+              "nTraces": 4
+            },
+            "startupDeltaMs": {
+              "estimate": -8.75,
+              "ciLow": -50,
+              "ciHigh": 19.25,
+              "nTraces": 4
+            }
+          }
+        }
+      },
+      "gradual-slowdown": {
+        "label": "gradual-slowdown",
+        "scripts": ["gradual-slowdown"],
+        "traceCount": 4,
+        "arms": {
+          "a": {
+            "arm": "a",
+            "runCount": 4,
+            "completedCount": 4,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 237605,
+            "totalPlayedMinutes": 3.96,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 367.5,
+            "startupP95Ms": 588.7,
+            "timeWeightedBitrateKbps": 2630.97,
+            "minutesPerTier": {
+              "360p": 0.1425,
+              "720p": 3.8176
+            },
+            "totalQualitySwitches": 4,
+            "qualitySwitchesPerMinute": 1.0101,
+            "totalDeliveredBytes": 104209917,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "b": {
+            "arm": "b",
+            "runCount": 4,
+            "completedCount": 4,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 236852,
+            "totalPlayedMinutes": 3.948,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 565.5,
+            "startupP95Ms": 883.15,
+            "timeWeightedBitrateKbps": 2598.44,
+            "minutesPerTier": {
+              "360p": 0.2095,
+              "720p": 3.738
+            },
+            "totalQualitySwitches": 4,
+            "qualitySwitchesPerMinute": 1.0133,
+            "totalDeliveredBytes": 104992332,
+            "model": {
+              "predictionCount": 150,
+              "p50MaeMs": 292.8,
+              "p50MedAeMs": 133.25,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 164,
+              "fallbackCount": 0,
+              "fallbackRate": 0,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "c": {
+            "arm": "c",
+            "runCount": 4,
+            "completedCount": 4,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 236819,
+            "totalPlayedMinutes": 3.947,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 542.5,
+            "startupP95Ms": 869.95,
+            "timeWeightedBitrateKbps": 2598.17,
+            "minutesPerTier": {
+              "360p": 0.21,
+              "720p": 3.737
+            },
+            "totalQualitySwitches": 4,
+            "qualitySwitchesPerMinute": 1.0134,
+            "totalDeliveredBytes": 97759271,
+            "model": {
+              "predictionCount": 147,
+              "p50MaeMs": 1300.6,
+              "p50MedAeMs": 45.96,
+              "p90PinballLossMs": 171.7,
+              "p90EmpiricalCoverage": 0.8043,
+              "decisionCount": 159,
+              "fallbackCount": 6,
+              "fallbackRate": 0.0377,
+              "inferenceLatency": {
+                "count": 477,
+                "p50Ms": 0,
+                "p95Ms": 0.1,
+                "maxMs": 0.3
+              }
+            }
+          },
+          "lowest": {
+            "arm": "lowest",
+            "runCount": 4,
+            "completedCount": 4,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 237751,
+            "totalPlayedMinutes": 3.963,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 390.5,
+            "startupP95Ms": 571.95,
+            "timeWeightedBitrateKbps": 777.55,
+            "minutesPerTier": {
+              "360p": 3.9625
+            },
+            "totalQualitySwitches": 0,
+            "qualitySwitchesPerMinute": 0,
+            "totalDeliveredBytes": 33260312,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          }
+        },
+        "comparisons": {
+          "aVsC": {
+            "baseline": "a",
+            "candidate": "c",
+            "nTraces": 4,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 4
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 4
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -32.57000000000005,
+              "ciLow": -65.57000000000016,
+              "ciHigh": 0.43000000000006366,
+              "nTraces": 4
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.012379017622141665,
+              "ciLow": -0.02520105693009855,
+              "ciHigh": 0.0001654043619760182,
+              "nTraces": 4
+            },
+            "startupDeltaMs": {
+              "estimate": 182.25,
+              "ciLow": 99,
+              "ciHigh": 265.5,
+              "nTraces": 4
+            }
+          },
+          "bVsC": {
+            "baseline": "b",
+            "candidate": "c",
+            "nTraces": 4,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 4
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 4
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -0.24750000000005912,
+              "ciLow": -0.5600000000000591,
+              "ciHigh": 0.0025000000000545697,
+              "nTraces": 4
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.00009523837009646018,
+              "ciLow": -0.00021292370867471928,
+              "ciHigh": 9.506833036452315e-7,
+              "nTraces": 4
+            },
+            "startupDeltaMs": {
+              "estimate": -14.5,
+              "ciLow": -30,
+              "ciHigh": -4.5,
+              "nTraces": 4
+            }
+          },
+          "aVsLowest": {
+            "baseline": "a",
+            "candidate": "lowest",
+            "nTraces": 4,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 4
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 4
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -1853.49,
+              "ciLow": -1877.225,
+              "ciHigh": -1829.755,
+              "nTraces": 4
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.7044637817765811,
+              "ciLow": -0.7056560367333207,
+              "ciHigh": -0.703244611445568,
+              "nTraces": 4
+            },
+            "startupDeltaMs": {
+              "estimate": 25.25,
+              "ciLow": -19.75,
+              "ciHigh": 69,
+              "nTraces": 4
+            }
+          }
+        }
+      },
+      "repeated-dips": {
+        "label": "repeated-dips",
+        "scripts": ["repeated-dips"],
+        "traceCount": 4,
+        "arms": {
+          "a": {
+            "arm": "a",
+            "runCount": 4,
+            "completedCount": 4,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 237288,
+            "totalPlayedMinutes": 3.955,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 407.5,
+            "startupP95Ms": 664.9499999999999,
+            "timeWeightedBitrateKbps": 1969.91,
+            "minutesPerTier": {
+              "360p": 0.4214,
+              "480p": 1.5453,
+              "720p": 1.9881
+            },
+            "totalQualitySwitches": 34,
+            "qualitySwitchesPerMinute": 8.5971,
+            "totalDeliveredBytes": 88533429,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "b": {
+            "arm": "b",
+            "runCount": 4,
+            "completedCount": 4,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 236415,
+            "totalPlayedMinutes": 3.94,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 632,
+            "startupP95Ms": 1048.5,
+            "timeWeightedBitrateKbps": 1654.5,
+            "minutesPerTier": {
+              "360p": 0.8938,
+              "480p": 1.7889,
+              "720p": 1.2576
+            },
+            "totalQualitySwitches": 29,
+            "qualitySwitchesPerMinute": 7.3599,
+            "totalDeliveredBytes": 85267575,
+            "model": {
+              "predictionCount": 201,
+              "p50MaeMs": 329.97,
+              "p50MedAeMs": 223.61,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 215,
+              "fallbackCount": 0,
+              "fallbackRate": 0,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "c": {
+            "arm": "c",
+            "runCount": 4,
+            "completedCount": 4,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 236445,
+            "totalPlayedMinutes": 3.941,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 652.5,
+            "startupP95Ms": 1038.3,
+            "timeWeightedBitrateKbps": 1500.47,
+            "minutesPerTier": {
+              "360p": 1.9442,
+              "720p": 1.2616,
+              "480p": 0.7348
+            },
+            "totalQualitySwitches": 10,
+            "qualitySwitchesPerMinute": 2.5376,
+            "totalDeliveredBytes": 56788698,
+            "model": {
+              "predictionCount": 150,
+              "p50MaeMs": 16731.92,
+              "p50MedAeMs": 4919.46,
+              "p90PinballLossMs": 1792.18,
+              "p90EmpiricalCoverage": 0.7737,
+              "decisionCount": 160,
+              "fallbackCount": 6,
+              "fallbackRate": 0.0375,
+              "inferenceLatency": {
+                "count": 480,
+                "p50Ms": 0,
+                "p95Ms": 0.1,
+                "maxMs": 0.5
+              }
+            }
+          },
+          "lowest": {
+            "arm": "lowest",
+            "runCount": 4,
+            "completedCount": 4,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 237392,
+            "totalPlayedMinutes": 3.957,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 447,
+            "startupP95Ms": 698.9499999999999,
+            "timeWeightedBitrateKbps": 777.55,
+            "minutesPerTier": {
+              "360p": 3.9566
+            },
+            "totalQualitySwitches": 0,
+            "qualitySwitchesPerMinute": 0,
+            "totalDeliveredBytes": 33690245,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          }
+        },
+        "comparisons": {
+          "aVsC": {
+            "baseline": "a",
+            "candidate": "c",
+            "nTraces": 4,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 4
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 4
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -469.41249999999997,
+              "ciLow": -536.9224999999999,
+              "ciHigh": -404.63,
+              "nTraces": 4
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.23828710953859114,
+              "ciLow": -0.26256341919630294,
+              "ciHigh": -0.21226491803278685,
+              "nTraces": 4
+            },
+            "startupDeltaMs": {
+              "estimate": 244.25,
+              "ciLow": 112,
+              "ciHigh": 376.5,
+              "nTraces": 4
+            }
+          },
+          "bVsC": {
+            "baseline": "b",
+            "candidate": "c",
+            "nTraces": 4,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 4
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 4
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -154.8125,
+              "ciLow": -321.705,
+              "ciHigh": -34.99000000000001,
+              "nTraces": 4
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.0935228003830016,
+              "ciLow": -0.17643864917115717,
+              "ciHigh": -0.02291473609414755,
+              "nTraces": 4
+            },
+            "startupDeltaMs": {
+              "estimate": 10,
+              "ciLow": -9,
+              "ciHigh": 27,
+              "nTraces": 4
+            }
+          },
+          "aVsLowest": {
+            "baseline": "a",
+            "candidate": "lowest",
+            "nTraces": 4,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 4
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 4
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -1192.37,
+              "ciLow": -1264.6225,
+              "ciHigh": -1125.9475,
+              "nTraces": 4
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.605280858095023,
+              "ciLow": -0.6198032513709792,
+              "ciHigh": -0.5906609836065574,
+              "nTraces": 4
+            },
+            "startupDeltaMs": {
+              "estimate": 41,
+              "ciLow": 34,
+              "ciHigh": 48,
+              "nTraces": 4
+            }
+          }
+        }
+      },
+      "outage": {
+        "label": "outage",
+        "scripts": ["outage"],
+        "traceCount": 4,
+        "arms": {
+          "a": {
+            "arm": "a",
+            "runCount": 4,
+            "completedCount": 4,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 236725,
+            "totalPlayedMinutes": 3.945,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 550.5,
+            "startupP95Ms": 879.9,
+            "timeWeightedBitrateKbps": 2367.94,
+            "minutesPerTier": {
+              "360p": 0.4772,
+              "480p": 0.2965,
+              "720p": 3.1717
+            },
+            "totalQualitySwitches": 24,
+            "qualitySwitchesPerMinute": 6.083,
+            "totalDeliveredBytes": 104361212,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "b": {
+            "arm": "b",
+            "runCount": 4,
+            "completedCount": 4,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 235790,
+            "totalPlayedMinutes": 3.93,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 819,
+            "startupP95Ms": 1331.45,
+            "timeWeightedBitrateKbps": 2362.99,
+            "minutesPerTier": {
+              "360p": 0.64,
+              "720p": 3.2191,
+              "480p": 0.0708
+            },
+            "totalQualitySwitches": 18,
+            "qualitySwitchesPerMinute": 4.5803,
+            "totalDeliveredBytes": 99751457,
+            "model": {
+              "predictionCount": 167,
+              "p50MaeMs": 227.43,
+              "p50MedAeMs": 40.07,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 181,
+              "fallbackCount": 0,
+              "fallbackRate": 0,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "c": {
+            "arm": "c",
+            "runCount": 4,
+            "completedCount": 4,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 235815,
+            "totalPlayedMinutes": 3.93,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 828.5,
+            "startupP95Ms": 1341.9499999999998,
+            "timeWeightedBitrateKbps": 2048.2,
+            "minutesPerTier": {
+              "360p": 1.2283,
+              "480p": 0.1328,
+              "720p": 2.5691
+            },
+            "totalQualitySwitches": 14,
+            "qualitySwitchesPerMinute": 3.5621,
+            "totalDeliveredBytes": 83178302,
+            "model": {
+              "predictionCount": 157,
+              "p50MaeMs": 7134.35,
+              "p50MedAeMs": 190.63,
+              "p90PinballLossMs": 807.65,
+              "p90EmpiricalCoverage": 0.8473,
+              "decisionCount": 167,
+              "fallbackCount": 6,
+              "fallbackRate": 0.0359,
+              "inferenceLatency": {
+                "count": 501,
+                "p50Ms": 0,
+                "p95Ms": 0.1,
+                "maxMs": 0.4
+              }
+            }
+          },
+          "lowest": {
+            "arm": "lowest",
+            "runCount": 4,
+            "completedCount": 4,
+            "failedCount": 0,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 0,
+              "timeout": 0
+            },
+            "completionRate": 1,
+            "totalPlayedMs": 236885,
+            "totalPlayedMinutes": 3.948,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 564,
+            "startupP95Ms": 888.8,
+            "timeWeightedBitrateKbps": 777.55,
+            "minutesPerTier": {
+              "360p": 3.9481
+            },
+            "totalQualitySwitches": 0,
+            "qualitySwitchesPerMinute": 0,
+            "totalDeliveredBytes": 34176222,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          }
+        },
+        "comparisons": {
+          "aVsC": {
+            "baseline": "a",
+            "candidate": "c",
+            "nTraces": 4,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 4
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 4
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -324.3525000000001,
+              "ciLow": -910.9950000000001,
+              "ciHigh": 262.28999999999996,
+              "nTraces": 4
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.13694079947309756,
+              "ciLow": -0.36410162128027784,
+              "ciHigh": 0.1173512416753725,
+              "nTraces": 4
+            },
+            "startupDeltaMs": {
+              "estimate": 311.5,
+              "ciLow": 158.5,
+              "ciHigh": 464.5,
+              "nTraces": 4
+            }
+          },
+          "bVsC": {
+            "baseline": "b",
+            "candidate": "c",
+            "nTraces": 4,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 4
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 4
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -319.18500000000006,
+              "ciLow": -838.8825000000002,
+              "ciHigh": 184.90499999999997,
+              "nTraces": 4
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.13505374160237876,
+              "ciLow": -0.340997342931639,
+              "ciHigh": 0.07995995623726998,
+              "nTraces": 4
+            },
+            "startupDeltaMs": {
+              "estimate": 5.75,
+              "ciLow": -17.75,
+              "ciHigh": 22,
+              "nTraces": 4
+            }
+          },
+          "aVsLowest": {
+            "baseline": "a",
+            "candidate": "lowest",
+            "nTraces": 4,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 4
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 4
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -1590.9850000000001,
+              "ciLow": -1719.005,
+              "ciHigh": -1462.9650000000001,
+              "nTraces": 4
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.6717098152463945,
+              "ciLow": -0.6870427472037761,
+              "ciHigh": -0.6545455765664394,
+              "nTraces": 4
+            },
+            "startupDeltaMs": {
+              "estimate": 42.25,
+              "ciLow": 0.5,
+              "ciHigh": 104,
+              "nTraces": 4
+            }
+          }
+        }
+      },
+      "recovery": {
+        "label": "recovery",
+        "scripts": ["recovery"],
+        "traceCount": 4,
+        "arms": {
+          "a": {
+            "arm": "a",
+            "runCount": 4,
+            "completedCount": 0,
+            "failedCount": 4,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 4,
+              "timeout": 0
+            },
+            "completionRate": 0,
+            "totalPlayedMs": 69459,
+            "totalPlayedMinutes": 1.158,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 759.5,
+            "startupP95Ms": 1229.3,
+            "timeWeightedBitrateKbps": 1255.11,
+            "minutesPerTier": {
+              "360p": 0.2035,
+              "480p": 0.9542
+            },
+            "totalQualitySwitches": 5,
+            "qualitySwitchesPerMinute": 4.3191,
+            "totalDeliveredBytes": 20226543,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "b": {
+            "arm": "b",
+            "runCount": 4,
+            "completedCount": 0,
+            "failedCount": 4,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 4,
+              "timeout": 0
+            },
+            "completionRate": 0,
+            "totalPlayedMs": 67069,
+            "totalPlayedMinutes": 1.118,
+            "totalRebufferMs": 43,
+            "meanRebufferMs": 10.75,
+            "totalRebufferCount": 1,
+            "rebufferRatio": 0.000641,
+            "rebufferPercent": 0.064,
+            "stalledSecondsPerPlayedMinute": 0.0385,
+            "startupMedianMs": 1149.5,
+            "startupP95Ms": 1845.55,
+            "timeWeightedBitrateKbps": 1528.18,
+            "minutesPerTier": {
+              "360p": 0.6363,
+              "480p": 0.0664,
+              "720p": 0.4152
+            },
+            "totalQualitySwitches": 19,
+            "qualitySwitchesPerMinute": 16.9974,
+            "totalDeliveredBytes": 18783887,
+            "model": {
+              "predictionCount": 39,
+              "p50MaeMs": 819.16,
+              "p50MedAeMs": 324.03,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 53,
+              "fallbackCount": 0,
+              "fallbackRate": 0,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          },
+          "c": {
+            "arm": "c",
+            "runCount": 4,
+            "completedCount": 0,
+            "failedCount": 4,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 4,
+              "timeout": 0
+            },
+            "completionRate": 0,
+            "totalPlayedMs": 67118,
+            "totalPlayedMinutes": 1.119,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 1159.5,
+            "startupP95Ms": 1837.3999999999999,
+            "timeWeightedBitrateKbps": 1553.03,
+            "minutesPerTier": {
+              "360p": 0.497,
+              "480p": 0.2453,
+              "720p": 0.3764
+            },
+            "totalQualitySwitches": 20,
+            "qualitySwitchesPerMinute": 17.879,
+            "totalDeliveredBytes": 18264493,
+            "model": {
+              "predictionCount": 37,
+              "p50MaeMs": 282.41,
+              "p50MedAeMs": 101.33,
+              "p90PinballLossMs": 107.4,
+              "p90EmpiricalCoverage": 0.5541,
+              "decisionCount": 49,
+              "fallbackCount": 6,
+              "fallbackRate": 0.1224,
+              "inferenceLatency": {
+                "count": 147,
+                "p50Ms": 0,
+                "p95Ms": 0.185,
+                "maxMs": 0.3
+              }
+            }
+          },
+          "lowest": {
+            "arm": "lowest",
+            "runCount": 4,
+            "completedCount": 0,
+            "failedCount": 4,
+            "failureBreakdown": {
+              "startup_failure": 0,
+              "playback_failure": 4,
+              "timeout": 0
+            },
+            "completionRate": 0,
+            "totalPlayedMs": 68578,
+            "totalPlayedMinutes": 1.143,
+            "totalRebufferMs": 0,
+            "meanRebufferMs": 0,
+            "totalRebufferCount": 0,
+            "rebufferRatio": 0,
+            "rebufferPercent": 0,
+            "stalledSecondsPerPlayedMinute": 0,
+            "startupMedianMs": 768,
+            "startupP95Ms": 1234,
+            "timeWeightedBitrateKbps": 777.43,
+            "minutesPerTier": {
+              "360p": 1.143
+            },
+            "totalQualitySwitches": 0,
+            "qualitySwitchesPerMinute": 0,
+            "totalDeliveredBytes": 13184704,
+            "model": {
+              "predictionCount": 0,
+              "p50MaeMs": null,
+              "p50MedAeMs": null,
+              "p90PinballLossMs": null,
+              "p90EmpiricalCoverage": null,
+              "decisionCount": 0,
+              "fallbackCount": 0,
+              "fallbackRate": null,
+              "inferenceLatency": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          }
+        },
+        "comparisons": {
+          "aVsC": {
+            "baseline": "a",
+            "candidate": "c",
+            "nTraces": 4,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 4
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 4
+            },
+            "bitrateDeltaKbps": {
+              "estimate": 305.2675,
+              "ciLow": 135.2399999999999,
+              "ciHigh": 451.9100000000001,
+              "nTraces": 4
+            },
+            "bitrateRelativeChange": {
+              "estimate": 0.24310398719447,
+              "ciLow": 0.10870574334303904,
+              "ciHigh": 0.3557860578316047,
+              "nTraces": 4
+            },
+            "startupDeltaMs": {
+              "estimate": 378,
+              "ciLow": 143,
+              "ciHigh": 613,
+              "nTraces": 4
+            }
+          },
+          "bVsC": {
+            "baseline": "b",
+            "candidate": "c",
+            "nTraces": 4,
+            "stallDeltaMs": {
+              "estimate": -10.75,
+              "ciLow": -32.25,
+              "ciHigh": 0,
+              "nTraces": 4
+            },
+            "stallReductionFraction": {
+              "estimate": 1,
+              "ciLow": 1,
+              "ciHigh": 1,
+              "nTraces": 4
+            },
+            "bitrateDeltaKbps": {
+              "estimate": 21.977499999999964,
+              "ciLow": -207.44500000000005,
+              "ciHigh": 251.39999999999998,
+              "nTraces": 4
+            },
+            "bitrateRelativeChange": {
+              "estimate": 0.014280400065627114,
+              "ciLow": -0.12172216517529715,
+              "ciHigh": 0.18300339582673647,
+              "nTraces": 4
+            },
+            "startupDeltaMs": {
+              "estimate": -1.5,
+              "ciLow": -13,
+              "ciHigh": 15.75,
+              "nTraces": 4
+            }
+          },
+          "aVsLowest": {
+            "baseline": "a",
+            "candidate": "lowest",
+            "nTraces": 4,
+            "stallDeltaMs": {
+              "estimate": 0,
+              "ciLow": 0,
+              "ciHigh": 0,
+              "nTraces": 4
+            },
+            "stallReductionFraction": {
+              "estimate": null,
+              "ciLow": null,
+              "ciHigh": null,
+              "nTraces": 4
+            },
+            "bitrateDeltaKbps": {
+              "estimate": -478.13250000000005,
+              "ciLow": -512.15,
+              "ciHigh": -444.115,
+              "nTraces": 4
+            },
+            "bitrateRelativeChange": {
+              "estimate": -0.38076741597864155,
+              "ciLow": -0.39542766256427675,
+              "ciHigh": -0.3651555825971133,
+              "nTraces": 4
+            },
+            "startupDeltaMs": {
+              "estimate": 11.5,
+              "ciLow": -5.25,
+              "ciHigh": 26,
+              "nTraces": 4
+            }
+          }
+        }
+      }
+    },
+    "failures": [
+      {
+        "runKey": "big-buck-bunny__recovery__seed-201__a",
+        "traceKey": "big-buck-bunny:recovery:seed-201",
+        "arm": "a",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      },
+      {
+        "runKey": "big-buck-bunny__recovery__seed-201__b",
+        "traceKey": "big-buck-bunny:recovery:seed-201",
+        "arm": "b",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      },
+      {
+        "runKey": "big-buck-bunny__recovery__seed-201__c",
+        "traceKey": "big-buck-bunny:recovery:seed-201",
+        "arm": "c",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      },
+      {
+        "runKey": "big-buck-bunny__recovery__seed-201__lowest",
+        "traceKey": "big-buck-bunny:recovery:seed-201",
+        "arm": "lowest",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      },
+      {
+        "runKey": "big-buck-bunny__recovery__seed-202__a",
+        "traceKey": "big-buck-bunny:recovery:seed-202",
+        "arm": "a",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      },
+      {
+        "runKey": "big-buck-bunny__recovery__seed-202__b",
+        "traceKey": "big-buck-bunny:recovery:seed-202",
+        "arm": "b",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      },
+      {
+        "runKey": "big-buck-bunny__recovery__seed-202__c",
+        "traceKey": "big-buck-bunny:recovery:seed-202",
+        "arm": "c",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      },
+      {
+        "runKey": "big-buck-bunny__recovery__seed-202__lowest",
+        "traceKey": "big-buck-bunny:recovery:seed-202",
+        "arm": "lowest",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      },
+      {
+        "runKey": "sintel__recovery__seed-201__a",
+        "traceKey": "sintel:recovery:seed-201",
+        "arm": "a",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      },
+      {
+        "runKey": "sintel__recovery__seed-201__b",
+        "traceKey": "sintel:recovery:seed-201",
+        "arm": "b",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      },
+      {
+        "runKey": "sintel__recovery__seed-201__c",
+        "traceKey": "sintel:recovery:seed-201",
+        "arm": "c",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      },
+      {
+        "runKey": "sintel__recovery__seed-201__lowest",
+        "traceKey": "sintel:recovery:seed-201",
+        "arm": "lowest",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      },
+      {
+        "runKey": "sintel__recovery__seed-202__a",
+        "traceKey": "sintel:recovery:seed-202",
+        "arm": "a",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      },
+      {
+        "runKey": "sintel__recovery__seed-202__b",
+        "traceKey": "sintel:recovery:seed-202",
+        "arm": "b",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      },
+      {
+        "runKey": "sintel__recovery__seed-202__c",
+        "traceKey": "sintel:recovery:seed-202",
+        "arm": "c",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      },
+      {
+        "runKey": "sintel__recovery__seed-202__lowest",
+        "traceKey": "sintel:recovery:seed-202",
+        "arm": "lowest",
+        "status": "playback_failure",
+        "errorMessage": "MEDIA_ELEMENT_ERROR: Format error"
+      }
+    ]
+  },
+  "devGateCheck": {
+    "evaluatedOnSplit": "dev",
+    "gatesFrozenAtIso": "2026-12-19T05:00:43.904Z",
+    "overallPassed": false,
+    "gates": [
+      {
+        "id": "stall_reduction_vs_a_unstable",
+        "description": "Policy C stall-time reduction vs Policy A on unstable scripts",
+        "threshold": ">= 15.0% reduction",
+        "actual": "N/A (Policy A had 0.00s stall; Policy C had 0.00s)",
+        "passed": false
+      },
+      {
+        "id": "stall_improvement_vs_b_unstable",
+        "description": "Policy C stall time vs Policy B (ML delta) on unstable scripts",
+        "threshold": "Policy C total stall < Policy B total stall",
+        "actual": "0.04s (B) vs 0.00s (C), delta -0.04s",
+        "passed": true
+      },
+      {
+        "id": "bitrate_regression_vs_a",
+        "description": "Policy C time-weighted video bitrate vs Policy A (all scripts)",
+        "threshold": ">= -5.0%",
+        "actual": "-9.1% (2032 -> 1848 kbps)",
+        "passed": false
+      },
+      {
+        "id": "startup_p95_regression_vs_a",
+        "description": "Policy C p95 startup delay vs Policy A (all scripts)",
+        "threshold": "<= +250 ms",
+        "actual": "+916 ms (1835 -> 2751 ms)",
+        "passed": false
+      },
+      {
+        "id": "completion_rate_no_regression",
+        "description": "Policy C completion rate vs Policy A (all scripts)",
+        "threshold": "Policy C completion rate >= Policy A completion rate",
+        "actual": "83.3% (A) vs 83.3% (C)",
+        "passed": true
+      }
+    ],
+    "recommendation": "One or more frozen benchmark gates failed. Do not enable Policy C for public playback; keep publicDefaultPolicy as Policy A and mlEnabled as false."
+  },
+  "holdoutGateCheck": {
+    "evaluatedOnSplit": "holdout",
+    "gatesFrozenAtIso": "2026-12-19T05:00:43.904Z",
+    "overallPassed": false,
+    "gates": [
+      {
+        "id": "stall_reduction_vs_a_unstable",
+        "description": "Policy C stall-time reduction vs Policy A on unstable scripts",
+        "threshold": ">= 15.0% reduction",
+        "actual": "N/A (Policy A had 0.00s stall; Policy C had 0.00s)",
+        "passed": false
+      },
+      {
+        "id": "stall_improvement_vs_b_unstable",
+        "description": "Policy C stall time vs Policy B (ML delta) on unstable scripts",
+        "threshold": "Policy C total stall < Policy B total stall",
+        "actual": "0.04s (B) vs 0.00s (C), delta -0.04s",
+        "passed": true
+      },
+      {
+        "id": "bitrate_regression_vs_a",
+        "description": "Policy C time-weighted video bitrate vs Policy A (all scripts)",
+        "threshold": ">= -5.0%",
+        "actual": "-8.4% (2046 -> 1875 kbps)",
+        "passed": false
+      },
+      {
+        "id": "startup_p95_regression_vs_a",
+        "description": "Policy C p95 startup delay vs Policy A (all scripts)",
+        "threshold": "<= +250 ms",
+        "actual": "+1153 ms (2328 -> 3482 ms)",
+        "passed": false
+      },
+      {
+        "id": "completion_rate_no_regression",
+        "description": "Policy C completion rate vs Policy A (all scripts)",
+        "threshold": "Policy C completion rate >= Policy A completion rate",
+        "actual": "83.3% (A) vs 83.3% (C)",
+        "passed": true
+      }
+    ],
+    "recommendation": "One or more frozen benchmark gates failed. Do not enable Policy C for public playback; keep publicDefaultPolicy as Policy A and mlEnabled as false."
+  }
+}

@@ -136,8 +136,7 @@ async function executeSingleRun(
         pageErrors.push("page crashed");
       });
 
-      const url =
-        "http://127.0.0.1:" + port + "/" + armQueryString(job.arm, job.clip);
+      const url = "http://127.0.0.1:" + port + "/" + armQueryString(job.arm, job.clip);
 
       // Consistent trace start event: start the network script clock immediately
       // before navigating to the player page.
@@ -186,7 +185,9 @@ async function executeSingleRun(
           return {
             currentTime: video?.currentTime ?? 0,
             ended: video?.ended ?? false,
-            videoError: video?.error ? video.error.message || String(video.error.code) : null,
+            videoError: video?.error
+              ? video.error.message || String(video.error.code)
+              : null,
             uiError:
               errEl && !errEl.hidden && errEl.textContent
                 ? errEl.textContent.trim()
@@ -336,7 +337,8 @@ export async function runBenchmarkManifest(
   }
 
   const weightsPath =
-    options.weightsPath ?? path.join(options.appDir, "models", "mlp-v1", "weights.json");
+    options.weightsPath ??
+    path.join(options.appDir, "models", "mlp-v1", "weights.json");
   const weightsSha256 = await sha256File(weightsPath);
   let modelVersion: string | null = null;
   if (existsSync(weightsPath)) {
@@ -379,7 +381,11 @@ export async function runBenchmarkManifest(
   const browser = await chromium.launch({
     headless: true,
     ...(executablePath ? { executablePath } : {}),
-    args: ["--autoplay-policy=no-user-gesture-required", "--mute-audio", "--disable-gpu"],
+    args: [
+      "--autoplay-policy=no-user-gesture-required",
+      "--mute-audio",
+      "--disable-gpu",
+    ],
   });
 
   const chromiumVersion = browser.version();

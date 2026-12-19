@@ -51,14 +51,26 @@ export type RawLogRecord =
       tMs: number;
       mediaTimeS: number;
       mediaType: "video" | "audio";
-      from: { representationId: string | null; height: number | null; bitrateBps: number | null } | null;
-      to: { representationId: string | null; height: number | null; bitrateBps: number | null };
+      from: {
+        representationId: string | null;
+        height: number | null;
+        bitrateBps: number | null;
+      } | null;
+      to: {
+        representationId: string | null;
+        height: number | null;
+        bitrateBps: number | null;
+      };
     }
   | {
       kind: "quality_sample";
       tMs: number;
       mediaTimeS: number;
-      quality: { representationId: string | null; height: number | null; bitrateBps: number | null };
+      quality: {
+        representationId: string | null;
+        height: number | null;
+        bitrateBps: number | null;
+      };
     }
   | {
       kind: "quality_decision";
@@ -255,14 +267,19 @@ export function summarizeRunLog(input: SummarizeRunInput): BenchmarkRunSummary {
   // 2. Played duration (media time advanced since 0 in no-seek benchmark)
   const playedDurationMs =
     startupDelayMs !== null
-      ? Math.max(log.summary.playedDurationMs, Math.max(0, input.finalMediaTimeS * 1000))
+      ? Math.max(
+          log.summary.playedDurationMs,
+          Math.max(0, input.finalMediaTimeS * 1000),
+        )
       : log.summary.playedDurationMs;
   const playedMediaS = playedDurationMs / 1000;
 
   const totalWatchMs = playedDurationMs + rebufferDurationMs;
   const rebufferRatio = totalWatchMs > 0 ? rebufferDurationMs / totalWatchMs : 0;
   const stalledSecondsPerPlayedMinute =
-    playedDurationMs > 0 ? rebufferDurationMs / 1000 / (playedDurationMs / 60_000) : null;
+    playedDurationMs > 0
+      ? rebufferDurationMs / 1000 / (playedDurationMs / 60_000)
+      : null;
 
   // 3. Quality timeline (time-weighted video bitrate, minutes per tier, switches)
   interface QualityPoint {
@@ -362,7 +379,8 @@ export function summarizeRunLog(input: SummarizeRunInput): BenchmarkRunSummary {
   let deliveredBytes = 0;
 
   const decisions: Array<Extract<RawLogRecord, { kind: "quality_decision" }>> = [];
-  const videoCompletedDownloads: Array<Extract<RawLogRecord, { kind: "download" }>> = [];
+  const videoCompletedDownloads: Array<Extract<RawLogRecord, { kind: "download" }>> =
+    [];
 
   for (const rec of log.records) {
     if (rec.kind === "quality_decision") {
@@ -394,13 +412,11 @@ export function summarizeRunLog(input: SummarizeRunInput): BenchmarkRunSummary {
   for (const dl of videoCompletedDownloads) {
     const obs = dl.durationMs!;
     // Find latest decision at or before requestStartMs matching representationId
-    let matchedTier:
-      | {
-          predictedMs: number | null;
-          p50Ms?: number | null;
-          p90Ms?: number | null;
-        }
-      | null = null;
+    let matchedTier: {
+      predictedMs: number | null;
+      p50Ms?: number | null;
+      p90Ms?: number | null;
+    } | null = null;
     for (let i = decisions.length - 1; i >= 0; i -= 1) {
       const dec = decisions[i]!;
       if (dec.tMs > dl.requestStartMs + 50) {
@@ -491,7 +507,9 @@ export function summarizeRunLog(input: SummarizeRunInput): BenchmarkRunSummary {
         ? Number(stalledSecondsPerPlayedMinute.toFixed(4))
         : null,
     timeWeightedBitrateKbps:
-      timeWeightedBitrateKbps !== null ? Number(timeWeightedBitrateKbps.toFixed(2)) : null,
+      timeWeightedBitrateKbps !== null
+        ? Number(timeWeightedBitrateKbps.toFixed(2))
+        : null,
     minutesPerTier,
     qualitySwitchCount,
     qualitySwitchesPerMinute:
@@ -640,7 +658,8 @@ export function aggregateArmRuns(
         totalPredictions > 0
           ? Number((p50MaeWeightedSum / totalPredictions).toFixed(2))
           : null,
-      p50MedAeMs: runMedAes.length > 0 ? Number((median(runMedAes) ?? 0).toFixed(2)) : null,
+      p50MedAeMs:
+        runMedAes.length > 0 ? Number((median(runMedAes) ?? 0).toFixed(2)) : null,
       p90PinballLossMs:
         p90Count > 0 ? Number((p90PinballWeightedSum / p90Count).toFixed(2)) : null,
       p90EmpiricalCoverage:
@@ -648,10 +667,13 @@ export function aggregateArmRuns(
       decisionCount: totalDecisions,
       fallbackCount: totalFallbacks,
       fallbackRate:
-        totalDecisions > 0 ? Number((totalFallbacks / totalDecisions).toFixed(4)) : null,
+        totalDecisions > 0
+          ? Number((totalFallbacks / totalDecisions).toFixed(4))
+          : null,
       inferenceLatency: {
         count: latencyCount,
-        p50Ms: latencyP50s.length > 0 ? Number((median(latencyP50s) ?? 0).toFixed(3)) : null,
+        p50Ms:
+          latencyP50s.length > 0 ? Number((median(latencyP50s) ?? 0).toFixed(3)) : null,
         p95Ms:
           latencyP95s.length > 0
             ? Number((percentile(latencyP95s, 0.95) ?? 0).toFixed(3))
@@ -771,7 +793,8 @@ export function pairedBootstrapComparison(
 
   const bitratePairs = pairs.filter(
     (p) =>
-      p.base.timeWeightedBitrateKbps !== null && p.cand.timeWeightedBitrateKbps !== null,
+      p.base.timeWeightedBitrateKbps !== null &&
+      p.cand.timeWeightedBitrateKbps !== null,
   );
 
   const bitrateDeltaKbps = bootstrapTraceStatistic(
@@ -999,8 +1022,7 @@ export function evaluateGates(
       ? (allC.timeWeightedBitrateKbps - allA.timeWeightedBitrateKbps) /
         allA.timeWeightedBitrateKbps
       : null;
-  const gate3Passed =
-    bitrateChange !== null && bitrateChange >= -g.maxBitrateDropVsA;
+  const gate3Passed = bitrateChange !== null && bitrateChange >= -g.maxBitrateDropVsA;
   gates.push({
     id: "bitrate_regression_vs_a",
     description: "Policy C time-weighted video bitrate vs Policy A (all scripts)",
@@ -1032,8 +1054,7 @@ export function evaluateGates(
 
   // Gate 5: Completion rate no regression vs Policy A
   const gate5Passed =
-    !g.requireCompletionRateNoRegression ||
-    allC.completionRate >= allA.completionRate;
+    !g.requireCompletionRateNoRegression || allC.completionRate >= allA.completionRate;
   gates.push({
     id: "completion_rate_no_regression",
     description: "Policy C completion rate vs Policy A (all scripts)",
@@ -1128,9 +1149,7 @@ function renderArmTable(subset: SubsetSummary): string[] {
   lines.push(
     "| Arm | Runs (Done/Fail) | Total Stall (s) | Rebuffer % | Stall s/min | Stalls | Bitrate (kbps) | Switches (/min) | Startup p50 / p95 (ms) | Tier Minutes (360p / 480p / 720p) |",
   );
-  lines.push(
-    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
-  );
+  lines.push("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
   for (const arm of BENCHMARK_ARMS) {
     const a = subset.arms[arm];
     const m360 = (a.minutesPerTier["360p"] ?? 0).toFixed(2);
@@ -1218,7 +1237,8 @@ function renderGateSection(title: string, evalResult: GateEvaluation): string[] 
 
 function renderSplitSection(split: SplitReport): string[] {
   const lines: string[] = [];
-  const label = split.split === "holdout" ? "Holdout Evaluation" : "Development Evaluation";
+  const label =
+    split.split === "holdout" ? "Holdout Evaluation" : "Development Evaluation";
   lines.push("## " + label + " (`" + split.split + "`)");
   lines.push("");
   lines.push(
@@ -1282,7 +1302,12 @@ function renderSplitSection(split: SplitReport): string[] {
   for (const [script, sub] of Object.entries(split.byScript)) {
     const cell = (arm: BenchmarkArm) => {
       const a = sub.arms[arm];
-      return (a.totalRebufferMs / 1000).toFixed(2) + "s / " + fmtNum(a.timeWeightedBitrateKbps, 0) + " kbps";
+      return (
+        (a.totalRebufferMs / 1000).toFixed(2) +
+        "s / " +
+        fmtNum(a.timeWeightedBitrateKbps, 0) +
+        " kbps"
+      );
     };
     lines.push(
       "| " +
