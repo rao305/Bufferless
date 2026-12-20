@@ -85,7 +85,7 @@ describe("replay artifacts", () => {
     const recorded = index.scenarios.filter((s) => s.recorded);
     expect(recorded.length).toBeGreaterThanOrEqual(6);
     expect(recorded.some((s) => s.clip === "sintel")).toBe(true);
-    expect(index.benchmarkId).toBe("benchmark-v4");
+    expect(index.benchmarkId).toBe("benchmark-v5");
     expect(recorded.some((s) => s.script === "sharp-cliff")).toBe(true);
     expect(index.scenarios.some((s) => !s.recorded && s.file === null)).toBe(true);
   });
@@ -99,9 +99,9 @@ describe("replay artifacts", () => {
       expect(trace.split).toBe("holdout");
       expect(trace.gitCommit).toMatch(/^[0-9a-f]{40}$/);
       expect(trace.arms.stock.policyVersion).toBe("stock-dashjs-5.3.0");
-      expect(trace.benchmarkId).toBe("benchmark-v4");
-      expect(trace.arms.bufferless.policyVersion).toBe("policy-c-mlp-v4");
-      expect(trace.arms.bufferless.modelVersion).toBe("mlp-v4");
+      expect(trace.benchmarkId).toBe("benchmark-v5");
+      expect(trace.arms.bufferless.policyVersion).toBe("policy-c-mlp-v5");
+      expect(trace.arms.bufferless.modelVersion).toBe("mlp-v5");
       for (const key of ["stock", "bufferless"] as const) {
         const a = trace.arms[key];
         expect(a.buffer.length).toBeGreaterThan(10);
@@ -120,26 +120,26 @@ describe("replay artifacts", () => {
     }
   });
 
-  it("records stalls on the stall-inducing v4 scenarios", () => {
+  it("records stalls on the stall-inducing v5 scenarios", () => {
     for (const id of [
-      "big-buck-bunny__sharp-cliff__seed-207",
-      "big-buck-bunny__bursty-mobile__seed-207",
-      "big-buck-bunny__deep-congestion__seed-207",
+      "big-buck-bunny__sharp-cliff__seed-209",
+      "big-buck-bunny__bursty-mobile__seed-209",
+      "big-buck-bunny__deep-congestion__seed-209",
     ]) {
       const trace = loadTrace(id);
       expect(trace.arms.stock.status).toBe("completed");
       expect(trace.arms.bufferless.status).toBe("completed");
       expect(trace.arms.stock.stalls.length).toBeGreaterThan(0);
     }
-    // On the seed-207 deep-congestion run Policy C still stalls; on sharp
+    // On the seed-209 deep-congestion run Policy C still stalls; on sharp
     // cliff and bursty mobile it does not stall at all.
     expect(
-      loadTrace("big-buck-bunny__deep-congestion__seed-207").arms.bufferless.stalls
+      loadTrace("big-buck-bunny__deep-congestion__seed-209").arms.bufferless.stalls
         .length,
     ).toBeGreaterThan(0);
     for (const id of [
-      "big-buck-bunny__sharp-cliff__seed-207",
-      "big-buck-bunny__bursty-mobile__seed-207",
+      "big-buck-bunny__sharp-cliff__seed-209",
+      "big-buck-bunny__bursty-mobile__seed-209",
     ]) {
       expect(loadTrace(id).arms.bufferless.stalls).toHaveLength(0);
     }
@@ -162,7 +162,7 @@ describe("replay artifacts", () => {
     expect(() => parseReplayTrace({ schemaVersion: 2 })).toThrow(ReplayFormatError);
     const good = JSON.parse(
       readFileSync(
-        path.join(replaysDir, "big-buck-bunny__outage__seed-207.json"),
+        path.join(replaysDir, "big-buck-bunny__outage__seed-209.json"),
         "utf8",
       ),
     ) as Record<string, unknown>;
@@ -267,7 +267,7 @@ describe("timeline synchronization", () => {
   });
 
   it("keeps both recorded arms on the same clock with their own startup", () => {
-    const trace = loadTrace("big-buck-bunny__bursty-mobile__seed-207");
+    const trace = loadTrace("big-buck-bunny__sharp-cliff__seed-209");
     const stock = trace.arms.stock;
     const bufferless = trace.arms.bufferless;
     expect(stock.firstFrameMs!).toBeLessThan(bufferless.firstFrameMs!);
@@ -285,7 +285,7 @@ describe("timeline synchronization", () => {
 });
 
 describe("chart data", () => {
-  const trace = loadTrace("big-buck-bunny__sharp-cliff__seed-207");
+  const trace = loadTrace("big-buck-bunny__sharp-cliff__seed-209");
 
   it("builds buffer series for both arms and shades startup", () => {
     const data = bufferChartData(trace);

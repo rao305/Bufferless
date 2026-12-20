@@ -1,6 +1,6 @@
 /**
  * Parsing and filtering for the Results page. Everything shown on the page is
- * read from the committed benchmark-v4 artifacts served under /results-data/.
+ * read from the committed benchmark-v5 artifacts served under /results-data/.
  */
 
 export type ExperimentId = "controlledReplay" | "shadowTesting" | "liveAbPilot";

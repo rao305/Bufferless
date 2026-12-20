@@ -150,7 +150,7 @@ test.describe("Results page", () => {
     await page.getByTestId("show-failures").click();
     await expect(page.getByTestId("run-filter-status")).toHaveValue("failures");
     const rows = page.getByTestId("runs-table").locator("tbody tr");
-    // Every benchmark-v4 holdout run completed, so the failures filter is empty.
+    // Every benchmark-v5 holdout run completed, so the failures filter is empty.
     // The empty state is rendered as a single placeholder row.
     await expect(page.getByTestId("runs-empty")).toBeVisible();
     await expect(rows).toHaveCount(1);
@@ -181,25 +181,25 @@ test.describe("Results page", () => {
     await openResults(page);
     await page.getByTestId("run-filter-script").selectOption("recovery");
     const row = page.locator(
-      'tr[data-run-key="big-buck-bunny__recovery__seed-207__c"]',
+      'tr[data-run-key="big-buck-bunny__recovery__seed-209__c"]',
     );
     const link = row.getByTestId("run-compare-link");
     await expect(link).toHaveAttribute(
       "href",
-      "/compare.html?scenario=big-buck-bunny__recovery__seed-207",
+      "/compare.html?scenario=big-buck-bunny__recovery__seed-209",
     );
     await expect(
       page
-        .locator('tr[data-run-key="sintel__recovery__seed-207__c"]')
+        .locator('tr[data-run-key="sintel__recovery__seed-209__c"]')
         .getByTestId("run-compare-link"),
     ).toHaveCount(0);
 
     await link.click();
     await expect(page).toHaveURL(
-      /\/compare\.html\?scenario=big-buck-bunny__recovery__seed-207$/,
+      /\/compare\.html\?scenario=big-buck-bunny__recovery__seed-209$/,
     );
     await expect(page.getByTestId("scenario-select")).toHaveValue(
-      "big-buck-bunny__recovery__seed-207",
+      "big-buck-bunny__recovery__seed-209",
     );
     await expect(page.getByTestId("replay")).toBeVisible();
   });
