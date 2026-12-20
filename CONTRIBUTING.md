@@ -1,6 +1,6 @@
 # Contributing
 
-This repository follows [AGENTS.md](AGENTS.md). Read that file, [README.md](README.md), and [docs/architecture.md](docs/architecture.md) before changing code.
+Read [README.md](README.md) and [docs/architecture.md](docs/architecture.md) before changing code.
 
 ## Workflow
 
