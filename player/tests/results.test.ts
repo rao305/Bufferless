@@ -19,7 +19,7 @@ import {
 import { renderExperimentState, renderUnrunState } from "../src/results/view.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const reportsDir = path.resolve(here, "..", "..", "reports", "benchmark-v3");
+const reportsDir = path.resolve(here, "..", "..", "reports", "benchmark-v4");
 
 function readJson(file: string): unknown {
   return JSON.parse(readFileSync(path.join(reportsDir, file), "utf8"));
@@ -41,7 +41,7 @@ describe("experiments manifest", () => {
   it("declares controlled replay completed and shadow and A/B unrun", () => {
     const controlled = findExperiment(manifest, "controlledReplay");
     expect(controlled.status).toBe("completed");
-    expect(controlled.benchmarkId).toBe("benchmark-v3");
+    expect(controlled.benchmarkId).toBe("benchmark-v4");
     expect(controlled.artifacts).toEqual({
       scorecard: "scorecard.json",
       holdoutRuns: "holdout-runs.json",
@@ -88,12 +88,12 @@ describe("scorecard parsing", () => {
     const h = scorecard.splits.holdout;
     expect(h.traceCount).toBe(32);
     expect(h.runCount).toBe(128);
-    expect(h.seeds).toEqual([205, 206]);
-    expect(h.modelVersion).toBe("mlp-v3");
+    expect(h.seeds).toEqual([207, 208]);
+    expect(h.modelVersion).toBe("mlp-v4");
     expect(h.weightsSha256).toMatch(/^[0-9a-f]{64}$/);
     expect(scorecard.splits.dev.traceCount).toBe(16);
     expect(scorecard.splits.dev.runCount).toBe(64);
-    expect(scorecard.gateChecks.holdout.overallPassed).toBe(false);
+    expect(scorecard.gateChecks.holdout.overallPassed).toBe(true);
     expect(scorecard.gateChecks.holdout.gates).toHaveLength(5);
   });
 
@@ -122,7 +122,7 @@ describe("run files and filtering", () => {
     expect(holdout.gitCommit).toBe(scorecard.splits.holdout.gitCommit);
   });
 
-  it("filters to failures, of which benchmark-v3 holdout has none", () => {
+  it("filters to failures, of which benchmark-v4 holdout has none", () => {
     const failures = filterRuns(holdout.runs, { ...noFilter, status: "failures" });
     expect(failures).toHaveLength(0);
     expect(holdout.runs.some(isFailedRun)).toBe(false);
@@ -140,7 +140,7 @@ describe("run files and filtering", () => {
         script: "recovery",
         clip: "sintel",
       }).map((run) => run.runKey),
-    ).toEqual(["sintel__recovery__seed-205__c", "sintel__recovery__seed-206__c"]);
+    ).toEqual(["sintel__recovery__seed-207__c", "sintel__recovery__seed-208__c"]);
     expect(filterRuns(dev.runs, { ...noFilter, status: "failures" }).length).toBe(
       dev.runs.filter((run) => run.status !== "completed").length,
     );
@@ -148,19 +148,19 @@ describe("run files and filtering", () => {
 
   it("links runs to Compare only when the scenario has a recorded replay", () => {
     const recovery = holdout.runs.find(
-      (run) => run.runKey === "big-buck-bunny__recovery__seed-205__a",
+      (run) => run.runKey === "big-buck-bunny__recovery__seed-207__a",
     )!;
-    expect(scenarioIdForRun(recovery)).toBe("big-buck-bunny__recovery__seed-205");
+    expect(scenarioIdForRun(recovery)).toBe("big-buck-bunny__recovery__seed-207");
     expect(compareLinkForRun(recovery, recorded)).toBe(
-      "/compare.html?scenario=big-buck-bunny__recovery__seed-205",
+      "/compare.html?scenario=big-buck-bunny__recovery__seed-207",
     );
     const unrecorded = holdout.runs.find(
-      (run) => run.runKey === "sintel__recovery__seed-205__a",
+      (run) => run.runKey === "sintel__recovery__seed-207__a",
     )!;
     expect(compareLinkForRun(unrecorded, recorded)).toBeNull();
     const devRun = dev.runs[0]!;
     expect(compareLinkForRun(devRun, recorded)).toBeNull();
-    expect(recorded.has("big-buck-bunny__oscillating-bandwidth__seed-205")).toBe(false);
+    expect(recorded.has("big-buck-bunny__oscillating-bandwidth__seed-207")).toBe(false);
   });
 });
 

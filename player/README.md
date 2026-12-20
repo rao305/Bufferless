@@ -284,8 +284,8 @@ readout, collapsed by default.
 
 ## Compare page
 
-`/compare.html` replays recorded benchmark-v3 holdout runs side by side, with
-Stock (dash.js 5.3.0) and Bufferless (Policy C, mlp-v3) labeled. Both panes and
+`/compare.html` replays recorded benchmark-v4 holdout runs side by side, with
+Stock (dash.js 5.3.0) and Bufferless (Policy C, mlp-v4) labeled. Both panes and
 the charts follow one shared replay clock. Each pane shows the progressive MP4
 of the clip at the media time that run had reached at that moment, so startup
 delay, stalls, and failures appear as they were recorded. The page does not
@@ -314,7 +314,7 @@ numbers.
 `/results.html` reports the published experiments, split into three separate
 evidence tiers:
 
-1. **Controlled Network Replay**: the benchmark-v3 results. It shows the holdout
+1. **Controlled Network Replay**: the benchmark-v4 results. It shows the holdout
    gate verdict, provenance (benchmark commit, model version and weights hash,
    Chromium version, gate freeze time, and sample sizes), the frozen gate
    results, aggregate metrics for arms A, B, C, and lowest, paired differences
@@ -328,7 +328,7 @@ evidence tiers:
    have been executed.
 3. **Live Viewer A/B Pilot**: shows "Not run yet" because no pilot has been run.
 
-The page reads `reports/benchmark-v3/experiments.json`, which declares the
+The page reads `reports/benchmark-v4/experiments.json`, which declares the
 status of each tier, together with `scorecard.json`, `holdout-runs.json`,
 `dev-runs.json`, and `gates.json`. The Vite config serves these files at
 `/results-data/` in dev and preview and copies them to `dist/results-data/` on
@@ -339,8 +339,8 @@ Regenerate the replay files from the saved raw benchmark logs:
 
 ```bash
 pnpm --filter @bufferless/lab replays -- \
-  --raw-dir /path/to/benchmark-v3/raw/raw \
-  --runs ../reports/benchmark-v3/holdout-runs.json \
+  --raw-dir /path/to/benchmark-v4/raw/raw \
+  --runs ../reports/benchmark-v4/holdout-runs.json \
   --media-dir /path/to/packaged-media \
   --out-dir ../player/public/replays
 ```
