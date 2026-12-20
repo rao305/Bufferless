@@ -9,6 +9,7 @@ import {
   parseRecordedScenarioIds,
   parseRunFile,
   parseShadowReport,
+  parsePilotReport,
   parseScorecard,
   type ArmName,
   type ArmSummary,
@@ -27,6 +28,7 @@ import {
   escapeHtml,
   renderExperimentState,
   renderShadowReport,
+  renderPilotReport,
   renderUnrunState,
 } from "./results/view.js";
 
@@ -737,6 +739,16 @@ async function init(): Promise<void> {
     }
   }
   abBody.innerHTML = renderExperimentState(ab, () => null);
+  if (ab.status === "completed") {
+    try {
+      const summaryFile = ab.artifacts.summary ?? "pilot-summary.json";
+      const report = parsePilotReport(await fetchJson(DATA_BASE + summaryFile));
+      abBody.innerHTML = renderExperimentState(ab, () => renderPilotReport(report));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      showError("The A/B pilot artifacts could not be loaded. " + message);
+    }
+  }
 
   const replay = findExperiment(manifest, "controlledReplay");
   if (replay.status === "unrun") {

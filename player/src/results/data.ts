@@ -637,3 +637,121 @@ export function parseShadowReport(input: unknown): ShadowReport {
     combined: parseShadowMetrics(root.combined, "shadow report combined"),
   };
 }
+
+// Small opt-in A/B pilot -----------------------------------------------------
+
+export interface PilotArmSummary {
+  arm: string;
+  label: string;
+  sessions: number;
+  completedSessions: number;
+  completionRate: number;
+  totalPlayedSeconds: number;
+  totalStallMs: number;
+  stallCount: number;
+  startupMedianMs: number | null;
+  startupMeanMs: number | null;
+  startupMaxMs: number | null;
+  qualitySwitches: number;
+  failedDownloads: number;
+  consoleErrors: number;
+  failedRequests: number;
+}
+
+export interface PilotSessionSummary {
+  index: number;
+  clip: string;
+  assignedArm: string;
+  effectivePolicy: string;
+  startupDelayMs: number | null;
+  playedSeconds: number;
+  stallMs: number;
+  finalQuality: string | null;
+  completed: boolean;
+}
+
+export interface PilotReport {
+  id: string;
+  executedAtIso: string;
+  executedOnLocalDate: string | null;
+  modelVersion: string;
+  disclaimer: string;
+  network: string;
+  playback: string;
+  assignmentMethod: string;
+  pageAssignmentNote: string;
+  sessions: PilotSessionSummary[];
+  arms: { a: PilotArmSummary; c: PilotArmSummary };
+  observations: string[];
+}
+
+function parsePilotArm(input: unknown, what: string): PilotArmSummary {
+  const root = obj(input, what);
+  return {
+    arm: str(root.arm, what + ".arm"),
+    label: str(root.label, what + ".label"),
+    sessions: num(root.sessions, what + ".sessions"),
+    completedSessions: num(root.completedSessions, what + ".completedSessions"),
+    completionRate: num(root.completionRate, what + ".completionRate"),
+    totalPlayedSeconds: num(root.totalPlayedSeconds, what + ".totalPlayedSeconds"),
+    totalStallMs: num(root.totalStallMs, what + ".totalStallMs"),
+    stallCount: num(root.stallCount, what + ".stallCount"),
+    startupMedianMs: numOrNull(root.startupMedianMs, what + ".startupMedianMs"),
+    startupMeanMs: numOrNull(root.startupMeanMs, what + ".startupMeanMs"),
+    startupMaxMs: numOrNull(root.startupMaxMs, what + ".startupMaxMs"),
+    qualitySwitches: num(root.qualitySwitches, what + ".qualitySwitches"),
+    failedDownloads: num(root.failedDownloads, what + ".failedDownloads"),
+    consoleErrors: num(root.consoleErrors, what + ".consoleErrors"),
+    failedRequests: num(root.failedRequests, what + ".failedRequests"),
+  };
+}
+
+export function parsePilotReport(input: unknown): PilotReport {
+  const root = obj(input, "pilot report");
+  const environment = obj(root.environment, "pilot report environment");
+  const assignment = obj(root.assignment, "pilot report assignment");
+  const arms = obj(root.arms, "pilot report arms");
+  const sessions = arr(root.sessions, "pilot report sessions").map((raw, i) => {
+    const s = obj(raw, "pilot sessions[" + i + "]");
+    const what = "pilot sessions[" + i + "]";
+    return {
+      index: num(s.index, what + ".index"),
+      clip: str(s.clip, what + ".clip"),
+      assignedArm: str(s.assignedArm, what + ".assignedArm"),
+      effectivePolicy: str(s.effectivePolicy, what + ".effectivePolicy"),
+      startupDelayMs: numOrNull(s.startupDelayMs, what + ".startupDelayMs"),
+      playedSeconds: num(s.playedSeconds, what + ".playedSeconds"),
+      stallMs: num(s.stallMs, what + ".stallMs"),
+      finalQuality: strOrNull(s.finalQuality, what + ".finalQuality"),
+      completed: s.completed === true,
+    };
+  });
+  if (sessions.length === 0) {
+    fail("pilot report has no sessions");
+  }
+  return {
+    id: str(root.id, "pilot report id"),
+    executedAtIso: str(root.executedAtIso, "pilot report executedAtIso"),
+    executedOnLocalDate:
+      root.executedOnLocalDate === undefined
+        ? null
+        : str(root.executedOnLocalDate, "pilot report executedOnLocalDate"),
+    modelVersion: str(root.modelVersion, "pilot report modelVersion"),
+    disclaimer: str(root.disclaimer, "pilot report disclaimer"),
+    network: str(environment.network, "pilot report environment.network"),
+    playback: str(environment.playback, "pilot report environment.playback"),
+    assignmentMethod: str(assignment.method, "pilot report assignment.method"),
+    pageAssignmentNote: str(
+      assignment.pageAssignmentNote,
+      "pilot report assignment.pageAssignmentNote",
+    ),
+    sessions,
+    arms: {
+      a: parsePilotArm(arms.a, "pilot report arms.a"),
+      c: parsePilotArm(arms.c, "pilot report arms.c"),
+    },
+    observations: arr(root.observations ?? [], "pilot report observations").map(
+      (o, i) => str(o, "pilot report observations[" + i + "]"),
+    ),
+  };
+}

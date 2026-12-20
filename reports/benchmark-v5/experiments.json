@@ -24,8 +24,10 @@
     {
       "id": "liveAbPilot",
       "title": "Live Viewer A/B Pilot",
-      "status": "unrun",
-      "artifacts": {}
+      "status": "completed",
+      "artifacts": {
+        "summary": "pilot-summary.json"
+      }
     }
   ]
 }

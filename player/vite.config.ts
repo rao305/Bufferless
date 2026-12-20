@@ -81,6 +81,13 @@ const SHADOW_FILES: Record<string, string> = {
     "shadow-v1",
     "shadow-summary.json",
   ),
+  "pilot-summary.json": path.resolve(
+    here,
+    "..",
+    "reports",
+    "pilot-v1",
+    "pilot-summary.json",
+  ),
 };
 
 function resolveResultsFile(url: string): string | null {
