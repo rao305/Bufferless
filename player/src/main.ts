@@ -13,7 +13,12 @@ import {
   canLabelMlSupported,
   detectPlaybackCapability,
 } from "./browser/support.js";
-import { joinMediaUrl, resolveMediaBaseUrl, selectClip } from "./catalog.js";
+import {
+  joinMediaUrl,
+  pageTitleForClip,
+  resolveMediaBaseUrl,
+  selectClip,
+} from "./catalog.js";
 import { formatClock } from "./format.js";
 import { isPlaybackMode } from "./modes.js";
 import { PlaybackInstrumentation } from "./instrumentation/instrumentation.js";
@@ -62,6 +67,8 @@ const supportToggle = requireElement<HTMLButtonElement>("support-toggle");
 const supportPanel = requireElement<HTMLElement>("support-panel");
 
 const clip = selectClip(window.location.search);
+requireElement<HTMLElement>("clip-title").textContent = clip.title;
+document.title = pageTitleForClip(clip);
 const mediaBaseUrl = resolveMediaBaseUrl(import.meta.env.VITE_MEDIA_BASE_URL);
 const capability = detectPlaybackCapability();
 const adaptiveSupported = capability.adaptiveSupported;

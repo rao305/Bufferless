@@ -73,13 +73,27 @@ const RESULTS_FILES = [
   "gates.json",
 ];
 const benchmarkDir = path.resolve(here, "..", "reports", "benchmark-v5");
+const SHADOW_FILES: Record<string, string> = {
+  "shadow-summary.json": path.resolve(
+    here,
+    "..",
+    "reports",
+    "shadow-v1",
+    "shadow-summary.json",
+  ),
+};
 
 function resolveResultsFile(url: string): string | null {
   const name = decodeURIComponent(url.slice(RESULTS_ROUTE.length)).split("?")[0]!;
-  if (!RESULTS_FILES.includes(name)) {
+  let file: string | undefined;
+  if (RESULTS_FILES.includes(name)) {
+    file = path.join(benchmarkDir, name);
+  } else if (name in SHADOW_FILES) {
+    file = SHADOW_FILES[name];
+  }
+  if (!file) {
     return null;
   }
-  const file = path.join(benchmarkDir, name);
   return existsSync(file) && statSync(file).isFile() ? file : null;
 }
 
@@ -117,6 +131,17 @@ export function resultsDataPlugin(): Plugin {
         const file = path.join(benchmarkDir, name);
         if (!existsSync(file)) {
           this.warn("reports/benchmark-v5/" + name + " not found; not bundled");
+          continue;
+        }
+        this.emitFile({
+          type: "asset",
+          fileName: "results-data/" + name,
+          source: readFileSync(file),
+        });
+      }
+      for (const [name, file] of Object.entries(SHADOW_FILES)) {
+        if (!existsSync(file)) {
+          this.warn(file + " not found; not bundled");
           continue;
         }
         this.emitFile({

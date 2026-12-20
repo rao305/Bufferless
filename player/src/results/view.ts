@@ -1,4 +1,9 @@
-import type { ExperimentEntry, ExperimentId } from "./data.js";
+import type {
+  ExperimentEntry,
+  ExperimentId,
+  ShadowMetrics,
+  ShadowReport,
+} from "./data.js";
 
 export function escapeHtml(value: string): string {
   return value
@@ -58,4 +63,100 @@ export function renderExperimentState(
     return '<p class="error" role="alert">The published artifacts for this experiment could not be loaded.</p>';
   }
   return html;
+}
+
+// Real-network shadow testing ----------------------------------------------
+
+const CLIP_LABELS: Record<string, string> = {
+  "big-buck-bunny": "Big Buck Bunny",
+  sintel: "Sintel",
+};
+
+function ms(value: number | null): string {
+  return value === null ? "\u2014" : value.toFixed(1) + " ms";
+}
+
+function pct(value: number | null): string {
+  return value === null ? "\u2014" : (value * 100).toFixed(1) + "%";
+}
+
+function shadowRow(label: string, m: ShadowMetrics, testId: string): string {
+  return (
+    '<tr data-testid="' +
+    testId +
+    '"><th scope="row">' +
+    escapeHtml(label) +
+    "</th><td>" +
+    String(m.matchedChunks) +
+    "</td><td>" +
+    ms(m.p50MaeMs) +
+    "</td><td>" +
+    ms(m.p50MedAeMs) +
+    "</td><td>" +
+    pct(m.p90Coverage) +
+    "</td><td>" +
+    ms(m.inferenceMs.p50) +
+    " / " +
+    ms(m.inferenceMs.p95) +
+    " / " +
+    ms(m.inferenceMs.max) +
+    "</td></tr>"
+  );
+}
+
+/**
+ * Markup for the published real-network shadow evaluation. Shadow mode only
+ * measures forecast accuracy and inference overhead, so the section repeats
+ * that limit and never reports stall or quality numbers.
+ */
+export function renderShadowReport(report: ShadowReport): string {
+  const rows = report.sessions.map((s, i) =>
+    shadowRow(CLIP_LABELS[s.clip] ?? s.clip, s.metrics, "shadow-session-" + i),
+  );
+  rows.push(shadowRow("Combined", report.combined, "shadow-combined"));
+  const stockInCharge = report.sessions.every(
+    (s) => s.policy === "a" && s.customQualityRule === null,
+  );
+  const totalSeconds = report.sessions.reduce((sum, s) => sum + s.playbackSeconds, 0);
+  return (
+    '<div class="shadow-results" data-testid="shadow-results">' +
+    "<p>" +
+    escapeHtml(
+      "Shadow mode (" +
+        report.id +
+        ", model " +
+        report.modelVersion +
+        ") ran on the live deployment at bufferless.pages.dev. " +
+        report.sessions.length +
+        " sessions of about " +
+        Math.round(totalSeconds / report.sessions.length) +
+        " s of playback each were recorded on " +
+        (report.executedOnLocalDate ?? report.executedAtIso.slice(0, 10)) +
+        ", with two seeks per session.",
+    ) +
+    "</p>" +
+    '<div class="table-scroll"><table class="summary-table shadow-table" data-testid="shadow-table">' +
+    '<thead><tr><th scope="col">Session</th><th scope="col">Matched chunks</th>' +
+    '<th scope="col">p50 MAE</th><th scope="col">p50 median AE</th>' +
+    '<th scope="col">p90 coverage</th>' +
+    '<th scope="col">Inference p50 / p95 / max</th></tr></thead><tbody>' +
+    rows.join("") +
+    "</tbody></table></div>" +
+    '<dl class="shadow-meta">' +
+    '<dt>Playback control</dt><dd data-testid="shadow-control">' +
+    escapeHtml(
+      stockInCharge
+        ? "Stock dash.js (Policy A) stayed in charge in every session; shadow mode only logged predictions."
+        : "Playback control could not be confirmed as stock dash.js for every session.",
+    ) +
+    "</dd>" +
+    "<dt>Network environment</dt><dd>" +
+    escapeHtml(report.network) +
+    "</dd>" +
+    "<dt>Limit</dt><dd>" +
+    escapeHtml(report.disclaimer) +
+    "</dd>" +
+    "</dl>" +
+    "</div>"
+  );
 }

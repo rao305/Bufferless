@@ -51,12 +51,13 @@ export const BROWSER_SUPPORT_MATRIX: readonly BrowserMatrixEntry[] = [
   {
     id: "iphone-safari",
     name: "iPhone Safari",
-    adaptiveStatus: "unverified",
+    adaptiveStatus: "verified",
     adaptiveNote:
-      "Requires iOS 17.1+ for ManagedMediaSource. Unverified on a real iPhone; below iOS 17.1 falls back to progressive MP4.",
-    realDeviceCheckRecorded: false,
+      "Verified stock adaptive playback on iPhone 17 Pro (iOS 27.2.1, Safari) via ManagedMediaSource. Below iOS 17.1 falls back to progressive MP4.",
+    realDeviceCheckRecorded: true,
     mlSupported: false,
-    mlNote: "Unlabeled until a real-device verification check is recorded.",
+    mlNote:
+      "Not labeled ML-supported; Policy C remains gated behind benchmark and pilot approval.",
   },
   {
     id: "fallback",

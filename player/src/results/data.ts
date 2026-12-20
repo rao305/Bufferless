@@ -529,3 +529,111 @@ export function compareLinkForRun(
     ? "/compare.html?scenario=" + encodeURIComponent(id)
     : null;
 }
+
+// Real-network shadow testing ----------------------------------------------
+
+export interface ShadowLatency {
+  p50: number | null;
+  p95: number | null;
+  max: number | null;
+}
+
+export interface ShadowMetrics {
+  matchedChunks: number;
+  skippedChunks: number | null;
+  p50MaeMs: number | null;
+  p50MedAeMs: number | null;
+  p90Coverage: number | null;
+  inferenceMs: ShadowLatency;
+}
+
+export interface ShadowSession {
+  clip: string;
+  url: string;
+  playbackSeconds: number;
+  policy: string | null;
+  customQualityRule: string | null;
+  metrics: ShadowMetrics;
+}
+
+export interface ShadowReport {
+  id: string;
+  executedAtIso: string;
+  executedOnLocalDate: string | null;
+  modelVersion: string;
+  disclaimer: string;
+  network: string;
+  client: string;
+  sessions: ShadowSession[];
+  combined: ShadowMetrics;
+}
+
+function parseShadowMetrics(input: unknown, what: string): ShadowMetrics {
+  const root = obj(input, what);
+  const latency = obj(root.inferenceMs, what + ".inferenceMs");
+  return {
+    matchedChunks: num(root.matchedChunks, what + ".matchedChunks"),
+    skippedChunks:
+      root.skippedChunks === undefined
+        ? null
+        : numOrNull(root.skippedChunks, what + ".skippedChunks"),
+    p50MaeMs: numOrNull(root.p50MaeMs, what + ".p50MaeMs"),
+    p50MedAeMs: numOrNull(root.p50MedAeMs, what + ".p50MedAeMs"),
+    p90Coverage: numOrNull(root.p90Coverage, what + ".p90Coverage"),
+    inferenceMs: {
+      p50: numOrNull(latency.p50, what + ".inferenceMs.p50"),
+      p95: numOrNull(latency.p95, what + ".inferenceMs.p95"),
+      max: numOrNull(latency.max, what + ".inferenceMs.max"),
+    },
+  };
+}
+
+export function parseShadowReport(input: unknown): ShadowReport {
+  const root = obj(input, "shadow report");
+  const environment = obj(root.environment, "shadow report environment");
+  const sessions = arr(root.sessions, "shadow report sessions").map((raw, i) => {
+    const session = obj(raw, "shadow sessions[" + i + "]");
+    const policyConfig =
+      session.policyConfig === undefined
+        ? null
+        : obj(session.policyConfig, "shadow sessions[" + i + "].policyConfig");
+    return {
+      clip: str(session.clip, "shadow sessions[" + i + "].clip"),
+      url: str(session.url, "shadow sessions[" + i + "].url"),
+      playbackSeconds: num(
+        session.playbackSeconds,
+        "shadow sessions[" + i + "].playbackSeconds",
+      ),
+      policy: policyConfig
+        ? strOrNull(policyConfig.policy, "shadow sessions[" + i + "].policy")
+        : null,
+      customQualityRule: policyConfig
+        ? strOrNull(
+            policyConfig.customQualityRule,
+            "shadow sessions[" + i + "].customQualityRule",
+          )
+        : null,
+      metrics: parseShadowMetrics(
+        session.summary,
+        "shadow sessions[" + i + "].summary",
+      ),
+    };
+  });
+  if (sessions.length === 0) {
+    fail("shadow report has no sessions");
+  }
+  return {
+    id: str(root.id, "shadow report id"),
+    executedAtIso: str(root.executedAtIso, "shadow report executedAtIso"),
+    executedOnLocalDate:
+      root.executedOnLocalDate === undefined
+        ? null
+        : str(root.executedOnLocalDate, "shadow report executedOnLocalDate"),
+    modelVersion: str(root.modelVersion, "shadow report modelVersion"),
+    disclaimer: str(root.disclaimer, "shadow report disclaimer"),
+    network: str(environment.network, "shadow report environment.network"),
+    client: str(environment.client, "shadow report environment.client"),
+    sessions,
+    combined: parseShadowMetrics(root.combined, "shadow report combined"),
+  };
+}
