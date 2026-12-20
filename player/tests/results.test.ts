@@ -12,11 +12,16 @@ import {
   parseExperimentsManifest,
   parseRecordedScenarioIds,
   parseRunFile,
+  parseShadowReport,
   parseScorecard,
   scenarioIdForRun,
   type RunFilter,
 } from "../src/results/data.js";
-import { renderExperimentState, renderUnrunState } from "../src/results/view.js";
+import {
+  renderExperimentState,
+  renderShadowReport,
+  renderUnrunState,
+} from "../src/results/view.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const reportsDir = path.resolve(here, "..", "..", "reports", "benchmark-v5");
@@ -38,7 +43,7 @@ const recorded = parseRecordedScenarioIds(
 const noFilter: RunFilter = { status: "all", arm: "all", script: "all", clip: "all" };
 
 describe("experiments manifest", () => {
-  it("declares controlled replay completed and shadow and A/B unrun", () => {
+  it("declares controlled replay and shadow completed and the A/B pilot unrun", () => {
     const controlled = findExperiment(manifest, "controlledReplay");
     expect(controlled.status).toBe("completed");
     expect(controlled.benchmarkId).toBe("benchmark-v5");
@@ -48,7 +53,10 @@ describe("experiments manifest", () => {
       devRuns: "dev-runs.json",
       gates: "gates.json",
     });
-    expect(findExperiment(manifest, "shadowTesting").status).toBe("unrun");
+    expect(findExperiment(manifest, "shadowTesting").status).toBe("completed");
+    expect(findExperiment(manifest, "shadowTesting").artifacts).toEqual({
+      summary: "shadow-summary.json",
+    });
     expect(findExperiment(manifest, "liveAbPilot").status).toBe("unrun");
   });
 
@@ -165,20 +173,14 @@ describe("run files and filtering", () => {
 });
 
 describe("unrun experiment rendering", () => {
-  it("renders an explicit Not run yet state for shadow testing and the A/B pilot", () => {
-    const shadow = renderExperimentState(
-      findExperiment(manifest, "shadowTesting"),
-      () => "<p>should not render</p>",
-    );
+  it("renders an explicit Not run yet state for the A/B pilot", () => {
     const ab = renderExperimentState(
       findExperiment(manifest, "liveAbPilot"),
       () => "<p>should not render</p>",
     );
-    expect(shadow).toContain('data-testid="shadow-unrun"');
     expect(ab).toContain('data-testid="ab-unrun"');
-    expect(shadow).toContain("Not run yet");
     expect(ab).toContain("Not run yet");
-    expect(shadow).not.toContain("should not render");
+    expect(ab).not.toContain("should not render");
   });
 
   it("ships no placeholder numbers in unrun states", () => {
@@ -197,5 +199,49 @@ describe("unrun experiment rendering", () => {
     );
     expect(html).toContain("could not be loaded");
     expect(html.replace(/<[^>]*>/g, "")).not.toMatch(/\d/);
+  });
+});
+
+describe("real-network shadow report", () => {
+  const shadowDir = path.resolve(here, "..", "..", "reports", "shadow-v1");
+  const report = parseShadowReport(
+    JSON.parse(readFileSync(path.join(shadowDir, "shadow-summary.json"), "utf8")),
+  );
+
+  it("reads the committed shadow-v1 sessions and combined metrics", () => {
+    expect(report.id).toBe("shadow-v1");
+    expect(report.modelVersion).toBe("mlp-v5");
+    expect(report.sessions.map((s) => s.clip)).toEqual(["big-buck-bunny", "sintel"]);
+    expect(report.sessions.reduce((n, s) => n + s.metrics.matchedChunks, 0)).toBe(
+      report.combined.matchedChunks,
+    );
+    for (const session of report.sessions) {
+      expect(session.policy).toBe("a");
+      expect(session.customQualityRule).toBeNull();
+    }
+  });
+
+  it("renders the shadow metrics and keeps the honesty disclaimer", () => {
+    const html = renderShadowReport(report);
+    expect(html).toContain('data-testid="shadow-results"');
+    expect(html).toContain('data-testid="shadow-combined"');
+    expect(html).toContain(String(report.combined.matchedChunks));
+    expect(html).toContain("Stock dash.js (Policy A) stayed in charge");
+    expect(html).toContain("it cannot prove stall reduction");
+    expect(html).not.toContain("Not run yet");
+  });
+
+  it("rejects a shadow report without sessions", () => {
+    expect(() =>
+      parseShadowReport({
+        id: "x",
+        executedAtIso: "2026-12-19T00:00:00Z",
+        modelVersion: "mlp-v5",
+        disclaimer: "d",
+        environment: { network: "n", client: "c" },
+        sessions: [],
+        combined: {},
+      }),
+    ).toThrow(/no sessions/);
   });
 });

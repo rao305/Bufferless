@@ -43,6 +43,11 @@ export function selectClip(search: string): CatalogClip {
   return CATALOG_CLIPS[raw.trim().toLowerCase()] ?? BIG_BUCK_BUNNY;
 }
 
+/** Browser tab title for a catalog clip, e.g. "Sintel - Bufferless". */
+export function pageTitleForClip(clip: CatalogClip): string {
+  return clip.title + " - Bufferless";
+}
+
 export function joinMediaUrl(baseUrl: string, path: string): string {
   const base = baseUrl.replace(/\/+$/, "");
   const rest = path.replace(/^\/+/, "");

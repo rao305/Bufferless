@@ -8,6 +8,7 @@ import {
   parseExperimentsManifest,
   parseRecordedScenarioIds,
   parseRunFile,
+  parseShadowReport,
   parseScorecard,
   type ArmName,
   type ArmSummary,
@@ -22,7 +23,12 @@ import {
   type SplitName,
   type SubsetName,
 } from "./results/data.js";
-import { escapeHtml, renderExperimentState, renderUnrunState } from "./results/view.js";
+import {
+  escapeHtml,
+  renderExperimentState,
+  renderShadowReport,
+  renderUnrunState,
+} from "./results/view.js";
 
 const DATA_BASE = "/results-data/";
 const DASH = "\u2014";
@@ -718,6 +724,18 @@ async function init(): Promise<void> {
   const shadow = findExperiment(manifest, "shadowTesting");
   const ab = findExperiment(manifest, "liveAbPilot");
   shadowBody.innerHTML = renderExperimentState(shadow, () => null);
+  if (shadow.status === "completed") {
+    try {
+      const summaryFile = shadow.artifacts.summary ?? "shadow-summary.json";
+      const report = parseShadowReport(await fetchJson(DATA_BASE + summaryFile));
+      shadowBody.innerHTML = renderExperimentState(shadow, () =>
+        renderShadowReport(report),
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      showError("The shadow-mode artifacts could not be loaded. " + message);
+    }
+  }
   abBody.innerHTML = renderExperimentState(ab, () => null);
 
   const replay = findExperiment(manifest, "controlledReplay");

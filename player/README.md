@@ -324,8 +324,9 @@ evidence tiers:
    and failures explorer lists every run in the selected split with filters for
    status, arm, script, and clip. Runs whose scenario has a recorded replay link
    to `/compare.html`.
-2. **Real-Network Shadow Testing**: shows "Not run yet" because no shadow runs
-   have been executed.
+2. **Real-Network Shadow Testing**: shows the `shadow-v1` results from
+   `reports/shadow-v1/shadow-summary.json` (matched chunks, p50 forecast error,
+   p90 coverage, and inference overhead per session and combined).
 3. **Live Viewer A/B Pilot**: shows "Not run yet" because no pilot has been run.
 
 The page reads `reports/benchmark-v5/experiments.json`, which declares the

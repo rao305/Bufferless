@@ -103,10 +103,7 @@ test.describe("Results page", () => {
 
   test("shows explicit unrun states without placeholder metrics", async ({ page }) => {
     await openResults(page);
-    for (const [tier, state] of [
-      ["tier-shadow", "shadow-unrun"],
-      ["tier-ab", "ab-unrun"],
-    ] as const) {
+    for (const [tier, state] of [["tier-ab", "ab-unrun"]] as const) {
       const section = page.getByTestId(tier);
       const unrun = page.getByTestId(state);
       await expect(unrun).toBeVisible();

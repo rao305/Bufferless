@@ -32,8 +32,9 @@ describe("browser support matrix honesty rules", () => {
     const iphone = BROWSER_SUPPORT_MATRIX.find((e) => e.id === "iphone-safari");
     expect(android?.adaptiveStatus).toBe("unverified");
     expect(android?.realDeviceCheckRecorded).toBe(false);
-    expect(iphone?.adaptiveStatus).toBe("unverified");
-    expect(iphone?.realDeviceCheckRecorded).toBe(false);
+    expect(iphone?.adaptiveStatus).toBe("verified");
+    expect(iphone?.realDeviceCheckRecorded).toBe(true);
+    expect(iphone?.mlSupported).toBe(false);
   });
 
   it("blocks ML-supported label when realDeviceCheckRecorded is false even if mlSupported were set", () => {

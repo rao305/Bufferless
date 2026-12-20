@@ -128,7 +128,7 @@ The benchmark command and rollback steps will be documented when those paths exi
 
 ## Supported browsers
 
-Desktop Chromium is the first target. No browser is labeled ML-supported. Adaptive playback on iPhone needs iOS 17.1 or later with ManagedMediaSource. Where adaptive playback is unsupported, the product will serve progressive MP4 and label it as standard playback. Real-device checks are still outstanding.
+Desktop Chromium is the first target. No browser is labeled ML-supported. Adaptive playback on iPhone needs iOS 17.1 or later with ManagedMediaSource. Where adaptive playback is unsupported, the product will serve progressive MP4 and label it as standard playback. Adaptive playback was verified on an iPhone 17 Pro (iOS 27.2.1, Safari); Android Chrome has not been checked on a real device yet. See [docs/browser-support.md](docs/browser-support.md).
 
 ## Media rights
 

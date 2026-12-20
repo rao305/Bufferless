@@ -16,8 +16,10 @@
     {
       "id": "shadowTesting",
       "title": "Real-Network Shadow Testing",
-      "status": "unrun",
-      "artifacts": {}
+      "status": "completed",
+      "artifacts": {
+        "summary": "shadow-summary.json"
+      }
     },
     {
       "id": "liveAbPilot",
