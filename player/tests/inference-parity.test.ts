@@ -271,3 +271,80 @@ describe("Python to TypeScript parity on mlp-v3", () => {
     expect(pred.p90Ms).toBeGreaterThanOrEqual(pred.p50Ms);
   });
 });
+
+describe("Python to TypeScript parity on mlp-v4", () => {
+  const v4Dir = path.resolve(here, "..", "..", "ml", "models", "mlp-v4");
+  const v4WeightsText = readFileSync(path.join(v4Dir, "weights.json"), "utf8");
+  const v4Parity = JSON.parse(
+    readFileSync(path.join(v4Dir, "parity_vectors.json"), "utf8"),
+  ) as {
+    model_version: string;
+    feature_schema_version: number;
+    count: number;
+    vectors: ParityVector[];
+  };
+  const v4Result = parseWeightsJson(v4WeightsText, {
+    expectedModelVersion: "mlp-v4",
+  });
+  if (!v4Result.ok) {
+    throw new Error(v4Result.reason + ": " + v4Result.message);
+  }
+  const v4Weights = v4Result.weights;
+
+  it("loads mlp-v4 weights with OOD clamping bounds", () => {
+    expect(v4Weights.modelVersion).toBe("mlp-v4");
+    expect(v4Weights.clipMin).toHaveLength(FEATURE_NAMES.length);
+    expect(v4Weights.clipMax).toHaveLength(FEATURE_NAMES.length);
+    expect(v4Weights.zClamp).toBe(5);
+    expect(v4Weights.outputHead.logClampMax).toBe(10);
+    expect(v4Parity.vectors).toHaveLength(32);
+  });
+
+  it("matches raw features, clamped normalized features, and predictions", () => {
+    for (const vector of v4Parity.vectors) {
+      const features = extractFeatures(vector.raw_inputs);
+      expect(features.ok, vector.row_id).toBe(true);
+      if (!features.ok) {
+        continue;
+      }
+      const normalized = normalizeFeatures(v4Weights, features.features);
+      normalized.forEach((value, i) => {
+        expect(Math.abs(value - vector.normalized_features[i]!)).toBeLessThanOrEqual(
+          FEATURE_ABS_TOL,
+        );
+      });
+      const prediction = forwardFromFeatures(v4Weights, features.features);
+      for (const [actual, expected] of [
+        [prediction.p50Ms, vector.expected_p50_ms],
+        [prediction.p90Ms, vector.expected_p90_ms],
+      ] as const) {
+        const absDiff = Math.abs(actual - expected);
+        const relDiff = absDiff / Math.abs(expected);
+        expect(absDiff <= ABS_TOL_MS || relDiff <= REL_TOL, vector.row_id).toBe(true);
+        expect(relDiff, vector.row_id).toBeLessThanOrEqual(REL_TOL);
+      }
+      expect(prediction.p90Ms).toBeGreaterThanOrEqual(prediction.p50Ms);
+    }
+  });
+
+  it("prevents OOD extrapolation spikes on steady-state inter-segment ages", () => {
+    const oodInput = {
+      requested_bytes: 680_000,
+      recent_bytes: [680_000, 680_000, 680_000, 680_000, 680_000],
+      recent_durations_ms: [280, 280, 280, 280, 280],
+      recent_throughput_kbps: 19_400,
+      last_throughput_kbps: 19_400,
+      recent_throughput_std_kbps: 200,
+      history_count: 15,
+      last_completed_age_ms: 2_000,
+      recent_failure_count: 0,
+    };
+    const extracted = extractFeatures(oodInput);
+    expect(extracted.ok).toBe(true);
+    if (!extracted.ok) return;
+    const pred = forwardFromFeatures(v4Weights, extracted.features);
+    expect(pred.p50Ms).toBeLessThan(1_000);
+    expect(pred.p90Ms).toBeLessThan(1_000);
+    expect(pred.p90Ms).toBeGreaterThanOrEqual(pred.p50Ms);
+  });
+});

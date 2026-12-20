@@ -177,6 +177,46 @@ def _predict_numpy(
     return ms_preds[:, 0], ms_preds[:, 1]
 
 
+def compute_script_weights(
+    rows: Sequence[Mapping[str, Any]], mode: str = "none"
+) -> NDArray[np.float32]:
+    """Computes normalized per-row sample weights by script_name."""
+    n = len(rows)
+    if n == 0 or mode == "none":
+        return np.ones(n, dtype=np.float32)
+    counts: dict[str, int] = defaultdict(int)
+    for row in rows:
+        counts[str(row["script_name"])] += 1
+    if mode == "inverse_script":
+        raw = np.asarray(
+            [1.0 / float(counts[str(row["script_name"])]) for row in rows],
+            dtype=np.float64,
+        )
+    elif mode == "sqrt_inverse_script":
+        raw = np.asarray(
+            [1.0 / math.sqrt(float(counts[str(row["script_name"])])) for row in rows],
+            dtype=np.float64,
+        )
+    else:
+        raise ValueError(f"unsupported sample_weighting mode: {mode!r}")
+    normalized = raw * (float(n) / float(np.sum(raw)))
+    return normalized.astype(np.float32)
+
+
+def _weighted_quantile_higher(
+    values: NDArray[np.float64], weights: NDArray[np.float64], level: float
+) -> float:
+    order = np.argsort(values, kind="mergesort")
+    sorted_vals = values[order]
+    sorted_weights = weights[order]
+    total = float(np.sum(sorted_weights))
+    if total <= 0.0:
+        return float(np.quantile(values, level, method="higher"))
+    cdf = np.cumsum(sorted_weights) / total
+    idx = int(np.searchsorted(cdf, level, side="left"))
+    return float(sorted_vals[min(idx, len(sorted_vals) - 1)])
+
+
 def fit_conformal_calibration(
     raw_p50_ms: NDArray[np.float64],
     raw_p90_ms: NDArray[np.float64],
@@ -184,6 +224,7 @@ def fit_conformal_calibration(
     *,
     target_p90_coverage: float = 0.9,
     adjust_p50: bool = False,
+    sample_weights: NDArray[np.float64] | None = None,
 ) -> tuple[float, float]:
     """Computes split-conformal log-space offsets on the calibration set."""
     n = len(actual_ms)
@@ -198,6 +239,12 @@ def fit_conformal_calibration(
         p50_offset = float(np.median(log_actual - log_p50))
 
     residuals_p90 = log_actual - log_p90
+    if sample_weights is not None:
+        p90_offset = _weighted_quantile_higher(
+            residuals_p90, sample_weights, min(1.0, max(0.0, target_p90_coverage))
+        )
+        return p50_offset, p90_offset
+
     # Finite-sample conformal quantile level: ceil((n + 1) * target) / n
     level = min(1.0, math.ceil((n + 1) * target_p90_coverage) / float(n))
     p90_offset = float(np.quantile(residuals_p90, level, method="higher"))
@@ -309,10 +356,18 @@ def train_and_evaluate(
     epochs = int(train_cfg["epochs"])
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
 
+    sample_weighting = str(train_cfg.get("sample_weighting", "none"))
+    w_train = compute_script_weights(splits_reg["train"], mode=sample_weighting)
+    use_weights = sample_weighting != "none"
+
     generator = torch.Generator()
     generator.manual_seed(seed)
     loader = DataLoader(
-        TensorDataset(torch.from_numpy(x_train), torch.from_numpy(y_train)),
+        TensorDataset(
+            torch.from_numpy(x_train),
+            torch.from_numpy(y_train),
+            torch.from_numpy(w_train),
+        ),
         batch_size=int(train_cfg["batch_size"]),
         shuffle=True,
         generator=generator,
@@ -324,10 +379,15 @@ def train_and_evaluate(
     for _epoch in range(epochs):
         epoch_loss = 0.0
         batch_count = 0
-        for bx, by in loader:
+        for bx, by, bw in loader:
             optimizer.zero_grad()
             log_preds = model.forward_log_ms(bx, apply_calibration=False)
-            loss = quantile_loss_log_ms(log_preds, by, quantiles=quantiles)
+            loss = quantile_loss_log_ms(
+                log_preds,
+                by,
+                quantiles=quantiles,
+                sample_weights=bw if use_weights else None,
+            )
             loss.backward()
             if grad_clip > 0.0:
                 torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
@@ -345,6 +405,14 @@ def train_and_evaluate(
 
     # Fit split-conformal calibration strictly on the untouched calibration set.
     cal_cfg = config.get("calibration", {})
+    cal_weighting = str(cal_cfg.get("weighting", "none"))
+    cal_weights = (
+        compute_script_weights(splits_reg["calibration"], mode=cal_weighting).astype(
+            np.float64
+        )
+        if cal_weighting != "none"
+        else None
+    )
     p50_offset, p90_offset = 0.0, 0.0
     if bool(cal_cfg.get("enabled", True)):
         p50_offset, p90_offset = fit_conformal_calibration(
@@ -353,6 +421,7 @@ def train_and_evaluate(
             y_cal,
             target_p90_coverage=float(cal_cfg.get("target_p90_coverage", 0.9)),
             adjust_p50=bool(cal_cfg.get("adjust_p50", False)),
+            sample_weights=cal_weights,
         )
     model.set_calibration_log_offset(p50_offset, p90_offset)
 

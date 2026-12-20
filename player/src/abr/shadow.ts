@@ -2,7 +2,7 @@
  * Opt-in shadow-mode forecast evaluation harness.
  *
  * Shadow mode keeps stock dash.js 100% in charge of quality selection. It runs
- * the mlp-v3 download-time forecast in the background Web Worker and pairs each
+ * the mlp-v4 download-time forecast in the background Web Worker and pairs each
  * prediction ONLY with the actual download time of the exact video chunk that
  * stock dash.js actually requested.
  *
