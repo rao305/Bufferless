@@ -13,6 +13,7 @@ import {
   parseRecordedScenarioIds,
   parseRunFile,
   parseShadowReport,
+  parsePilotReport,
   parseScorecard,
   scenarioIdForRun,
   type RunFilter,
@@ -20,6 +21,7 @@ import {
 import {
   renderExperimentState,
   renderShadowReport,
+  renderPilotReport,
   renderUnrunState,
 } from "../src/results/view.js";
 
@@ -43,7 +45,7 @@ const recorded = parseRecordedScenarioIds(
 const noFilter: RunFilter = { status: "all", arm: "all", script: "all", clip: "all" };
 
 describe("experiments manifest", () => {
-  it("declares controlled replay and shadow completed and the A/B pilot unrun", () => {
+  it("declares controlled replay, shadow, and the A/B pilot completed", () => {
     const controlled = findExperiment(manifest, "controlledReplay");
     expect(controlled.status).toBe("completed");
     expect(controlled.benchmarkId).toBe("benchmark-v5");
@@ -57,7 +59,10 @@ describe("experiments manifest", () => {
     expect(findExperiment(manifest, "shadowTesting").artifacts).toEqual({
       summary: "shadow-summary.json",
     });
-    expect(findExperiment(manifest, "liveAbPilot").status).toBe("unrun");
+    expect(findExperiment(manifest, "liveAbPilot").status).toBe("completed");
+    expect(findExperiment(manifest, "liveAbPilot").artifacts).toEqual({
+      summary: "pilot-summary.json",
+    });
   });
 
   it("rejects an unrun experiment that lists artifacts", () => {
@@ -173,14 +178,13 @@ describe("run files and filtering", () => {
 });
 
 describe("unrun experiment rendering", () => {
-  it("renders an explicit Not run yet state for the A/B pilot", () => {
+  it("renders the completed A/B pilot from its published artifact", () => {
     const ab = renderExperimentState(
       findExperiment(manifest, "liveAbPilot"),
-      () => "<p>should not render</p>",
+      () => "<p>pilot artifact</p>",
     );
-    expect(ab).toContain('data-testid="ab-unrun"');
-    expect(ab).toContain("Not run yet");
-    expect(ab).not.toContain("should not render");
+    expect(ab).toContain("pilot artifact");
+    expect(ab).not.toContain("Not run yet");
   });
 
   it("ships no placeholder numbers in unrun states", () => {
@@ -243,5 +247,47 @@ describe("real-network shadow report", () => {
         combined: {},
       }),
     ).toThrow(/no sessions/);
+  });
+});
+
+describe("small opt-in A/B pilot report", () => {
+  const pilotDir = path.resolve(here, "..", "..", "reports", "pilot-v1");
+  const report = parsePilotReport(
+    JSON.parse(readFileSync(path.join(pilotDir, "pilot-summary.json"), "utf8")),
+  );
+
+  it("reads the committed pilot-v1 sessions and arm summaries", () => {
+    expect(report.id).toBe("pilot-v1");
+    expect(report.sessions).toHaveLength(8);
+    expect(report.arms.a.sessions).toBe(4);
+    expect(report.arms.c.sessions).toBe(4);
+    for (const s of report.sessions) {
+      expect(s.effectivePolicy).toBe(s.assignedArm);
+    }
+  });
+
+  it("renders the pilot table and keeps the small-sample disclaimer", () => {
+    const html = renderPilotReport(report);
+    expect(html).toContain('data-testid="pilot-results"');
+    expect(html).toContain('data-testid="pilot-arm-a"');
+    expect(html).toContain('data-testid="pilot-arm-c"');
+    expect(html).toContain("too small");
+    expect(html).toContain("Public playback stays on Policy A");
+    expect(html).not.toContain("Not run yet");
+  });
+
+  it("rejects a pilot report without sessions", () => {
+    expect(() =>
+      parsePilotReport({
+        id: "x",
+        executedAtIso: "2026-12-19T00:00:00Z",
+        modelVersion: "mlp-v5",
+        disclaimer: "d",
+        environment: { network: "n", playback: "p" },
+        assignment: { method: "m", pageAssignmentNote: "n" },
+        sessions: [],
+        arms: {},
+      }),
+    ).toThrow();
   });
 });

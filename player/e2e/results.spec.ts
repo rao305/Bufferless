@@ -101,18 +101,16 @@ test.describe("Results page", () => {
     );
   });
 
-  test("shows explicit unrun states without placeholder metrics", async ({ page }) => {
+  test("shows the small opt-in pilot with its sample-size disclaimer", async ({
+    page,
+  }) => {
     await openResults(page);
-    for (const [tier, state] of [["tier-ab", "ab-unrun"]] as const) {
-      const section = page.getByTestId(tier);
-      const unrun = page.getByTestId(state);
-      await expect(unrun).toBeVisible();
-      await expect(unrun).toContainText("Not run yet");
-      await expect(section.locator("table")).toHaveCount(0);
-      const text = (await section.innerText()).replace(/tier \d of \d/i, "");
-      expect(text).not.toMatch(/\d/);
-      expect(text).not.toMatch(/%/);
-    }
+    const ab = page.getByTestId("tier-ab");
+    await expect(ab.getByTestId("pilot-results")).toBeVisible();
+    await expect(ab.getByTestId("pilot-arm-a")).toBeVisible();
+    await expect(ab.getByTestId("pilot-arm-c")).toBeVisible();
+    await expect(ab.getByTestId("pilot-disclaimer")).toContainText("too small");
+    await expect(ab.getByTestId("ab-unrun")).toHaveCount(0);
   });
 
   test("switches between holdout and development splits and script subsets", async ({

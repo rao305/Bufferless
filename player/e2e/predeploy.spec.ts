@@ -188,9 +188,9 @@ test("opt-in shadow mode keeps stock dash.js in charge, pairs only stock chunks,
   expect(pilot?.eligible).toBe(false);
 
   // Verify Results page shows the published shadow-v1 metrics and keeps the
-  // A/B pilot marked as not run.
+  // A/B pilot shows the published small-sample pilot results.
   await page.goto("/results.html");
   await expect(page.getByTestId("shadow-results")).toBeVisible();
-  await expect(page.getByTestId("ab-unrun")).toBeVisible();
+  await expect(page.getByTestId("pilot-results")).toBeVisible();
   expect(pageErrors).toEqual([]);
 });

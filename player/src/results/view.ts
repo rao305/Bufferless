@@ -3,6 +3,8 @@ import type {
   ExperimentId,
   ShadowMetrics,
   ShadowReport,
+  PilotArmSummary,
+  PilotReport,
 } from "./data.js";
 
 export function escapeHtml(value: string): string {
@@ -156,6 +158,130 @@ export function renderShadowReport(report: ShadowReport): string {
     "<dt>Limit</dt><dd>" +
     escapeHtml(report.disclaimer) +
     "</dd>" +
+    "</dl>" +
+    "</div>"
+  );
+}
+
+// Small opt-in A/B pilot -----------------------------------------------------
+
+function seconds(msValue: number): string {
+  return (msValue / 1000).toFixed(2) + " s";
+}
+
+function pilotArmRow(a: PilotArmSummary, testId: string): string {
+  return (
+    '<tr data-testid="' +
+    testId +
+    '"><th scope="row">' +
+    escapeHtml(a.label) +
+    "</th><td>" +
+    a.completedSessions +
+    " / " +
+    a.sessions +
+    "</td><td>" +
+    seconds(a.totalStallMs) +
+    " (" +
+    a.stallCount +
+    ")</td><td>" +
+    ms(a.startupMedianMs) +
+    " / " +
+    ms(a.startupMaxMs) +
+    "</td><td>" +
+    a.totalPlayedSeconds.toFixed(1) +
+    " s</td><td>" +
+    a.qualitySwitches +
+    "</td><td>" +
+    a.failedDownloads +
+    " / " +
+    a.consoleErrors +
+    "</td></tr>"
+  );
+}
+
+/**
+ * Markup for the small maintainer-run opt-in A/B pilot. The section leads with
+ * the sample size and states plainly that the sample is too small to compare
+ * the arms.
+ */
+export function renderPilotReport(report: PilotReport): string {
+  const sessionRows = report.sessions
+    .map(
+      (s) =>
+        '<tr data-testid="pilot-session-' +
+        s.index +
+        '"><td>' +
+        s.index +
+        "</td><td>" +
+        escapeHtml(CLIP_LABELS[s.clip] ?? s.clip) +
+        "</td><td>" +
+        (s.assignedArm === "c" ? "C (mlp-v5)" : "A (stock)") +
+        "</td><td>" +
+        escapeHtml(s.effectivePolicy.toUpperCase()) +
+        "</td><td>" +
+        ms(s.startupDelayMs) +
+        "</td><td>" +
+        s.playedSeconds.toFixed(1) +
+        " s</td><td>" +
+        seconds(s.stallMs) +
+        "</td><td>" +
+        escapeHtml(s.finalQuality ?? "\u2014") +
+        "</td><td>" +
+        (s.completed ? "Yes" : "No") +
+        "</td></tr>",
+    )
+    .join("");
+  return (
+    '<div class="shadow-results pilot-results" data-testid="pilot-results">' +
+    "<p>" +
+    escapeHtml(
+      "Pilot " +
+        report.id +
+        " ran " +
+        report.sessions.length +
+        " maintainer-started sessions (" +
+        report.arms.a.sessions +
+        " on Policy A, " +
+        report.arms.c.sessions +
+        " on Policy C with " +
+        report.modelVersion +
+        ") against the live deployment at bufferless.pages.dev on " +
+        (report.executedOnLocalDate ?? report.executedAtIso.slice(0, 10)) +
+        ". " +
+        report.playback,
+    ) +
+    "</p>" +
+    '<div class="table-scroll"><table class="summary-table shadow-table" data-testid="pilot-table">' +
+    '<thead><tr><th scope="col">Arm</th><th scope="col">Completed</th>' +
+    '<th scope="col">Total stall (count)</th>' +
+    '<th scope="col">Startup median / max</th>' +
+    '<th scope="col">Played</th><th scope="col">Quality switches</th>' +
+    '<th scope="col">Failed downloads / console errors</th></tr></thead><tbody>' +
+    pilotArmRow(report.arms.a, "pilot-arm-a") +
+    pilotArmRow(report.arms.c, "pilot-arm-c") +
+    "</tbody></table></div>" +
+    '<details class="pilot-sessions"><summary>Per-session results</summary>' +
+    '<div class="table-scroll"><table class="summary-table" data-testid="pilot-sessions">' +
+    '<thead><tr><th scope="col">#</th><th scope="col">Clip</th><th scope="col">Assigned arm</th>' +
+    '<th scope="col">Effective policy</th><th scope="col">Startup</th><th scope="col">Played</th>' +
+    '<th scope="col">Stall</th><th scope="col">Final quality</th><th scope="col">Completed</th></tr></thead><tbody>' +
+    sessionRows +
+    "</tbody></table></div></details>" +
+    '<dl class="shadow-meta">' +
+    '<dt>Sample size and uncertainty</dt><dd data-testid="pilot-disclaimer">' +
+    escapeHtml(report.disclaimer) +
+    "</dd>" +
+    "<dt>Assignment</dt><dd>" +
+    escapeHtml(report.assignmentMethod + " " + report.pageAssignmentNote) +
+    "</dd>" +
+    "<dt>Network environment</dt><dd>" +
+    escapeHtml(report.network) +
+    "</dd>" +
+    (report.observations.length > 0
+      ? "<dt>Observations</dt><dd><ul>" +
+        report.observations.map((o) => "<li>" + escapeHtml(o) + "</li>").join("") +
+        "</ul></dd>"
+      : "") +
     "</dl>" +
     "</div>"
   );
