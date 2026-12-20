@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "experiments": [
+    {
+      "id": "controlledReplay",
+      "title": "Controlled Network Replay",
+      "status": "completed",
+      "benchmarkId": "benchmark-v4",
+      "artifacts": {
+        "scorecard": "scorecard.json",
+        "holdoutRuns": "holdout-runs.json",
+        "devRuns": "dev-runs.json",
+        "gates": "gates.json"
+      }
+    },
+    {
+      "id": "shadowTesting",
+      "title": "Real-Network Shadow Testing",
+      "status": "unrun",
+      "artifacts": {}
+    },
+    {
+      "id": "liveAbPilot",
+      "title": "Live Viewer A/B Pilot",
+      "status": "unrun",
+      "artifacts": {}
+    }
+  ]
+}

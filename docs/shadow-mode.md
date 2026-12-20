@@ -1,6 +1,6 @@
 # Opt-In Shadow-Mode Forecast Evaluation
 
-Shadow mode lets Bufferless evaluate `mlp-v3` download-time forecasts alongside real playback **without changing quality selection**.
+Shadow mode lets Bufferless evaluate `mlp-v4` download-time forecasts alongside real playback **without changing quality selection**.
 
 > **Honesty rule**: Shadow mode measures forecast accuracy and runtime overhead only; it cannot prove stall reduction.
 
@@ -14,4 +14,4 @@ Shadow mode lets Bufferless evaluate `mlp-v3` download-time forecasts alongside 
   - p50 forecast error (`p50MaeMs`, `p50MedAeMs`)
   - p90 interval coverage (`p90Coverage`)
   - Worker inference latency overhead (`inferenceMs.p50`, `p95`, `max`)
-- **Zero fabricated results**: `reports/benchmark-v3/experiments.json` and `/results.html` keep Real-Network Shadow Testing marked **Not run yet** until a real shadow evaluation is executed and published.
+- **Zero fabricated results**: `reports/benchmark-v4/experiments.json` and `/results.html` keep Real-Network Shadow Testing marked **Not run yet** until a real shadow evaluation is executed and published.

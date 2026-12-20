@@ -14,11 +14,11 @@ import {
 
 const rawDir =
   process.env.BUFFERLESS_BENCHMARK_RAW_DIR ??
-  "/workspace/bufferless-data/benchmark-v3/raw/raw";
+  "/workspace/bufferless-data/benchmark-v4/raw/raw";
 const mediaDir = process.env.BUFFERLESS_MEDIA_DIR ?? "/workspace/bufferless-media-out";
 const runsFile = path.resolve(
   __dirname,
-  "../../reports/benchmark-v3/holdout-runs.json",
+  "../../reports/benchmark-v4/holdout-runs.json",
 );
 const committedDir = path.resolve(__dirname, "../../player/public/replays");
 
@@ -51,12 +51,12 @@ describe("replay export", () => {
       );
       for (const script of ["sharp-cliff", "outage", "steady-constrained"]) {
         const run = await readJson<RawRunFile>(
-          path.join(rawDir, "holdout", `big-buck-bunny__${script}__seed-205__c.json`),
+          path.join(rawDir, "holdout", `big-buck-bunny__${script}__seed-207__c.json`),
         );
         const trace = buildArmTrace(run, timeline, "c");
         expect(trace.recordedBufferChecks.count).toBeGreaterThan(10);
         // The reconstruction assumes the media clock advances in real time.
-        // On the seed-205 steady-constrained run the logged media clock falls
+        // On the seed-207 steady-constrained run the logged media clock falls
         // about 0.1 s behind wall time by the end of the run, so the largest
         // difference there is 0.107 s. A missing segment would show up as a
         // difference of about 2 s.
@@ -89,7 +89,7 @@ describe("replay export", () => {
       const timeline = readClipTimeline(
         await readJson(path.join(mediaDir, "big-buck-bunny", "segments.json")),
       );
-      // Every benchmark-v3 holdout run completed, so this check uses the
+      // Every benchmark-v4 holdout run completed, so this check uses the
       // recorded benchmark-v1 recovery failure when those raw logs exist.
       const file = path.join(
         "/workspace/bufferless-data/benchmark-v1/raw/holdout",
@@ -121,15 +121,15 @@ describe("replay export", () => {
     };
     const syntheticRun: RawRunFile = {
       summary: {
-        runKey: "synthetic__volatile-cellular__seed-205__c",
+        runKey: "synthetic__volatile-cellular__seed-207__c",
         split: "holdout",
         clip: "big-buck-bunny",
         script: "volatile-cellular",
         scriptVersion: "1.0.0",
-        seed: 205,
+        seed: 207,
         arm: "c",
-        policyVersion: "policy-c-mlp-v3",
-        modelVersion: "mlp-v3",
+        policyVersion: "policy-c-mlp-v4",
+        modelVersion: "mlp-v4",
         wallDurationMs: 60308,
         status: "completed",
         errorMessage: null,
@@ -141,8 +141,8 @@ describe("replay export", () => {
         qualitySwitchCount: 2,
       },
       sessionLog: {
-        policyVersion: "policy-c-mlp-v3",
-        modelVersion: "mlp-v3",
+        policyVersion: "policy-c-mlp-v4",
+        modelVersion: "mlp-v4",
         records: [
           {
             kind: "playback",
