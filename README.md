@@ -6,13 +6,19 @@ Bufferless is a browser video player that asks whether predicting the next chunk
 
 The public site plays stock dash.js (Policy A) by default. The model only takes over quality selection when it is explicitly requested, and a kill switch in the release config turns it off everywhere.
 
-![Watch page playing Big Buck Bunny](docs/assets/watch.png)
+**Watch: Sintel playing in Auto quality at 720p**
+
+![Watch page playing Sintel at 720p](docs/assets/watch.png)
 
 ## Screenshots
 
-|       Compare: stock dash.js vs Policy C on the sharp-cliff replay       |                     Results: controlled benchmark scorecard                      |
-| :----------------------------------------------------------------------: | :------------------------------------------------------------------------------: |
-| ![Compare page replaying the sharp-cliff trace](docs/assets/compare.png) | ![Results page with the controlled benchmark scorecard](docs/assets/results.png) |
+**Compare: stock dash.js vs Policy C (mlp-v5) on the Big Buck Bunny sharp-cliff replay**
+
+![Compare page replaying the sharp-cliff trace, with buffer and quality charts](docs/assets/compare.png)
+
+**Results: holdout gate verdict, frozen gate results (5 of 5 passed), and aggregate results by arm**
+
+![Results page with the holdout gate verdict, frozen gate results, and aggregate results by arm](docs/assets/results.png)
 
 ## Key results
 
