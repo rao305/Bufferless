@@ -1700,13 +1700,13 @@
     "outputs": ["p50_ms", "p90_ms"],
     "volatility_calibration": {
       "type": "volatility_scaled_split_conformal",
-      "quantile": 0.17720556179528493,
-      "spread_floor": 0.3,
+      "quantile": 0.04509679483447971,
+      "spread_floor": 0.2,
       "spread_weight": 0.0,
-      "volatility_weight": 1.0,
-      "drop_weight": 0.0,
-      "min_sigma": 0.3,
-      "max_sigma": 4.0
+      "volatility_weight": 0.2,
+      "drop_weight": 1.5,
+      "min_sigma": 0.2,
+      "max_sigma": 3.0
     }
   },
   "training_metadata": {
@@ -1714,7 +1714,7 @@
     "dataset_row_count": 56764,
     "media_type": "video",
     "seed": 42,
-    "config_sha256": "6aa05d4b94e7495c0fa61e60499ffb5c987baaaf91eac6e179fc8de94014f156",
+    "config_sha256": "0f69b621e3f0150b831ecb9f0247be3cbf533a4ce80e57f90d6c3c3bdb88a541",
     "split_strategy": "trace_stratified_by_script",
     "split_trace_keys": {
       "train": [
@@ -1789,6 +1789,6 @@
       "calibration": 4696,
       "test": 4706
     },
-    "created_at": "2026-12-20T02:21:56.118274+00:00"
+    "created_at": "2026-12-20T02:53:00.988345+00:00"
   }
 }
