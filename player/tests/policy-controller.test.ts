@@ -421,13 +421,14 @@ describe("QualityController sustainability and buffer guards", () => {
 
   it("holds off moderate-headroom upward switches until playable buffer reaches upSwitchMinBufferS and steps one tier", () => {
     const c = controller();
-    // 4 Mbit/s: 720p takes ~1364 ms (> 600 ms fast-ramp threshold), so normal guards apply.
-    withHistory(c, 4_000_000);
+    // 3 Mbit/s: 480p takes ~914 ms (> 800 ms fast-ramp threshold at ratio 0.4),
+    // so normal guards apply.
+    withHistory(c, 3_000_000);
     const first = c.decide(
-      input({ nowMs: 10_000, playableBufferS: 3.5, currentRepresentationId: "360p" }),
+      input({ nowMs: 10_000, playableBufferS: 3.2, currentRepresentationId: "360p" }),
     )!;
     const second = c.decide(
-      input({ nowMs: 12_000, playableBufferS: 3.5, currentRepresentationId: "360p" }),
+      input({ nowMs: 12_000, playableBufferS: 3.2, currentRepresentationId: "360p" }),
     )!;
     expect(first.chosenRepresentationId).toBe("360p");
     expect(second.chosenRepresentationId).toBe("360p");
@@ -441,6 +442,34 @@ describe("QualityController sustainability and buffer guards", () => {
     )!;
     expect(third.chosenRepresentationId).toBe("360p");
     expect(fourth.chosenRepresentationId).toBe("480p");
+  });
+});
+
+describe("QualityController buffer-aware download ratio", () => {
+  it("relaxes the maxDownloadRatio limit by 1.5x once the playable buffer reaches 10 s", () => {
+    // 2 Mbit/s: 720p takes ~2728 ms, above the 2300 ms limit (1.15 * 2000 ms)
+    // but below the relaxed 3450 ms limit.
+    const below = controller();
+    withHistory(below, 2_000_000);
+    const held = below.decide(
+      input({ playableBufferS: 8, currentRepresentationId: "480p" }),
+    )!;
+    expect(held.tiers.find((t) => t.representationId === "720p")!.fits).toBe(false);
+
+    const above = controller();
+    withHistory(above, 2_000_000);
+    const relaxed = above.decide(
+      input({ playableBufferS: 20, currentRepresentationId: "480p" }),
+    )!;
+    expect(relaxed.tiers.find((t) => t.representationId === "720p")!.fits).toBe(true);
+  });
+
+  it("uses the default controller settings shared by Policies B and C", () => {
+    const c = controller();
+    expect(c.maxDownloadRatio).toBe(1.15);
+    expect(c.upSwitchMinBufferS).toBe(3.5);
+    expect(c.maxUpSwitchBufferFraction).toBe(0.38);
+    expect(c.fastRampRatio).toBe(0.4);
   });
 });
 

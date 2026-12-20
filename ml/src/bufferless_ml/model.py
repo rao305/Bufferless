@@ -101,24 +101,35 @@ class DownloadTimeMLP(nn.Module):
 
 
 def pinball_loss(
-    prediction: torch.Tensor, target: torch.Tensor, quantile: float
+    prediction: torch.Tensor,
+    target: torch.Tensor,
+    quantile: float,
+    sample_weights: torch.Tensor | None = None,
 ) -> torch.Tensor:
-    """Mean pinball (quantile) loss for a single quantile in (0, 1)."""
+    """Mean (or weighted mean) pinball loss for a single quantile in (0, 1)."""
     if not 0.0 < quantile < 1.0:
         raise ValueError(f"quantile must be in (0, 1), got {quantile}")
     diff = target - prediction
-    return torch.mean(torch.maximum(quantile * diff, (quantile - 1.0) * diff))
+    losses = torch.maximum(quantile * diff, (quantile - 1.0) * diff)
+    if sample_weights is not None:
+        return torch.sum(losses * sample_weights) / torch.clamp(
+            torch.sum(sample_weights), min=1e-8
+        )
+    return torch.mean(losses)
 
 
 def quantile_loss_log_ms(
     log_predictions: torch.Tensor,
     target_ms: torch.Tensor,
     quantiles: tuple[float, float] = (0.5, 0.9),
+    sample_weights: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """Combined pinball loss in log-millisecond space for (p50, p90)."""
     log_target = torch.log(torch.clamp(target_ms, min=1e-3))
-    return pinball_loss(log_predictions[:, 0], log_target, quantiles[0]) + pinball_loss(
-        log_predictions[:, 1], log_target, quantiles[1]
+    return pinball_loss(
+        log_predictions[:, 0], log_target, quantiles[0], sample_weights=sample_weights
+    ) + pinball_loss(
+        log_predictions[:, 1], log_target, quantiles[1], sample_weights=sample_weights
     )
 
 

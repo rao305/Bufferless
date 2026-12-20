@@ -3,7 +3,7 @@ import { STOCK_POLICY_VERSION } from "../instrumentation/types.js";
 export type PolicyId = "a" | "b" | "c" | "lowest";
 
 export const POLICY_B_VERSION = "policy-b-throughput-v1";
-export const POLICY_C_VERSION = "policy-c-mlp-v3";
+export const POLICY_C_VERSION = "policy-c-mlp-v4";
 export const POLICY_LOWEST_VERSION = "policy-lowest-v1";
 
 export const DEFAULT_POLICY: PolicyId = "a";

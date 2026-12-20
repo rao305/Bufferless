@@ -338,7 +338,7 @@ export async function runBenchmarkManifest(
 
   const weightsPath =
     options.weightsPath ??
-    path.join(options.appDir, "models", "mlp-v3", "weights.json");
+    path.join(options.appDir, "models", "mlp-v4", "weights.json");
   const weightsSha256 = await sha256File(weightsPath);
   let modelVersion: string | null = null;
   if (existsSync(weightsPath)) {

@@ -159,11 +159,11 @@ export class QualityController {
     this.policyVersion = options.policyVersion;
     this.safetyMarginS = options.safetyMarginS ?? 2;
     this.lowBufferThresholdS = options.lowBufferThresholdS ?? 3;
-    this.maxDownloadRatio = options.maxDownloadRatio ?? 1.0;
-    this.upSwitchMinBufferS = options.upSwitchMinBufferS ?? 4;
-    this.maxUpSwitchBufferFraction = options.maxUpSwitchBufferFraction ?? 0.3;
+    this.maxDownloadRatio = options.maxDownloadRatio ?? 1.15;
+    this.upSwitchMinBufferS = options.upSwitchMinBufferS ?? 3.5;
+    this.maxUpSwitchBufferFraction = options.maxUpSwitchBufferFraction ?? 0.38;
     this.maxUpSwitchStep = options.maxUpSwitchStep ?? 1;
-    this.fastRampRatio = options.fastRampRatio ?? 0.3;
+    this.fastRampRatio = options.fastRampRatio ?? 0.4;
     this.minHistorySamples = options.minHistorySamples ?? 2;
     this.upSwitchConfirmations = options.upSwitchConfirmations ?? 2;
     this.upSwitchMinIntervalMs = options.upSwitchMinIntervalMs ?? 1000;
@@ -279,7 +279,12 @@ export class QualityController {
         fits:
           predictedMs !== null &&
           predictedMs <= availableTimeMs &&
-          predictedMs <= segmentDurationS * 1000 * this.maxDownloadRatio,
+          predictedMs <=
+            segmentDurationS *
+              1000 *
+              (playableBufferS >= 10
+                ? this.maxDownloadRatio * 1.5
+                : this.maxDownloadRatio),
       };
     });
 

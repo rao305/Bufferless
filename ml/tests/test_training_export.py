@@ -8,6 +8,7 @@ from typing import Any
 import numpy as np
 import onnx
 import onnxruntime as ort  # type: ignore[import-untyped]
+import pytest
 import torch
 
 from bufferless_ml.features import FEATURE_NAMES, FEATURE_SCHEMA_VERSION
@@ -16,7 +17,11 @@ from bufferless_ml.model import (
     forward_from_weights,
     pinball_loss,
 )
-from bufferless_ml.train import train_and_evaluate
+from bufferless_ml.train import (
+    compute_script_weights,
+    fit_conformal_calibration,
+    train_and_evaluate,
+)
 
 
 def _make_synthetic_dataset(root: Path) -> None:
@@ -314,6 +319,123 @@ def test_committed_mlp_v3_artifacts() -> None:
     report = json.loads((model_dir / "eval_report.json").read_text(encoding="utf-8"))
 
     assert weights["model_version"] == "mlp-v3"
+    assert weights["feature_schema_version"] == FEATURE_SCHEMA_VERSION
+    assert weights["feature_names"] == list(FEATURE_NAMES)
+    assert len(weights["normalization"]["clip_min"]) == len(FEATURE_NAMES)
+    assert len(weights["normalization"]["clip_max"]) == len(FEATURE_NAMES)
+    assert weights["normalization"]["z_clamp"] == 5.0
+    assert weights["output_head"]["log_clamp_max"] == 10.0
+    assert report["metrics"]["test"]["non_crossing_violations"] == 0
+    assert parity["count"] == 32
+
+    onnx_path = model_dir / "model.onnx"
+    onnx.checker.check_model(onnx.load(str(onnx_path)))
+    session = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+
+    for vec in parity["vectors"]:
+        ref_p50, ref_p90 = forward_from_weights(weights, vec["raw_features"])
+        assert math.isclose(ref_p50, vec["expected_p50_ms"], rel_tol=1e-5, abs_tol=1e-2)
+        assert math.isclose(ref_p90, vec["expected_p90_ms"], rel_tol=1e-5, abs_tol=1e-2)
+        assert ref_p90 >= ref_p50
+
+        x = np.asarray([vec["normalized_features"]], dtype=np.float32)
+        ort_out = np.asarray(
+            session.run(["quantiles_ms"], {"features": x})[0], dtype=np.float64
+        )[0]
+        assert math.isclose(float(ort_out[0]), vec["expected_p50_ms"], rel_tol=1e-5)
+        assert math.isclose(float(ort_out[1]), vec["expected_p90_ms"], rel_tol=1e-5)
+
+
+def test_compute_script_weights_none_is_uniform() -> None:
+    rows = [{"script_name": "steady-fast"}] * 3 + [{"script_name": "outage"}]
+    weights = compute_script_weights(rows, "none")
+    assert weights.dtype == np.float32
+    np.testing.assert_array_equal(weights, np.ones(4, dtype=np.float32))
+    assert compute_script_weights([], "inverse_script").shape == (0,)
+
+
+def test_compute_script_weights_inverse_script_balances_scripts() -> None:
+    # steady-fast has four rows, the two unstable scripts one each.
+    rows = (
+        [{"script_name": "steady-fast"}] * 4
+        + [{"script_name": "volatile-cellular"}]
+        + [{"script_name": "bursty-mobile"}]
+    )
+    weights = compute_script_weights(rows, "inverse_script").astype(np.float64)
+    # Weights average to 1 over all rows.
+    assert math.isclose(float(weights.sum()), float(len(rows)), rel_tol=1e-6)
+    # Each script carries the same total weight.
+    steady = float(weights[:4].sum())
+    volatile = float(weights[4])
+    bursty = float(weights[5])
+    assert math.isclose(steady, volatile, rel_tol=1e-6)
+    assert math.isclose(steady, bursty, rel_tol=1e-6)
+    assert weights[4] > weights[0]
+
+
+def test_compute_script_weights_sqrt_inverse_script_is_partial() -> None:
+    rows = [{"script_name": "steady-fast"}] * 4 + [{"script_name": "outage"}]
+    inverse = compute_script_weights(rows, "inverse_script")
+    sqrt_inverse = compute_script_weights(rows, "sqrt_inverse_script")
+    assert math.isclose(float(sqrt_inverse.sum()), float(len(rows)), rel_tol=1e-6)
+    # Square-root weighting upweights the rare script less than full inverse weighting.
+    assert sqrt_inverse[0] > inverse[0]
+    assert sqrt_inverse[4] < inverse[4]
+    assert sqrt_inverse[4] > sqrt_inverse[0]
+
+
+def test_compute_script_weights_rejects_unknown_mode() -> None:
+    with pytest.raises(ValueError, match="unsupported sample_weighting mode"):
+        compute_script_weights([{"script_name": "outage"}], "bogus")
+
+
+def test_pinball_loss_with_uniform_weights_matches_unweighted() -> None:
+    pred = torch.tensor([1.0, 3.0, 2.5])
+    target = torch.tensor([2.0, 1.0, 4.0])
+    plain = pinball_loss(pred, target, 0.9)
+    weighted = pinball_loss(pred, target, 0.9, sample_weights=torch.ones(3))
+    assert math.isclose(float(plain.item()), float(weighted.item()), rel_tol=1e-6)
+
+    # Upweighting the second row pulls the loss toward that row's loss (0.2).
+    heavy = pinball_loss(
+        pred, target, 0.9, sample_weights=torch.tensor([1.0, 8.0, 1.0])
+    )
+    assert float(heavy.item()) < float(plain.item())
+
+
+def test_fit_conformal_calibration_with_weights() -> None:
+    raw_p50 = np.asarray([100.0, 200.0, 300.0, 400.0])
+    raw_p90 = np.asarray([150.0, 260.0, 330.0, 500.0])
+    actual = np.asarray([120.0, 250.0, 600.0, 450.0])
+    uniform = np.ones(4)
+    _, unweighted = fit_conformal_calibration(raw_p50, raw_p90, actual)
+    _, weighted_uniform = fit_conformal_calibration(
+        raw_p50, raw_p90, actual, sample_weights=uniform
+    )
+    # With uniform weights the weighted quantile still returns an observed residual.
+    residuals = np.log(actual) - np.log(raw_p90)
+    assert any(
+        math.isclose(weighted_uniform, float(r), rel_tol=1e-9) for r in residuals
+    )
+
+    # Heavily weighting the largest residual raises the p90 offset.
+    order = np.argsort(residuals)
+    skew = np.ones(4)
+    skew[order[-1]] = 100.0
+    _, weighted_skew = fit_conformal_calibration(
+        raw_p50, raw_p90, actual, sample_weights=skew
+    )
+    assert weighted_skew >= unweighted
+    assert math.isclose(weighted_skew, float(residuals[order[-1]]), rel_tol=1e-9)
+
+
+def test_committed_mlp_v4_artifacts() -> None:
+    model_dir = Path(__file__).resolve().parents[1] / "models" / "mlp-v4"
+    weights = json.loads((model_dir / "weights.json").read_text(encoding="utf-8"))
+    parity = json.loads((model_dir / "parity_vectors.json").read_text(encoding="utf-8"))
+    report = json.loads((model_dir / "eval_report.json").read_text(encoding="utf-8"))
+
+    assert weights["model_version"] == "mlp-v4"
     assert weights["feature_schema_version"] == FEATURE_SCHEMA_VERSION
     assert weights["feature_names"] == list(FEATURE_NAMES)
     assert len(weights["normalization"]["clip_min"]) == len(FEATURE_NAMES)
