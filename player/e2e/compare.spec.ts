@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const SHARP_CLIFF = "big-buck-bunny__sharp-cliff__seed-207";
-const DEEP_CONGESTION = "big-buck-bunny__deep-congestion__seed-207";
-const UNRUN = "big-buck-bunny__oscillating-bandwidth__seed-207";
+const SHARP_CLIFF = "big-buck-bunny__sharp-cliff__seed-209";
+const DEEP_CONGESTION = "big-buck-bunny__deep-congestion__seed-209";
+const UNRUN = "big-buck-bunny__oscillating-bandwidth__seed-209";
 
 async function clockMs(page: Page): Promise<number> {
   return Number(await page.locator("#replay").getAttribute("data-clock-ms"));
@@ -37,7 +37,7 @@ test.describe("Compare page", () => {
 
     await page
       .getByTestId("scenario-select")
-      .selectOption("sintel__sharp-cliff__seed-207");
+      .selectOption("sintel__sharp-cliff__seed-209");
     await expect(page.getByTestId("scenario-meta")).toContainText("Sintel");
     await expect(page.getByTestId("pane-stock")).toBeVisible();
   });
@@ -84,10 +84,10 @@ test.describe("Compare page", () => {
     // Scrub to 30 s: both panes show the recorded frame at their media time.
     await page.getByTestId("replay-scrub").fill("30000");
     await expect.poll(() => clockMs(page)).toBe(30000);
-    await expect(page.getByTestId("status-stock")).toContainText("media 22.9 s");
-    await expect(page.getByTestId("status-bufferless")).toContainText("media 29.1 s");
-    await expect.poll(() => videoTime(page, "stock")).toBeGreaterThan(22.7);
-    expect(await videoTime(page, "stock")).toBeLessThan(23.1);
+    await expect(page.getByTestId("status-stock")).toContainText("media 20.8 s");
+    await expect(page.getByTestId("status-bufferless")).toContainText("media 29.2 s");
+    await expect.poll(() => videoTime(page, "stock")).toBeGreaterThan(20.6);
+    expect(await videoTime(page, "stock")).toBeLessThan(21.0);
     await expect.poll(() => videoTime(page, "bufferless")).toBeGreaterThan(28.9);
     expect(await videoTime(page, "bufferless")).toBeLessThan(29.3);
     expect(await playheadX()).not.toBe(before);
@@ -115,7 +115,7 @@ test.describe("Compare page", () => {
         /media ([\d.]+) s/,
       )![1],
     );
-    expect(stockMedia - bufferlessMedia).toBeCloseTo(-6.2, 0);
+    expect(stockMedia - bufferlessMedia).toBeCloseTo(-8.4, 0);
     expect(Math.abs((await videoTime(page, "stock")) - stockMedia)).toBeLessThan(0.35);
     expect(
       Math.abs((await videoTime(page, "bufferless")) - bufferlessMedia),
@@ -134,7 +134,7 @@ test.describe("Compare page", () => {
     expect(requests.some((url) => url.includes("/replays/" + SHARP_CLIFF))).toBe(true);
   });
 
-  test("shows recorded stalls on a stall-inducing v4 scenario", async ({ page }) => {
+  test("shows recorded stalls on a stall-inducing v5 scenario", async ({ page }) => {
     await page.goto("/compare.html?scenario=" + DEEP_CONGESTION);
     await expect(page.getByTestId("replay")).toBeVisible();
     await expect(page.getByTestId("scenario-meta")).toContainText("Deep congestion");
