@@ -39,7 +39,12 @@ from bufferless_ml.features import (
     extract_feature_matrix,
     split_by_trace_stratified,
 )
-from bufferless_ml.model import DownloadTimeMLP, quantile_loss_log_ms
+from bufferless_ml.model import (
+    VOLATILITY_CALIBRATION_TYPE,
+    DownloadTimeMLP,
+    quantile_loss_log_ms,
+    volatility_sigma,
+)
 
 
 def seed_everything(seed: int) -> None:
@@ -251,6 +256,70 @@ def fit_conformal_calibration(
     return p50_offset, p90_offset
 
 
+def fit_volatility_scaled_calibration(
+    raw_features: NDArray[np.float32],
+    raw_p50_ms: NDArray[np.float64],
+    raw_p90_ms: NDArray[np.float64],
+    actual_ms: NDArray[np.float64],
+    params: Mapping[str, Any],
+    *,
+    target_p90_coverage: float,
+    sample_weights: NDArray[np.float64] | None = None,
+) -> tuple[dict[str, Any], NDArray[np.float64]]:
+    """Fits normalized split-conformal calibration on the calibration split.
+
+    Scores are (log(actual) - log(raw_p90)) / sigma(x); the fitted quantile q is
+    applied at inference as p90 = raw_p90 * exp(q * sigma(x)).
+    Returns the exported parameter block and the per-row sigma values.
+    """
+    log_p50 = np.log(np.maximum(raw_p50_ms, 1e-3))
+    log_p90 = np.log(np.maximum(raw_p90_ms, 1e-3))
+    log_actual = np.log(np.maximum(actual_ms, 1e-3))
+    sigma = np.asarray(
+        [
+            volatility_sigma(row, float(a), float(b), params)
+            for row, a, b in zip(raw_features, log_p50, log_p90, strict=True)
+        ],
+        dtype=np.float64,
+    )
+    scores = (log_actual - log_p90) / sigma
+    level = min(1.0, max(0.0, target_p90_coverage))
+    if sample_weights is not None:
+        q = _weighted_quantile_higher(scores, sample_weights, level)
+    else:
+        n = len(scores)
+        finite_level = min(1.0, math.ceil((n + 1) * level) / float(n))
+        q = float(np.quantile(scores, finite_level, method="higher"))
+    block = {
+        "type": VOLATILITY_CALIBRATION_TYPE,
+        "quantile": float(q),
+        "spread_floor": float(params["spread_floor"]),
+        "spread_weight": float(params["spread_weight"]),
+        "volatility_weight": float(params["volatility_weight"]),
+        "drop_weight": float(params["drop_weight"]),
+        "min_sigma": float(params["min_sigma"]),
+        "max_sigma": float(params["max_sigma"]),
+    }
+    return block, sigma
+
+
+def apply_volatility_scaled_calibration(
+    raw_features: NDArray[np.float32],
+    p50_ms: NDArray[np.float64],
+    p90_ms: NDArray[np.float64],
+    block: Mapping[str, Any],
+) -> NDArray[np.float64]:
+    """Applies p90 = raw_p90 * exp(q * sigma(x)), enforcing p90 >= p50."""
+    out = np.empty(len(p90_ms), dtype=np.float64)
+    for i in range(len(p90_ms)):
+        log_p50 = math.log(max(float(p50_ms[i]), 1e-3))
+        log_p90 = math.log(max(float(p90_ms[i]), 1e-3))
+        sigma = volatility_sigma(raw_features[i], log_p50, log_p90, block)
+        scaled = float(p90_ms[i]) * math.exp(float(block["quantile"]) * sigma)
+        out[i] = max(float(p50_ms[i]), scaled)
+    return out
+
+
 def train_and_evaluate(
     *,
     config: Mapping[str, Any],
@@ -414,7 +483,10 @@ def train_and_evaluate(
         else None
     )
     p50_offset, p90_offset = 0.0, 0.0
-    if bool(cal_cfg.get("enabled", True)):
+    vol_enabled = isinstance(cal_cfg.get("volatility_scaled"), Mapping) and bool(
+        cal_cfg["volatility_scaled"].get("enabled", True)
+    )
+    if bool(cal_cfg.get("enabled", True)) and not vol_enabled:
         p50_offset, p90_offset = fit_conformal_calibration(
             cal_raw_p50,
             cal_raw_p90,
@@ -429,6 +501,34 @@ def train_and_evaluate(
     train_p50, train_p90 = _predict_numpy(model, x_train, apply_calibration=True)
     cal_p50, cal_p90 = _predict_numpy(model, x_cal, apply_calibration=True)
     test_p50, test_p90 = _predict_numpy(model, x_test, apply_calibration=True)
+
+    # Optional volatility-scaled split-conformal calibration on top of the
+    # constant log offset, fitted strictly on the calibration split.
+    volatility_block: dict[str, Any] | None = None
+    vol_cfg = cal_cfg.get("volatility_scaled")
+    if isinstance(vol_cfg, Mapping) and bool(vol_cfg.get("enabled", True)):
+        volatility_block, _ = fit_volatility_scaled_calibration(
+            x_cal_raw,
+            cal_p50,
+            cal_p90,
+            y_cal,
+            vol_cfg,
+            target_p90_coverage=float(
+                vol_cfg.get(
+                    "target_p90_coverage", cal_cfg.get("target_p90_coverage", 0.9)
+                )
+            ),
+            sample_weights=cal_weights,
+        )
+        train_p90 = apply_volatility_scaled_calibration(
+            x_train_raw, train_p50, train_p90, volatility_block
+        )
+        cal_p90 = apply_volatility_scaled_calibration(
+            x_cal_raw, cal_p50, cal_p90, volatility_block
+        )
+        test_p90 = apply_volatility_scaled_calibration(
+            x_test_raw, test_p50, test_p90, volatility_block
+        )
 
     train_metrics = compute_metrics(train_p50, train_p90, y_train.astype(np.float64))
     cal_metrics = compute_metrics(cal_p50, cal_p90, y_cal)
@@ -468,6 +568,7 @@ def train_and_evaluate(
     output_dir.mkdir(parents=True, exist_ok=True)
     weights_payload = build_weights_payload(
         model=model,
+        volatility_calibration=volatility_block,
         normalizer=normalizer,
         model_version=model_version,
         training_metadata=training_metadata,

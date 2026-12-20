@@ -100,6 +100,54 @@ class DownloadTimeMLP(nn.Module):
         return torch.exp(self.forward_log_ms(x, apply_calibration=True))
 
 
+VOLATILITY_CALIBRATION_TYPE = "volatility_scaled_split_conformal"
+
+# Indices into the schema-v1 feature vector (see features.FEATURE_NAMES).
+_RECENT_THROUGHPUT_LOG_IDX = 11
+_LAST_THROUGHPUT_LOG_IDX = 12
+_THROUGHPUT_STD_LOG_IDX = 13
+_HAS_THROUGHPUT_STD_IDX = 14
+
+
+def _expm1_positive(log_value: float) -> float:
+    return math.expm1(log_value) if log_value > 0.0 else 0.0
+
+
+def volatility_sigma(
+    raw_features: Sequence[float],
+    log_p50: float,
+    log_p90: float,
+    params: Mapping[str, Any],
+) -> float:
+    """Local scale used by volatility-scaled split-conformal calibration.
+
+    sigma(x) = clamp(spread_floor
+                     + spread_weight * max(0, log_p90 - log_p50)
+                     + volatility_weight * throughput_cv
+                     + drop_weight * max(0, 1 - last_throughput / recent_throughput),
+                     min_sigma, max_sigma)
+
+    throughput_cv is recent_throughput_std / recent_throughput. Every input is a
+    decision-time feature or a raw model output, so sigma is known at inference.
+    """
+    recent = _expm1_positive(float(raw_features[_RECENT_THROUGHPUT_LOG_IDX]))
+    last = _expm1_positive(float(raw_features[_LAST_THROUGHPUT_LOG_IDX]))
+    std = _expm1_positive(float(raw_features[_THROUGHPUT_STD_LOG_IDX]))
+    has_std = float(raw_features[_HAS_THROUGHPUT_STD_IDX]) > 0.5
+
+    cv = std / recent if has_std and recent > 0.0 else 0.0
+    drop = max(0.0, 1.0 - last / recent) if recent > 0.0 and last > 0.0 else 0.0
+    spread = max(0.0, log_p90 - log_p50)
+
+    sigma = (
+        float(params["spread_floor"])
+        + float(params["spread_weight"]) * spread
+        + float(params["volatility_weight"]) * cv
+        + float(params["drop_weight"]) * drop
+    )
+    return _clamp(sigma, float(params["min_sigma"]), float(params["max_sigma"]))
+
+
 def pinball_loss(
     prediction: torch.Tensor,
     target: torch.Tensor,
@@ -208,6 +256,11 @@ def forward_from_weights(
     log_p90 = _clamp(log_p50 + spread, lo, hi)
 
     log_p50_cal = _clamp(log_p50 + float(cal[0]), lo, hi)
-    log_p90_cal = _clamp(max(log_p50_cal, log_p90 + float(cal[1])), lo, hi)
+    log_p90_offset = log_p90 + float(cal[1])
+    volatility = head.get("volatility_calibration")
+    if volatility is not None:
+        sigma = volatility_sigma(raw_features, log_p50, log_p90, volatility)
+        log_p90_offset += float(volatility["quantile"]) * sigma
+    log_p90_cal = _clamp(max(log_p50_cal, log_p90_offset), lo, hi)
 
     return math.exp(log_p50_cal), math.exp(log_p90_cal)

@@ -8,7 +8,7 @@ import { mediaServerPlugin } from "./media-server.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const MODELS_ROUTE = "/models/";
-const WEIGHTS_FILE = "mlp-v4/weights.json";
+const WEIGHTS_FILE = "mlp-v5/weights.json";
 const modelsDir = path.resolve(here, "..", "ml", "models");
 
 function resolveModel(url: string): string | null {

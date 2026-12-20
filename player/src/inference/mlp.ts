@@ -7,7 +7,7 @@
  */
 
 import { extractFeatures } from "./features.js";
-import type { ModelWeights } from "./weights.js";
+import type { ModelWeights, VolatilityCalibration } from "./weights.js";
 
 export interface QuantilePrediction {
   p50Ms: number;
@@ -30,6 +30,43 @@ function softplus(value: number): number {
     return value;
   }
   return Math.log1p(Math.exp(value));
+}
+
+// Indices into the schema-v1 feature vector.
+const RECENT_THROUGHPUT_LOG_IDX = 11;
+const LAST_THROUGHPUT_LOG_IDX = 12;
+const THROUGHPUT_STD_LOG_IDX = 13;
+const HAS_THROUGHPUT_STD_IDX = 14;
+
+function expm1Positive(logValue: number): number {
+  return logValue > 0 ? Math.expm1(logValue) : 0;
+}
+
+/**
+ * Local scale for volatility-scaled split-conformal calibration. Mirrors
+ * volatility_sigma() in ml/src/bufferless_ml/model.py.
+ */
+export function volatilitySigma(
+  calibration: VolatilityCalibration,
+  rawFeatures: readonly number[],
+  logP50: number,
+  logP90: number,
+): number {
+  const recent = expm1Positive(rawFeatures[RECENT_THROUGHPUT_LOG_IDX]!);
+  const last = expm1Positive(rawFeatures[LAST_THROUGHPUT_LOG_IDX]!);
+  const std = expm1Positive(rawFeatures[THROUGHPUT_STD_LOG_IDX]!);
+  const hasStd = rawFeatures[HAS_THROUGHPUT_STD_IDX]! > 0.5;
+
+  const cv = hasStd && recent > 0 ? std / recent : 0;
+  const drop = recent > 0 && last > 0 ? Math.max(0, 1 - last / recent) : 0;
+  const spread = Math.max(0, logP90 - logP50);
+
+  const sigma =
+    calibration.spreadFloor +
+    calibration.spreadWeight * spread +
+    calibration.volatilityWeight * cv +
+    calibration.dropWeight * drop;
+  return clamp(sigma, calibration.minSigma, calibration.maxSigma);
 }
 
 /**
@@ -92,11 +129,17 @@ export function forwardFromFeatures(
   const logP90 = clamp(logP50 + spread, lo, hi);
 
   const logP50Cal = clamp(logP50 + head.calibrationLogOffsetP50, lo, hi);
-  const logP90Cal = clamp(
-    Math.max(logP50Cal, logP90 + head.calibrationLogOffsetP90),
-    lo,
-    hi,
-  );
+  let logP90Offset = logP90 + head.calibrationLogOffsetP90;
+  if (head.volatilityCalibration !== null) {
+    const sigma = volatilitySigma(
+      head.volatilityCalibration,
+      rawFeatures,
+      logP50,
+      logP90,
+    );
+    logP90Offset += head.volatilityCalibration.quantile * sigma;
+  }
+  const logP90Cal = clamp(Math.max(logP50Cal, logP90Offset), lo, hi);
 
   return { p50Ms: Math.exp(logP50Cal), p90Ms: Math.exp(logP90Cal) };
 }

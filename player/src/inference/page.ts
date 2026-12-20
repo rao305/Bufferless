@@ -8,7 +8,7 @@
 
 import type { InferenceClient } from "./client.js";
 
-export const DEFAULT_WEIGHTS_URL = "/models/mlp-v4/weights.json";
+export const DEFAULT_WEIGHTS_URL = "/models/mlp-v5/weights.json";
 
 export interface PageInferenceOptions {
   weightsUrl?: string;
@@ -21,7 +21,7 @@ export async function startPageInference(
   const { InferenceClient } = await import("./client.js");
   const client = new InferenceClient({
     weightsUrl: options.weightsUrl ?? DEFAULT_WEIGHTS_URL,
-    validation: { expectedModelVersion: "mlp-v4" },
+    validation: { expectedModelVersion: "mlp-v5" },
   });
   client.start();
   return client;
