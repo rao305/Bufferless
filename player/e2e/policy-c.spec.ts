@@ -84,7 +84,7 @@ test.describe("Policy C learned controller, kill switch, and decision inspector"
     expect(errors).toEqual([]);
   });
 
-  test("Policy C loads mlp-v4, makes learned decisions, matches Policy B rules, seeks, plays to end, and drives the inspector", async ({
+  test("Policy C loads mlp-v5, makes learned decisions, matches Policy B rules, seeks, plays to end, and drives the inspector", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -147,7 +147,7 @@ test.describe("Policy C learned controller, kill switch, and decision inspector"
           );
           const metaText =
             (await page.getByTestId("inspector-meta").textContent()) ?? "";
-          if (!metaText.includes("mlp-v4")) {
+          if (!metaText.includes("mlp-v5")) {
             return false;
           }
           const requestedRow = states.find((s) => s.requested === "true");
@@ -199,7 +199,7 @@ test.describe("Policy C learned controller, kill switch, and decision inspector"
     expect(decisions[0]?.reason).toBe("conservative_start");
 
     const learnedDecisions = decisions.filter(
-      (d) => d.modelVersion === "mlp-v4" && d.predictedMs !== null,
+      (d) => d.modelVersion === "mlp-v5" && d.predictedMs !== null,
     );
     expect(learnedDecisions.length).toBeGreaterThan(0);
 
@@ -208,7 +208,7 @@ test.describe("Policy C learned controller, kill switch, and decision inspector"
         r.kind === "download" &&
         r.mediaType === "video" &&
         r.status === "completed" &&
-        r.modelVersion === "mlp-v4" &&
+        r.modelVersion === "mlp-v5" &&
         r.predictedMs !== null,
     );
     expect(learnedVideoDownloads.length).toBeGreaterThan(0);
@@ -218,7 +218,7 @@ test.describe("Policy C learned controller, kill switch, and decision inspector"
   test("Policy C with weights.json blocked (404) falls back without blocking and plays to the end", async ({
     page,
   }) => {
-    await page.route("**/models/mlp-v4/weights.json", (route) =>
+    await page.route("**/models/mlp-v5/weights.json", (route) =>
       route.fulfill({ status: 404, body: "not found" }),
     );
     const pageErrors: string[] = [];

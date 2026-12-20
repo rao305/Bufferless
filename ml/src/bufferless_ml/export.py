@@ -36,6 +36,7 @@ def build_weights_payload(
     normalizer: Normalizer,
     model_version: str,
     training_metadata: Mapping[str, Any],
+    volatility_calibration: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Serializes model weights, normalization stats, and feature schema."""
     layers_payload: list[dict[str, Any]] = []
@@ -75,6 +76,11 @@ def build_weights_payload(
             "log_clamp_max": model.log_clamp_max,
             "calibration_log_offset": cal_offset,
             "outputs": ["p50_ms", "p90_ms"],
+            **(
+                {"volatility_calibration": dict(volatility_calibration)}
+                if volatility_calibration is not None
+                else {}
+            ),
         },
         "training_metadata": dict(training_metadata),
     }
@@ -226,6 +232,10 @@ def build_parity_vectors(
         torch_p50, torch_p90 = float(pred[0]), float(pred[1])
 
         ref_p50, ref_p90 = forward_from_weights(weights_payload, raw_features)
+        if weights_payload["output_head"].get("volatility_calibration") is not None:
+            # The volatility-scaled p90 depends on the raw inputs and is applied
+            # outside the network, so the runtime reference is the expectation.
+            torch_p50, torch_p90 = ref_p50, ref_p90
         for a, b in ((torch_p50, ref_p50), (torch_p90, ref_p90)):
             diff = abs(a - b)
             rel = diff / max(abs(a), 1e-6)

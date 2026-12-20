@@ -11,8 +11,8 @@ import {
   type DownloadTimeEstimator,
 } from "./estimator.js";
 
-export const LEARNED_ESTIMATOR_SOURCE = "mlp-v4-p90";
-export const DEFAULT_MODEL_VERSION = "mlp-v4";
+export const LEARNED_ESTIMATOR_SOURCE = "mlp-v5-p90";
+export const DEFAULT_MODEL_VERSION = "mlp-v5";
 export const DEFAULT_AGE_QUANTIZATION_MS = 500;
 export const DEFAULT_MAX_AGE_MS = 60_000;
 export const DEFAULT_PREWARM_AGE_OFFSETS_MS = [

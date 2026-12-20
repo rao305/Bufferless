@@ -23,11 +23,27 @@ export interface DenseLayer {
   bias: number[];
 }
 
+/**
+ * Optional volatility-scaled split-conformal calibration (mlp-v5 and later).
+ * Absent on mlp-v1..v4 weights, which keep the constant log offset only.
+ */
+export interface VolatilityCalibration {
+  quantile: number;
+  spreadFloor: number;
+  spreadWeight: number;
+  volatilityWeight: number;
+  dropWeight: number;
+  minSigma: number;
+  maxSigma: number;
+}
+
 export interface OutputHead {
   logClampMin: number;
   logClampMax: number;
   calibrationLogOffsetP50: number;
   calibrationLogOffsetP90: number;
+  /** Null when the weights carry no volatility-scaled calibration. */
+  volatilityCalibration: VolatilityCalibration | null;
 }
 
 export interface ModelWeights {
@@ -130,6 +146,37 @@ function parseLayer(value: unknown, index: number, expectedIn: number): DenseLay
   );
   const bias = finiteList(layer.bias, outFeatures, where + ".bias");
   return { inFeatures, outFeatures, activation, weight, bias };
+}
+
+export const VOLATILITY_CALIBRATION_TYPE = "volatility_scaled_split_conformal";
+
+function parseVolatilityCalibration(value: unknown): VolatilityCalibration | null {
+  if (value === undefined || value === null) {
+    return null;
+  }
+  const block = record(value, "output_head.volatility_calibration");
+  if (block.type !== VOLATILITY_CALIBRATION_TYPE) {
+    fail(
+      "schema_mismatch",
+      "unsupported volatility_calibration.type " + String(block.type),
+    );
+  }
+  const parsed: VolatilityCalibration = {
+    quantile: finite(block.quantile, "volatility_calibration.quantile"),
+    spreadFloor: finite(block.spread_floor, "volatility_calibration.spread_floor"),
+    spreadWeight: finite(block.spread_weight, "volatility_calibration.spread_weight"),
+    volatilityWeight: finite(
+      block.volatility_weight,
+      "volatility_calibration.volatility_weight",
+    ),
+    dropWeight: finite(block.drop_weight, "volatility_calibration.drop_weight"),
+    minSigma: finite(block.min_sigma, "volatility_calibration.min_sigma"),
+    maxSigma: finite(block.max_sigma, "volatility_calibration.max_sigma"),
+  };
+  if (parsed.minSigma > parsed.maxSigma) {
+    fail("invalid_weights", "volatility_calibration.min_sigma exceeds max_sigma");
+  }
+  return parsed;
 }
 
 function parseCreatedAt(metadata: unknown): number | null {
@@ -302,6 +349,8 @@ function parse(data: unknown, options: WeightsValidationOptions): ModelWeights {
           "output_head.calibration_log_offset",
         );
 
+  const volatilityCalibration = parseVolatilityCalibration(head.volatility_calibration);
+
   const createdAtMs = parseCreatedAt(root.training_metadata);
   if (options.maxModelAgeMs !== undefined) {
     if (createdAtMs === null) {
@@ -332,6 +381,7 @@ function parse(data: unknown, options: WeightsValidationOptions): ModelWeights {
       logClampMax,
       calibrationLogOffsetP50: offsets[0]!,
       calibrationLogOffsetP90: offsets[1]!,
+      volatilityCalibration,
     },
     createdAtMs,
   };

@@ -9,7 +9,7 @@ import type { InferenceStats, PredictionOutcome } from "../src/inference/client.
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(here, "..", "dist");
-const modelDir = path.resolve(here, "..", "..", "ml", "models", "mlp-v4");
+const modelDir = path.resolve(here, "..", "..", "ml", "models", "mlp-v5");
 const mediaDir = process.env.BUFFERLESS_MEDIA_DIR ?? "/workspace/bufferless-media-out";
 const clipDir = path.join(mediaDir, "big-buck-bunny");
 
@@ -88,7 +88,7 @@ test.describe("model loading and playback", () => {
     });
     let modelRequested = false;
     let modelServed = false;
-    await page.route("**/models/mlp-v4/weights.json", async (route) => {
+    await page.route("**/models/mlp-v5/weights.json", async (route) => {
       modelRequested = true;
       await modelGate;
       modelServed = true;
@@ -127,7 +127,7 @@ test.describe("model loading and playback", () => {
   });
 
   test("first playback starts when the model request returns 404", async ({ page }) => {
-    await page.route("**/models/mlp-v4/weights.json", (route) =>
+    await page.route("**/models/mlp-v5/weights.json", (route) =>
       route.fulfill({ status: 404, body: "not found" }),
     );
     const errors: string[] = [];
@@ -161,7 +161,7 @@ test("runs inference in a real worker and matches Python on all parity vectors",
 }) => {
   const workers: string[] = [];
   page.on("worker", (worker) => workers.push(worker.url()));
-  await page.goto("/?policy=c&ml=1&modelUrl=/models/mlp-v4/weights.json");
+  await page.goto("/?policy=c&ml=1&modelUrl=/models/mlp-v5/weights.json");
   await waitForInference(page);
 
   const results = await page.evaluate(async (vectors) => {
@@ -214,7 +214,7 @@ test("runs inference in a real worker and matches Python on all parity vectors",
 });
 
 test("rejects a missing model URL override cleanly", async ({ page }) => {
-  await page.goto("/?policy=c&ml=1&modelUrl=/models/mlp-v4/does-not-exist.json");
+  await page.goto("/?policy=c&ml=1&modelUrl=/models/mlp-v5/does-not-exist.json");
   await waitForInference(page);
   const status = await page.evaluate(() =>
     (
@@ -312,7 +312,7 @@ test("reports production bundle sizes for the inference path", async () => {
   const main = size(find("index-"));
   const client = size(find("client-"));
   const worker = size(find("worker-"));
-  const weightsFile = path.join(distDir, "models", "mlp-v4", "weights.json");
+  const weightsFile = path.join(distDir, "models", "mlp-v5", "weights.json");
   expect(statSync(weightsFile).isFile()).toBe(true);
   const weights = size(weightsFile);
 
