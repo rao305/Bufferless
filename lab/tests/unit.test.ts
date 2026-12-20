@@ -258,6 +258,30 @@ describe("shared token bucket", () => {
     expect(Math.abs(a.received - b.received) / total).toBeLessThan(0.02);
   });
 
+  it("keeps sharing fair when a tick leaves less than one slice", () => {
+    // 2.14 ms ticks add about 535 bytes, and the slice for two streams at
+    // 2000 kbps is 500 bytes. The leftover must stay with the same stream
+    // until its slice is complete instead of counting as the next turn.
+    const { pacer, advance } = setup();
+    const a = new FakeStream(1);
+    const b = new FakeStream(2);
+    pacer.add(a);
+    pacer.add(b);
+    advance(4280, 2.14);
+    const total = a.received + b.received;
+    expect(total).toBeGreaterThan(250000 * 4.28 * 0.95);
+    expect(Math.abs(a.received - b.received) / total).toBeLessThan(0.02);
+  });
+
+  it("still releases bytes when the burst cap is smaller than one slice", () => {
+    const { pacer, advance } = setup({ burst_ms: 0 });
+    const stream = new FakeStream(1);
+    pacer.add(stream);
+    advance(4000);
+    // The bucket holds MIN_SLICE_BYTES (512), less than the 1000-byte slice.
+    expect(stream.received).toBeGreaterThan(250000 * 4 * 0.95);
+  });
+
   it("caps the burst after an idle period", () => {
     const { pacer, advance } = setup();
     advance(5000);

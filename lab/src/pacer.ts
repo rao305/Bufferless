@@ -53,6 +53,8 @@ export class SharedPacer {
   private lastTraceMs = 0;
   private entries: Entry[] = [];
   private cursor = 0;
+  /** Bytes the stream at cursor has received during its current turn. */
+  private turnBytes = 0;
   private dropped = new Set<number>();
   bytesReleased = 0;
 
@@ -76,6 +78,7 @@ export class SharedPacer {
     this.schedule = schedule;
     this.tokens = 0;
     this.dropped.clear();
+    this.turnBytes = 0;
     this.lastTickMs = this.now();
     this.lastTraceMs = 0;
   }
@@ -97,6 +100,9 @@ export class SharedPacer {
     const index = this.entries.findIndex((entry) => entry.stream.id === id);
     if (index >= 0) {
       this.entries.splice(index, 1);
+      if (index === this.cursor) {
+        this.turnBytes = 0;
+      }
       if (index < this.cursor) {
         this.cursor -= 1;
       }
@@ -183,22 +189,41 @@ export class SharedPacer {
         this.cursor = 0;
       }
       const entry = this.entries[this.cursor]!;
-      this.cursor = (this.cursor + 1) % this.entries.length;
       if (entry.paused) {
+        this.cursor = (this.cursor + 1) % this.entries.length;
+        this.turnBytes = 0;
         continue;
       }
       const slice = this.sliceSize(rate);
-      const allowed = Math.floor(Math.min(slice, this.tokens));
+      // The slice shrinks when another stream joins, so a turn that was
+      // already long enough for the new slice ends here.
+      if (this.turnBytes >= slice) {
+        this.cursor = (this.cursor + 1) % this.entries.length;
+        this.turnBytes = 0;
+        continue;
+      }
+      // A stream keeps its turn until it has received a full slice, even when
+      // the bucket runs dry partway through. Otherwise the next stream would
+      // get the small remainder as its whole turn and the stream after it
+      // would take the next full slice, which starves one of the streams.
+      const allowed = Math.floor(Math.min(slice - this.turnBytes, this.tokens));
       if (allowed < 1) {
         return;
       }
       const written = entry.stream.write(allowed);
       if (written <= 0) {
         entry.paused = true;
+        this.cursor = (this.cursor + 1) % this.entries.length;
+        this.turnBytes = 0;
         continue;
       }
       this.tokens -= written;
       this.bytesReleased += written;
+      this.turnBytes += written;
+      if (this.turnBytes >= slice) {
+        this.cursor = (this.cursor + 1) % this.entries.length;
+        this.turnBytes = 0;
+      }
     }
   }
 }
