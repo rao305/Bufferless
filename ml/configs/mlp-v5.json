@@ -35,13 +35,13 @@
     "weighting": "inverse_script",
     "volatility_scaled": {
       "enabled": true,
-      "target_p90_coverage": 0.96,
-      "spread_floor": 0.3,
+      "target_p90_coverage": 0.92,
+      "spread_floor": 0.2,
       "spread_weight": 0.0,
-      "volatility_weight": 1.0,
-      "drop_weight": 0.0,
-      "min_sigma": 0.3,
-      "max_sigma": 4.0
+      "volatility_weight": 0.2,
+      "drop_weight": 1.5,
+      "min_sigma": 0.2,
+      "max_sigma": 3.0
     }
   },
   "export": {
