@@ -119,7 +119,6 @@ Big Buck Bunny and Sintel are (c) Blender Foundation, licensed under [CC BY 3.0]
 - [Decisions](docs/decisions/README.md)
 - [Shadow mode](docs/shadow-mode.md)
 - [Pilot protocol](docs/pilot-protocol.md)
-- [Roadmap](ROADMAP.md)
 - [Contributing](CONTRIBUTING.md)
 
 ## License
