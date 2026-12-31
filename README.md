@@ -2,6 +2,8 @@
 
 Bufferless is a browser video player that asks whether predicting the next chunk's download time with a small learned model can cut freezing on unstable connections. It pairs stock [dash.js](https://github.com/Dash-Industry-Forum/dash.js) with an optional ML adaptive-bitrate policy (Policy C) and evaluates that policy in three separate stages: controlled network replay, real-network shadow mode, and a small opt-in A/B pilot.
 
+![Compare page replaying the Big Buck Bunny sharp-cliff trace: Stock dash.js stalls with an empty buffer while Bufferless (Policy C) keeps playing, with the buffer and quality charts below](docs/figures/compare.gif)
+
 **Live demo: [bufferless.pages.dev](https://bufferless.pages.dev)** · [Compare](https://bufferless.pages.dev/compare) · [Results](https://bufferless.pages.dev/results) · [Sintel](https://bufferless.pages.dev/?clip=sintel) · [Shadow mode](https://bufferless.pages.dev/?shadow=1)
 
 The public site plays stock dash.js (Policy A) by default. The model only takes over quality selection when it is explicitly requested, and a kill switch in the release config turns it off everywhere.
